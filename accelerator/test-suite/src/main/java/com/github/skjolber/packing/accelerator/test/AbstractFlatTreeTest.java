@@ -155,17 +155,19 @@ public abstract class AbstractFlatTreeTest {
 
 	/**
 	 * A search which does not search a state twice ({@link FlatStateCache}) finds the value of the loop's winner when any best arrangement will do, also
-	 * with a table so small that it forgets, and on threads; and the packager's search of the winner's order places as many boxes with the same volume.
+	 * with a table so small that it forgets, and on threads, and whether or not a state includes the placements of the planes of its free points; and the
+	 * packager's search of the winner's order places as many boxes with the same volume.
 	 */
 	@Test
 	void stateCacheKeepsTheValueWhenAnyBestWillDo() throws Exception {
 		BruteForceAccelerator loop = engine(1, false, 20_000);
 		BruteForceAccelerator plain = engine(new FlatEngineOptions().withThreads(1).withMinBoxes(1).withTree(true).withStateCache(0));
-		// the entries of the table, the threads and the node budget
-		int[][] variants = { { 16, 1, 20_000 }, { 4096, 1, 20_000 }, { 4096, 1, 1 }, { 16, 2, 300 }, { 4096, 3, 300 } };
+		// the entries of the table, the threads, the node budget, and whether a state includes the planes
+		int[][] variants = { { 16, 1, 20_000, 0 }, { 4096, 1, 20_000, 0 }, { 4096, 1, 1, 0 }, { 16, 2, 300, 0 }, { 4096, 3, 300, 0 }, { 4096, 1, 20_000, 1 }, { 16, 2, 300, 1 } };
 		BruteForceAccelerator[] cached = new BruteForceAccelerator[variants.length];
 		for (int i = 0; i < variants.length; i++) {
-			cached[i] = engine(new FlatEngineOptions().withThreads(variants[i][1]).withMinBoxes(1).withTree(true).withNodeBudget(variants[i][2]).withStateCache(variants[i][0]));
+			cached[i] = engine(new FlatEngineOptions().withThreads(variants[i][1]).withMinBoxes(1).withTree(true).withNodeBudget(variants[i][2]).withStateCache(variants[i][0])
+					.withStateCachePlanes(variants[i][3] != 0));
 		}
 		long plainNodes = 0L;
 		long[] cachedNodes = new long[variants.length];
@@ -197,6 +199,9 @@ public abstract class AbstractFlatTreeTest {
 			assertThat(cachedNodes[0]).isLessThan(plainNodes);
 			// and the turns of the search do not change what it searches
 			assertThat(cachedNodes[2]).isEqualTo(cachedNodes[1]);
+			// more nodes have the same state without the planes
+			assertThat(cachedNodes[1]).isLessThan(cachedNodes[5]);
+			assertThat(cachedNodes[5]).isLessThan(plainNodes * 9 / 10);
 		} finally {
 			loop.close();
 			plain.close();

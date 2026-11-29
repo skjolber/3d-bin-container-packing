@@ -35,11 +35,20 @@ class FlatStateCacheTest {
 				allPoints);
 	}
 
+	/** both kinds of state: without the placements of the planes of the free points, which is the default and measured only, and with them */
 	private static long[] verify(boolean allPoints, int threads, int entries, int nodeBudget, int fromSeed, int toSeed, int minBoxes, int maxBoxes) throws Exception {
+		long[] without = verify(false, allPoints, threads, entries, nodeBudget, fromSeed, toSeed, minBoxes, maxBoxes);
+		long[] with = verify(true, allPoints, threads, entries, nodeBudget, fromSeed, toSeed, minBoxes, maxBoxes);
+		// without the planes more nodes are found; a violation of either counts
+		assertThat(without[0]).isGreaterThanOrEqualTo(with[0]);
+		return new long[] { with[0], without[1] + with[1] };
+	}
+
+	private static long[] verify(boolean planes, boolean allPoints, int threads, int entries, int nodeBudget, int fromSeed, int toSeed, int minBoxes, int maxBoxes) throws Exception {
 		FlatStateCache.VERIFIED.set(0L);
 		FlatStateCache.VIOLATED.set(0L);
 		FlatStateCache.verify = true;
-		try (FlatEngine engine = FlatEngine.newBuilder().withThreads(threads).withMinBoxes(1).withTree(true).withNodeBudget(nodeBudget).withStateCache(entries).build()) {
+		try (FlatEngine engine = FlatEngine.newBuilder().withThreads(threads).withMinBoxes(1).withTree(true).withNodeBudget(nodeBudget).withStateCache(entries).withStateCachePlanes(planes).build()) {
 			for (int seed = fromSeed; seed < toSeed; seed++) {
 				assertThat(engine.search(problem(FlatTestInstances.random(seed, minBoxes, maxBoxes), allPoints), 0L, () -> false)).isPresent();
 			}

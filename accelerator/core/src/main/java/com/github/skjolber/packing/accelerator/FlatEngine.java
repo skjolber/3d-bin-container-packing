@@ -57,6 +57,7 @@ public final class FlatEngine implements BruteForceAccelerator {
 		private int maxItems = DEFAULT_MAX_ITEMS;
 		private int minBoxes = DEFAULT_MIN_BOXES;
 		private int stateCache = FlatStateCache.DEFAULT_ENTRIES;
+		private boolean stateCachePlanes;
 		private int maxBoxes = DEFAULT_MAX_BOXES;
 		private boolean tree = false;
 		private Boolean freeSpace = null;
@@ -181,8 +182,20 @@ public final class FlatEngine implements BruteForceAccelerator {
 			return this;
 		}
 
+		/**
+		 * @param planes whether a state which the tree search remembers ({@link #withStateCache(int)}) includes the placements of the planes of its free
+		 *        points. With them, the search finds the value which it finds without remembering states, by construction. Without them, which is the
+		 *        default, a state is a quarter of the work and more nodes have the same state (hard searches take some 14 % less time); that the value is
+		 *        the same is then measured (no difference in 446 million pairs of nodes), and not proven, see {@link FlatStateCache}
+		 * @return this builder
+		 */
+		public Builder withStateCachePlanes(boolean planes) {
+			this.stateCachePlanes = planes;
+			return this;
+		}
+
 		public FlatEngine build() {
-			return new FlatEngine(threads, maxPoints, nodeBudget, itemsPerThread, maxItems, minBoxes, maxBoxes, tree, freeSpace, stateCache);
+			return new FlatEngine(threads, maxPoints, nodeBudget, itemsPerThread, maxItems, minBoxes, maxBoxes, tree, freeSpace, stateCache, stateCachePlanes);
 		}
 	}
 
@@ -266,12 +279,14 @@ public final class FlatEngine implements BruteForceAccelerator {
 	private final boolean tree;
 	private final Boolean freeSpace;
 	private final int stateCache;
+	private final boolean stateCachePlanes;
 
 	private ExecutorService executor;
 	private boolean closed;
 
-	private FlatEngine(int threads, int maxPoints, int nodeBudget, int itemsPerThread, int maxItems, int minBoxes, int maxBoxes, boolean tree, Boolean freeSpace, int stateCache) {
+	private FlatEngine(int threads, int maxPoints, int nodeBudget, int itemsPerThread, int maxItems, int minBoxes, int maxBoxes, boolean tree, Boolean freeSpace, int stateCache, boolean stateCachePlanes) {
 		this.stateCache = stateCache;
+		this.stateCachePlanes = stateCachePlanes;
 		this.tree = tree;
 		this.freeSpace = freeSpace;
 		this.threads = threads;
@@ -318,7 +333,7 @@ public final class FlatEngine implements BruteForceAccelerator {
 			scratchLongs[t] = new long[run.layout.longSize];
 			if(tree && stateCache > 0 && run.anyBest) {
 				// the cache keeps the value of the winner, not the arrangement: only when any best arrangement will do
-				caches[t] = FlatStateCache.verify ? FlatStateCache.newVerifyingCache(n, stateCache) : FlatStateCache.newCache(n, stateCache);
+				caches[t] = FlatStateCache.verify ? FlatStateCache.newVerifyingCache(n, stateCache, stateCachePlanes) : FlatStateCache.newCache(n, stateCache, stateCachePlanes);
 			}
 		}
 

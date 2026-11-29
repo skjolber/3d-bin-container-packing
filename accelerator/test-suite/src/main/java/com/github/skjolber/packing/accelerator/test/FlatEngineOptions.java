@@ -15,6 +15,8 @@ public class FlatEngineOptions {
 	public boolean tree = false;
 	/** the states which a thread of the tree search remembers ({@link FlatStateCache}), zero for none */
 	public int stateCache = 0;
+	/** whether those states include the placements of the planes of the free points */
+	public boolean stateCachePlanes = false;
 
 	public FlatEngineOptions withThreads(int threads) {
 		this.threads = threads;
@@ -56,6 +58,11 @@ public class FlatEngineOptions {
 		return this;
 	}
 
+	public FlatEngineOptions withStateCachePlanes(boolean stateCachePlanes) {
+		this.stateCachePlanes = stateCachePlanes;
+		return this;
+	}
+
 	public FlatEngineOptions withTree(boolean tree) {
 		this.tree = tree;
 		return this;
@@ -72,6 +79,7 @@ public class FlatEngineOptions {
 				.withMaxBoxes(maxBoxes)
 				.withTree(tree)
 				.withStateCache(stateCache)
+				.withStateCachePlanes(stateCachePlanes)
 				.build();
 	}
 }
