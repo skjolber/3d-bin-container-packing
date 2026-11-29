@@ -260,6 +260,30 @@ public abstract class AbstractFlatEngineTest {
 		}
 	}
 
+	/** An engine may be closed by the interrupt of its own search: the search ends, with an exception, and does not wait for itself. */
+	@Test
+	@org.junit.jupiter.api.Timeout(60)
+	void closedByTheInterruptOfItsSearch() {
+		Instance instance = FlatTestInstances.random(11, 8, 8);
+		BoxItemPermutationRotationIterator iterator = iterator(instance);
+		FlatProblem problem = problem(iterator, instance.container, iterator.length());
+		for (int threads : new int[] { 1, 3 }) {
+			for (boolean tree : new boolean[] { false, true }) {
+				BruteForceAccelerator engine = engine(new FlatEngineOptions().withThreads(threads).withMinBoxes(1).withTree(tree).withNodeBudget(50));
+				try {
+					// at the first poll, which every engine makes before it searches
+					assertThatThrownBy(() -> engine.search(problem, 0L, () -> {
+						engine.close();
+						return false;
+					})).as("threads " + threads + ", tree " + tree).isInstanceOf(IllegalStateException.class);
+				} finally {
+					// closed twice is closed
+					engine.close();
+				}
+			}
+		}
+	}
+
 	@Test
 	void closedEngineCannotSearchOnThreads() {
 		BruteForceAccelerator engine = engine(new FlatEngineOptions().withThreads(2).withMinBoxes(1));

@@ -39,7 +39,10 @@ public interface BruteForceAccelerator extends AutoCloseable {
 	 */
 	Optional<AcceleratorWinner> search(FlatProblem problem, long boundVolume, PackagerInterruptSupplier interrupt) throws PackagerInterruptedException;
 
-	/** Release threads, devices and so on. The accelerator is not used after it is closed. */
+	/**
+	 * Release threads, devices and so on. The accelerator is not used after it is closed. It may be closed by the interrupt of a search which is
+	 * running: that search then ends with an {@link IllegalStateException}.
+	 */
 	@Override
 	default void close() {
 	}

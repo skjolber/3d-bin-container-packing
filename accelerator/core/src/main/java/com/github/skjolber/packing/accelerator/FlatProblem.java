@@ -85,10 +85,12 @@ public final class FlatProblem {
 		this.longs = longs;
 	}
 
+	/** @return the ints of the problem, which are not a copy and are not to be changed: an accelerator may read them more than once */
 	public int[] ints() {
 		return ints;
 	}
 
+	/** @return the longs of the problem, which are not a copy and are not to be changed */
 	public long[] longs() {
 		return longs;
 	}
