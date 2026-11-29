@@ -185,7 +185,8 @@ remembers the states which a thread has searched, and the tree search (`FlatTree
    unit too narrow, so that the search runs to its end), on one thread and on eight. The nodes go down to 0.23 to 0.9 times.
 
 `FlatStateCacheTest` checks what the cache rests on, node by node: a node which is found is searched all the same, and must not find an arrangement
-better than the best to beat when it was entered (some 25 million nodes), for both kinds of state. The value of the winner alone does not tell: so many arrangements have the best
+better than the best to beat when it was entered (some 25 million nodes), for both kinds of state. `FlatStateWithoutPlanesTest` checks what a state without the planes rests on: it walks the tree without any bound, so that the best below every node is
+known, and two nodes with the same free points and other planes must have the same best below them. The value of the winner alone does not tell: so many arrangements have the best
 value that a search which skips nodes at random finds it too.
 
 ## Speed

@@ -14,7 +14,8 @@ import static com.github.skjolber.packing.accelerator.FlatLayout.POINT_INTS;
  * the default, it is not all: the planes decide how the free points are updated after a placement, and two nodes with the same free points and
  * other planes now and then get other free points from the same placement. In all which was measured (446 million pairs of such nodes, each
  * searched in full) those differed only in points which hold none of the remaining boxes, and the best below the two nodes was the same; that is
- * measured and not proven. The state without the planes is a quarter of the work, and more nodes have the same state.
+ * measured and not proven ({@code FlatStateWithoutPlanesTest} of the test suite measures it again on each build). The state without the planes is a
+ * quarter of the work, and more nodes have the same state.
  * <p>
  * This holds for the value of the winner (its volume, weight and count), not for which arrangement of that value wins: the node which is skipped may
  * be the one with the winner of the loop over the orders, which is the first in the order of the boxes and not the first which the tree reaches. So
