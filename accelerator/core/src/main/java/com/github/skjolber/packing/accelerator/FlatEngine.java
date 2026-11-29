@@ -282,7 +282,7 @@ public final class FlatEngine implements BruteForceAccelerator {
 	private final boolean stateCachePlanes;
 
 	private ExecutorService executor;
-	private boolean closed;
+	private volatile boolean closed;
 
 	private FlatEngine(int threads, int maxPoints, int nodeBudget, int itemsPerThread, int maxItems, int minBoxes, int maxBoxes, boolean tree, Boolean freeSpace, int stateCache, boolean stateCachePlanes) {
 		this.stateCache = stateCache;
@@ -307,6 +307,19 @@ public final class FlatEngine implements BruteForceAccelerator {
 
 	@Override
 	public Optional<AcceleratorWinner> search(FlatProblem problem, long boundVolume, PackagerInterruptSupplier interrupt) throws PackagerInterruptedException {
+		// an engine which is closed during a search, by its interrupt or by another thread, ends the search as an interrupt does
+		PackagerInterruptSupplier closedOrInterrupted = () -> interrupt.getAsBoolean() || closed;
+		try {
+			return searchUnlessClosed(problem, boundVolume, closedOrInterrupted);
+		} catch (PackagerInterruptedException e) {
+			if(closed) {
+				throw new IllegalStateException("The engine was closed during a search");
+			}
+			throw e;
+		}
+	}
+
+	private Optional<AcceleratorWinner> searchUnlessClosed(FlatProblem problem, long boundVolume, PackagerInterruptSupplier interrupt) throws PackagerInterruptedException {
 		int n = problem.n();
 		if(n == 0 || n > maxBoxes) {
 			return Optional.empty();
@@ -408,6 +421,10 @@ public final class FlatEngine implements BruteForceAccelerator {
 					if(!interrupted && interrupt.getAsBoolean()) {
 						interrupted = true;
 						run.abort = true;
+					}
+					if(closed) {
+						// the work which had not started will not: there is nothing to wait for
+						throw new PackagerInterruptedException();
 					}
 				} catch (ExecutionException e) {
 					run.abort = true;

@@ -3,6 +3,7 @@
  * 5.2.1:
      * Accelerators (experimental): new artifact `accelerator-test-suite` with the tests of the flat search, for ports of it; `accelerator-core` no longer has a jar of its tests.
      * Accelerators (experimental): the tree search of `FlatEngine` does not search a state twice when any best arrangement will do (`withStateCache(0)` switches it off), see [accelerated brute force](docs/heuristics/accelerated-brute-force.md#not-searching-a-state-twice). The packagers confirm such a winner by its count, volume and weight. A state is the free points and the boxes remaining; `withStateCachePlanes(true)` adds the placements which support the points, which is slower and the same value by construction.
+     * Accelerators (experimental): `FlatEngine` closed during a search (by the interrupt of the search, or by another thread) ends the search with an `IllegalStateException`; before, the search could wait forever for work which no longer ran. The contract of `BruteForceAccelerator.close()` says so, and the test suite checks it for ports.
      * `Box` and `Container` builders reject a size (or load size) below one in any direction with an `IllegalStateException`; before, such a box was packed.
      * `FlatProblem.of(..)` rejects a negative limit.
  * 5.2.0:
