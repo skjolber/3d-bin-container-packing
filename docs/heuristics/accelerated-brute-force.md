@@ -157,8 +157,8 @@ Limits:
 
 ## Not searching a state twice
 
-Different orders of the same boxes often lead to the same state: the same free points, with the placements which support them, and the same boxes
-remaining. What can be placed from there on is the same, so the second search of a state finds nothing which the first did not. `FlatStateCache`
+Different orders of the same boxes often lead to the same state: the same free points and the same boxes remaining. What can be placed from there on
+is the same, so the second search of a state finds nothing which the first did not. `FlatStateCache`
 remembers the states which a thread has searched, and the tree search (`FlatTree`) skips a node whose state it finds there. It is on by default.
 `FlatEngine.newBuilder().withStateCache(0)` switches it off, and `withStateCache(entries)` sets the most states which a thread remembers (a power of two,
 16 bytes each; 65 536 by default).
@@ -168,6 +168,14 @@ remembers the states which a thread has searched, and the tree search (`FlatTree
    loop over the orders. For the loop's winner the engine does not use the cache.
  * **The rotations of the winner** are those of the node which found it, which need not be those which a search of its order alone picks first. So when any
    best will do, the packagers confirm a winner by what their own search of its order places (count, volume, weight), and place that.
+ * **A state is the free points and the boxes remaining, without the placements which support the points** (their planes), unless
+   `withStateCachePlanes(true)`. The planes are part of what the search reads: they decide how the free points are updated after a placement, and two
+   nodes with the same free points and other planes now and then get other free points from the same placement (7 in 10 000 placements). With the planes
+   in the state, the search finds the value which it finds without the cache, by construction. Without them that is measured and not proven: in 446
+   million pairs of nodes with the same free points and other planes, each searched in full, the best below the two nodes was the same, and where their
+   free points came to differ it was in points which hold none of the remaining boxes. A state without the planes is a quarter of the work and more
+   nodes have the same state: hard searches take 13 to 16 % less time in the assembly port. Should it ever be wrong, the result is a valid arrangement
+   which loads less than the best, as every winner is placed by the packager's own search.
  * **A state is a hash of 128 bits**, and two states with the same hash are taken as the same.
  * **The table manages itself.** It starts with 256 states and doubles when it is full, up to the most it may have, so a search which is soon over pays
    nothing for it and one which is not gets a large table. (With all of the table from the start, a megabyte for each thread and search, problems of 6
@@ -177,7 +185,7 @@ remembers the states which a thread has searched, and the tree search (`FlatTree
    unit too narrow, so that the search runs to its end), on one thread and on eight. The nodes go down to 0.23 to 0.9 times.
 
 `FlatStateCacheTest` checks what the cache rests on, node by node: a node which is found is searched all the same, and must not find an arrangement
-better than the best to beat when it was entered (some 25 million nodes). The value of the winner alone does not tell: so many arrangements have the best
+better than the best to beat when it was entered (some 25 million nodes), for both kinds of state. The value of the winner alone does not tell: so many arrangements have the best
 value that a search which skips nodes at random finds it too.
 
 ## Speed

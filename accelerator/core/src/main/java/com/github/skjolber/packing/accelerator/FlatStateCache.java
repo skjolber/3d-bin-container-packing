@@ -6,9 +6,15 @@ import static com.github.skjolber.packing.accelerator.FlatLayout.POINT_INTS;
 
 /**
  * The states which the tree search ({@link FlatTree}) has searched, so that it does not search them again. Different orders of the same boxes often
- * lead to the same state: the same free points (with the placements of their planes) and the same boxes remaining. The search below a node is a
- * function of its state, so a node with the state of a node which was searched before can add nothing better than the best: the first search found
- * it, or cut what could not beat the best of its time, and the best only improves.
+ * lead to the same state: the same free points and the same boxes remaining. A node with the state of a node which was searched before can add
+ * nothing better than the best: the first search found it, or cut what could not beat the best of its time, and the best only improves.
+ * <p>
+ * That rests on the best below a node being a function of its state, and there are two kinds of state. With the placements of the planes of each
+ * free point ({@link #PLANES}), the state is all which the search below the node reads, so the claim holds by construction. Without them, which is
+ * the default, it is not all: the planes decide how the free points are updated after a placement, and two nodes with the same free points and
+ * other planes now and then get other free points from the same placement. In all which was measured (446 million pairs of such nodes, each
+ * searched in full) those differed only in points which hold none of the remaining boxes, and the best below the two nodes was the same; that is
+ * measured and not proven. The state without the planes is a quarter of the work, and more nodes have the same state.
  * <p>
  * This holds for the value of the winner (its volume, weight and count), not for which arrangement of that value wins: the node which is skipped may
  * be the one with the winner of the loop over the orders, which is the first in the order of the boxes and not the first which the tree reaches. So
@@ -43,6 +49,8 @@ public final class FlatStateCache {
 	public static final int MAX_MASK = 5;
 	/** the number of states in the table */
 	public static final int COUNT = 6;
+	/** not zero when a state includes the placements of the planes of its free points */
+	public static final int PLANES = 7;
 	/** the offset of the states of the levels */
 	public static final int LEVELS = 8;
 
@@ -88,13 +96,15 @@ public final class FlatStateCache {
 	/**
 	 * @param n the number of boxes of the problem
 	 * @param entries the most entries of the table
+	 * @param planes whether a state includes the placements of the planes of its free points ({@link #PLANES})
 	 * @return an empty cache for a search: the counters and the states of the levels, and the table
 	 */
-	public static long[][] newCache(int n, int entries) {
+	public static long[][] newCache(int n, int entries, boolean planes) {
 		int first = Math.min(entries, FIRST_ENTRIES);
 		long[] cache = new long[size(n)];
 		cache[MASK] = first - 1;
 		cache[MAX_MASK] = entries - 1;
+		cache[PLANES] = planes ? 1L : 0L;
 		return new long[][] { cache, new long[2 * first] };
 	}
 
@@ -104,8 +114,8 @@ public final class FlatStateCache {
 	static final java.util.concurrent.atomic.AtomicLong VIOLATED = new java.util.concurrent.atomic.AtomicLong();
 
 	/** @return a cache which checks itself: after the states of the levels, for each level whether its node was found, and the best to beat when it was entered */
-	static long[][] newVerifyingCache(int n, int entries) {
-		long[][] cache = newCache(n, entries);
+	static long[][] newVerifyingCache(int n, int entries, boolean planes) {
+		long[][] cache = newCache(n, entries, planes);
 		cache[0] = java.util.Arrays.copyOf(cache[0], size(n) + 4 * (n + 1));
 		cache[0][VERIFY] = 1L;
 		return cache;
@@ -152,8 +162,8 @@ public final class FlatStateCache {
 
 	/**
 	 * Compute the state of the node of a level and keep it as the state of the level: the boxes which remain of each type, and the free points of
-	 * the frame of the level, each with the placements of its three planes. The values are taken two ints at a time and spread over four hashes in
-	 * turn, so that a processor computes the four side by side.
+	 * the frame of the level, each with the placements of its three planes if the cache is to include them ({@link #PLANES}). The values are taken two
+	 * ints at a time and spread over four hashes in turn, so that a processor computes the four side by side.
 	 */
 	public static void state(FlatLayout layout, int[] s, int base, int level, int remainingBase, int types, long[] cache) {
 		long h0 = SEED_0;
@@ -180,6 +190,7 @@ public final class FlatStateCache {
 		final int frame = base + layout.frameOffset(level);
 		final int count = s[frame];
 		final int placements = base + layout.placements;
+		final boolean planesToo = cache[PLANES] != 0L;
 		h2 = step(h2, count, K_2);
 		h3 = step(h3, types, K_3);
 		for (int k = 0; k < count; k++) {
@@ -188,34 +199,36 @@ public final class FlatStateCache {
 			h0 = step(h0, pair(s[point], s[point + 1]), K_0);
 			h1 = step(h1, pair(s[point + 2], s[point + 3]), K_1);
 			h2 = step(h2, pair(s[point + 4], s[point + 5]), K_2);
-			int planes = s[point + 6];
-			// the placements of its planes, where no plane is one value: the hashes 3, then 0 to 2 and 1 to 3
-			int yz = planes & PLANE_NONE;
-			int xz = (planes >>> 10) & PLANE_NONE;
-			int xy = (planes >>> 20) & PLANE_NONE;
-			if(yz == PLANE_NONE) {
-				h3 = step(h3, -1L, K_3);
-			} else {
-				int p = placements + yz * PLACEMENT_INTS;
-				h3 = step(h3, pair(s[p], s[p + 1]), K_3);
-				h0 = step(h0, pair(s[p + 2], s[p + 3]), K_0);
-				h1 = step(h1, pair(s[p + 4], s[p + 5]), K_1);
-			}
-			if(xz == PLANE_NONE) {
-				h2 = step(h2, -1L, K_2);
-			} else {
-				int p = placements + xz * PLACEMENT_INTS;
-				h2 = step(h2, pair(s[p], s[p + 1]), K_2);
-				h3 = step(h3, pair(s[p + 2], s[p + 3]), K_3);
-				h0 = step(h0, pair(s[p + 4], s[p + 5]), K_0);
-			}
-			if(xy == PLANE_NONE) {
-				h1 = step(h1, -1L, K_1);
-			} else {
-				int p = placements + xy * PLACEMENT_INTS;
-				h1 = step(h1, pair(s[p], s[p + 1]), K_1);
-				h2 = step(h2, pair(s[p + 2], s[p + 3]), K_2);
-				h3 = step(h3, pair(s[p + 4], s[p + 5]), K_3);
+			if(planesToo) {
+				int planes = s[point + 6];
+				// the placements of its planes, where no plane is one value: the hashes 3, then 0 to 2 and 1 to 3
+				int yz = planes & PLANE_NONE;
+				int xz = (planes >>> 10) & PLANE_NONE;
+				int xy = (planes >>> 20) & PLANE_NONE;
+				if(yz == PLANE_NONE) {
+					h3 = step(h3, -1L, K_3);
+				} else {
+					int p = placements + yz * PLACEMENT_INTS;
+					h3 = step(h3, pair(s[p], s[p + 1]), K_3);
+					h0 = step(h0, pair(s[p + 2], s[p + 3]), K_0);
+					h1 = step(h1, pair(s[p + 4], s[p + 5]), K_1);
+				}
+				if(xz == PLANE_NONE) {
+					h2 = step(h2, -1L, K_2);
+				} else {
+					int p = placements + xz * PLACEMENT_INTS;
+					h2 = step(h2, pair(s[p], s[p + 1]), K_2);
+					h3 = step(h3, pair(s[p + 2], s[p + 3]), K_3);
+					h0 = step(h0, pair(s[p + 4], s[p + 5]), K_0);
+				}
+				if(xy == PLANE_NONE) {
+					h1 = step(h1, -1L, K_1);
+				} else {
+					int p = placements + xy * PLACEMENT_INTS;
+					h1 = step(h1, pair(s[p], s[p + 1]), K_1);
+					h2 = step(h2, pair(s[p + 2], s[p + 3]), K_2);
+					h3 = step(h3, pair(s[p + 4], s[p + 5]), K_3);
+				}
 			}
 		}
 		long x = h0 + Long.rotateLeft(h1, 21);
