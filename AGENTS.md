@@ -91,6 +91,12 @@ Avoid `clean` during ordinary iteration to preserve build outputs.
 The opt-in `slow-tests` profile runs the failsafe `*IT` classes of `core` (differential tests against the 4.x
 reference, see `skills/maven/SKILL.md`). Never run it during ordinary iteration; it runs on master CI.
 
+## Parallel jobs
+
+Do not start many heavy processes in parallel (JVMs, test forks, benchmarks, search or fuzzing jobs): it has used up all memory and frozen the machine.
+At most 4 at a time, each JVM with a small explicit `-Xmx`, and their sum under a quarter of the memory of the machine (`free -g`). When in doubt, run them
+one after another. Give long jobs progress output and a bound (seeds, nodes or time), and stop them when they are no longer needed.
+
 ## Build cache
 
 The root POM enables `maven-build-cache-extension`. When inputs are unchanged,
