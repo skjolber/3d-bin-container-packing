@@ -5,6 +5,9 @@ name: "Copilot Setup Steps"
 on:
   workflow_dispatch:
   push:
+    # not for tags: paths are not looked at for a tag, so each release would run this
+    branches:
+      - '**'
     paths:
       - .github/workflows/copilot-setup-steps.yml
   pull_request:
@@ -49,3 +52,6 @@ jobs:
         cd visualizer/viewer
         npm ci
     - uses: microsoft/apm-action@v1
+      with:
+        # a version of its own choice has stopped reading apm.yml before; raise it together with apm.lock.yaml
+        apm-version: 0.37.0

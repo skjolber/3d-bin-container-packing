@@ -17,10 +17,5 @@ dependencies:
   - ./skills/maven
 includes: auto
 scripts: {}
-marketplaces:
-  awesome-copilot:
-    source: github/awesome-copilot
-  auto-optimize:
-    source: bluuewhale/auto-optimize
 targets:
   - copilot

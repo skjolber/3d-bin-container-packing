@@ -1,100 +1,822 @@
-lockfile_version: '1'
-generated_at: '2026-05-06T17:42:58.151725+00:00'
-apm_version: 0.12.2
+lockfile_version: '4'
+generated_at: '2026-11-30T23:29:47.138446+00:00'
+apm_version: 0.37.0
+manifest_targets:
+- copilot
 dependencies:
 - repo_url: _local/maven
+  name: maven
+  version: unknown
   package_type: claude_skill
   deployed_files:
   - .agents/skills/maven
+  - .agents/skills/maven/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/maven/SKILL.md: sha256:8e035797d093bb611e6b58c174ed56a30789c884ebba96b89d0a4a1216587b6d
   source: local
   local_path: ./skills/maven
+  content_hash: sha256:fe05ca52d480fd6dda7f2ad15ed83bbb380357c723f6c74789629643c6d1c1d8
 - repo_url: bluuewhale/auto-optimize
+  name: auto-optimize
   host: github.com
   resolved_commit: 12ecb918c3fe8234492d005e44fb01f0fdc25fdf
+  version: unknown
   virtual_path: skills/auto-optimize
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/auto-optimize
-  content_hash: sha256:a7650c571299a954bcc5cd46facfaf7f108fc59f2c4b593a821c0fb706020f78
+  - .agents/skills/auto-optimize/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/auto-optimize/SKILL.md: sha256:ad475bc26cf97db88be7d4bfaa5ab55d7b109b144d69213b22e0c2b9164edf0f
+  content_hash: sha256:c8d7031e1985a13232fcc6bd682fde1b6386a3b2f7488b2389a32931da605813
 - repo_url: github/awesome-copilot
+  name: java-docs
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/java-docs
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/java-docs
-  content_hash: sha256:76cf49efcd6e99d95031c78e56615dbaf641a756e852acf7e87f9197dfab43e0
+  - .agents/skills/java-docs/LICENSE
+  - .agents/skills/java-docs/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/java-docs/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/java-docs/SKILL.md: sha256:9f837092e00114d9f18a9e744707ef11bfc68913247d8014adc534a29e46d087
+  content_hash: sha256:7bf5ceec9a2ad2d4b880e383463e4b71def53d4212e4afc0b4e43fed1a3c6d30
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: java-junit
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/java-junit
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/java-junit
-  content_hash: sha256:fbf3cb0d47ffb44bdb6e1ebcc4d89dd7083208efdfc5b88f316c8bc2b58250b5
+  - .agents/skills/java-junit/LICENSE
+  - .agents/skills/java-junit/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/java-junit/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/java-junit/SKILL.md: sha256:beeae246a2b1a8debffb53b005eba0e025f70923fa26a11f3c4bfefd99388fa3
+  content_hash: sha256:986a8a1c2fa33c4e1729956d26d19700cf79fddeb67ea19e23d8f22fbbc3b001
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: java-refactoring-extract-method
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/java-refactoring-extract-method
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/java-refactoring-extract-method
-  content_hash: sha256:8a467a2fe1f1d8c14a2c344dfef7060f5cf1300ad5b4d4f036b336c78f6952ab
+  - .agents/skills/java-refactoring-extract-method/LICENSE
+  - .agents/skills/java-refactoring-extract-method/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/java-refactoring-extract-method/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/java-refactoring-extract-method/SKILL.md: sha256:4f23304d1c3ea81035cae02381e6f6bf70d4652a46990cfd71620f384ad78a2b
+  content_hash: sha256:24b4117f6d783faadec1f88d3d5f6685d7d6c29f9889ff9d9a57f74f811f99c6
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: java-refactoring-remove-parameter
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/java-refactoring-remove-parameter
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/java-refactoring-remove-parameter
-  content_hash: sha256:96f080496b55308f9e65e35789f243641e6986139a798fed81b452bac3cda34e
+  - .agents/skills/java-refactoring-remove-parameter/LICENSE
+  - .agents/skills/java-refactoring-remove-parameter/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/java-refactoring-remove-parameter/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/java-refactoring-remove-parameter/SKILL.md: sha256:40860d758c5a9ce679f4226d6d0c6bd8e6f220157bb2609fa111d2dbaee08c32
+  content_hash: sha256:25ec935579dee868f6e04bb8199ff13e9cdbfae00ab430c7001942d130d8db5a
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: java-springboot
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/java-springboot
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/java-springboot
-  content_hash: sha256:f1b9c6b1277178fc33e5a612761c1cd1cf6ab5f946d05d69d52026d142c0a0c1
+  - .agents/skills/java-springboot/LICENSE
+  - .agents/skills/java-springboot/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/java-springboot/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/java-springboot/SKILL.md: sha256:574898202ce298557226c49d35036a6e9e66a1cb205ea15c44db298e6d74e3bd
+  content_hash: sha256:d633277f921e15aa58cc96b29db29447bc9521b9f8f7fcd9c0b2c075a49b7992
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: javascript-typescript-jest
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/javascript-typescript-jest
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/javascript-typescript-jest
-  content_hash: sha256:0073d19ab0275eb6a8200aced6789a53744667bd717b5d1f44ce708a1740e5d4
+  - .agents/skills/javascript-typescript-jest/LICENSE
+  - .agents/skills/javascript-typescript-jest/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/javascript-typescript-jest/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/javascript-typescript-jest/SKILL.md: sha256:cb9a552dfe63cae4f310b27067ba28351b59ad17e83a9e1c5ff23c542ce6fdd8
+  content_hash: sha256:f84b158e2d98539875f4b9ecd316e4e9ced847c35bda9d636b5ec4b3fda27823
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: review-and-refactor
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/review-and-refactor
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/review-and-refactor
-  content_hash: sha256:9236d06a1500089ddb46975b866e9a63478e502afe7095b1980c618678a7c7fe
+  - .agents/skills/review-and-refactor/LICENSE
+  - .agents/skills/review-and-refactor/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/review-and-refactor/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/review-and-refactor/SKILL.md: sha256:95b48ed4b137777ddc87b77cb0873ed7f485141a517825e71af1a984cf5a6cd6
+  content_hash: sha256:7bc21b86c2164465a18912a267bf6893e2c72604b3cebfe9c14d61c580a49073
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: spring-boot-testing
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/spring-boot-testing
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/spring-boot-testing
-  content_hash: sha256:eaad2dd0c8cc72d2e96872bec73eeec4015ddbc03364e65a1fbf3d9b7deeb697
+  - .agents/skills/spring-boot-testing/LICENSE
+  - .agents/skills/spring-boot-testing/SKILL.md
+  - .agents/skills/spring-boot-testing/references/assertj-basics.md
+  - .agents/skills/spring-boot-testing/references/assertj-collections.md
+  - .agents/skills/spring-boot-testing/references/context-caching.md
+  - .agents/skills/spring-boot-testing/references/datajpatest.md
+  - .agents/skills/spring-boot-testing/references/instancio.md
+  - .agents/skills/spring-boot-testing/references/mockitobean.md
+  - .agents/skills/spring-boot-testing/references/mockmvc-classic.md
+  - .agents/skills/spring-boot-testing/references/mockmvc-tester.md
+  - .agents/skills/spring-boot-testing/references/restclienttest.md
+  - .agents/skills/spring-boot-testing/references/resttestclient.md
+  - .agents/skills/spring-boot-testing/references/sb4-migration.md
+  - .agents/skills/spring-boot-testing/references/test-slices-overview.md
+  - .agents/skills/spring-boot-testing/references/testcontainers-jdbc.md
+  - .agents/skills/spring-boot-testing/references/webmvctest.md
+  deployed_file_hashes:
+    .agents/skills/spring-boot-testing/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/spring-boot-testing/SKILL.md: sha256:8161940340dc52766242ab30589369623b31089b41ebd7baa19a27f411648550
+    .agents/skills/spring-boot-testing/references/assertj-basics.md: sha256:7aef2421cde448fa8cf66b2a2fa5cddd61b695b31ebef4b4490281f7ddb91201
+    .agents/skills/spring-boot-testing/references/assertj-collections.md: sha256:108c029ac107026a4f0454979fcca34fc04172e3ed2f673b68071a9fe36150e3
+    .agents/skills/spring-boot-testing/references/context-caching.md: sha256:dbc938e69c086be119a02e7572b144c2849f164bed0968a2b78828ae391dd1c3
+    .agents/skills/spring-boot-testing/references/datajpatest.md: sha256:723d5539c99a1264c20979ba152c6c85f9d3dccdd27649c9d0d8b2fa74f1631b
+    .agents/skills/spring-boot-testing/references/instancio.md: sha256:1608700c0ced1fcf68f66b57b2ee2e16e2e8c610d8bb47594f2560a50c659620
+    .agents/skills/spring-boot-testing/references/mockitobean.md: sha256:4c94eaab7e27274f96b13dffcbbb26ce44d06ea9e34d3d1aacf9ec6d1feed757
+    .agents/skills/spring-boot-testing/references/mockmvc-classic.md: sha256:eda16b3957bf881522a5670d464d017239c9b01426e10aff955a7033a32403e8
+    .agents/skills/spring-boot-testing/references/mockmvc-tester.md: sha256:db478252be94c79eb8af0e71a17f8993896c3efafd4a2b88f55877c2d8541891
+    .agents/skills/spring-boot-testing/references/restclienttest.md: sha256:a15252889125344f8cf2caf0cfc873c944a80577f73ceac00060a9108b457e88
+    .agents/skills/spring-boot-testing/references/resttestclient.md: sha256:e5276df7d4e6be4cf40240502612a8cd3e521aad5539d8ceb77ab0e367802d9d
+    .agents/skills/spring-boot-testing/references/sb4-migration.md: sha256:959d81d7ede3e141f78e4782e60460aaf113940d89614c3eac928c39f167a04c
+    .agents/skills/spring-boot-testing/references/test-slices-overview.md: sha256:1d4ec67ca92d6e84603f4cc2b5d3bf006c6ff932b1d28ee65f1c599f2a34060c
+    .agents/skills/spring-boot-testing/references/testcontainers-jdbc.md: sha256:a8a07d8063ae10db8cf237c159d199a9630830c5b9c6f97b789bea7a78eb11b5
+    .agents/skills/spring-boot-testing/references/webmvctest.md: sha256:0b33963499584253f5d8c7f9086d25fb852e173b0614683fe9073d63af444f2e
+  content_hash: sha256:26184fccca13aaa2a63736f0951d9ac0fa6d2c184baecefb66175c3713a8a369
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
+  name: web-coder
   host: github.com
   resolved_commit: 9ca2b128f5a2d5288d1afe4a99356a0ecc264333
+  version: unknown
   virtual_path: skills/web-coder
   is_virtual: true
   package_type: claude_skill
   deployed_files:
   - .agents/skills/web-coder
-  content_hash: sha256:d9fe089752bbe8bfcae9af20f91da6037bf9a5fdac076a2100632acc2ede1c1e
+  - .agents/skills/web-coder/LICENSE
+  - .agents/skills/web-coder/SKILL.md
+  - .agents/skills/web-coder/references/accessibility.md
+  - .agents/skills/web-coder/references/architecture-patterns.md
+  - .agents/skills/web-coder/references/browsers-engines.md
+  - .agents/skills/web-coder/references/css-styling.md
+  - .agents/skills/web-coder/references/data-formats-encoding.md
+  - .agents/skills/web-coder/references/development-tools.md
+  - .agents/skills/web-coder/references/glossary.md
+  - .agents/skills/web-coder/references/html-markup.md
+  - .agents/skills/web-coder/references/http-networking.md
+  - .agents/skills/web-coder/references/javascript-programming.md
+  - .agents/skills/web-coder/references/media-graphics.md
+  - .agents/skills/web-coder/references/performance-optimization.md
+  - .agents/skills/web-coder/references/security-authentication.md
+  - .agents/skills/web-coder/references/servers-infrastructure.md
+  - .agents/skills/web-coder/references/web-apis-dom.md
+  - .agents/skills/web-coder/references/web-protocols-standards.md
+  deployed_file_hashes:
+    .agents/skills/web-coder/LICENSE: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+    .agents/skills/web-coder/SKILL.md: sha256:7ebb29c570085d69318aaf60f60d5f3d171815b90bce3bafb0ed357f8e8841be
+    .agents/skills/web-coder/references/accessibility.md: sha256:bbf716c546c32304a6dce580c7c5f49c114d7dde31864a90329292bb431a0179
+    .agents/skills/web-coder/references/architecture-patterns.md: sha256:76d130970dc5b240487941eca4def296b4efb7102981c9c44edc673e2a19ffee
+    .agents/skills/web-coder/references/browsers-engines.md: sha256:9bb0d23c33e1abc2ef93129eb838a13ec84f2188b1befc281f81d00fdfd51da9
+    .agents/skills/web-coder/references/css-styling.md: sha256:65174cb1cbcad10bc8e1ef93afa4514be6ea695daa7d9283f1df4aa635bbfa06
+    .agents/skills/web-coder/references/data-formats-encoding.md: sha256:fd8d907657eb182cbc4ea5e54ad3a0b858eefe4a532c1868b0e319ddc6af7bc0
+    .agents/skills/web-coder/references/development-tools.md: sha256:4a2bceaab723e277fe7f1f8cc0ea879a4cfacc455175b33977588b3f593c58e9
+    .agents/skills/web-coder/references/glossary.md: sha256:aae96bdcbc69ee27a3ff295b6fd92e2ce844ef0ca9699fb2079c1bdcb1f48822
+    .agents/skills/web-coder/references/html-markup.md: sha256:e3b9ff6b24c0de4a7b48169ff4f69ed827cd74c4a7c13620825eaf62d04d1801
+    .agents/skills/web-coder/references/http-networking.md: sha256:4e9fb0e3c916e7e0a16f7fb0ab4429785186431d8c7e4714ddc3062d0a54eaac
+    .agents/skills/web-coder/references/javascript-programming.md: sha256:8dee0532babfe148397b67fee10dc1754d824f3b4b77c7976aa4132bad446b5b
+    .agents/skills/web-coder/references/media-graphics.md: sha256:96e79623797044b244265912bc858c90eb23d14408144006553a5a912a315d48
+    .agents/skills/web-coder/references/performance-optimization.md: sha256:d973a2fb61ae4a584601d8c8e97e87387b4c3ca1235631bf5d12b5dae5490334
+    .agents/skills/web-coder/references/security-authentication.md: sha256:8f3b85667678b5cdda230bcbcd235faacb8f8a4759f720f48e8a406f639d3a00
+    .agents/skills/web-coder/references/servers-infrastructure.md: sha256:c379517562d45e84eec88c508e544bd2e9468c82029d9c22527423bc6f93a1d4
+    .agents/skills/web-coder/references/web-apis-dom.md: sha256:fd0fe4c20783b5668ebe30a70ec8e056f21ff91fbbb5a900741f756545b4272b
+    .agents/skills/web-coder/references/web-protocols-standards.md: sha256:9c575edc761d461f58fa23e08b118d2b0a70236f18c259352687cd02393f874e
+  content_hash: sha256:aab9e46d618f5422ed8bdcf77d0485f152a06a55c3797467405fcc8e9e061e65
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+deployments:
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/auto-optimize
+  runtime: null
+  scope: project
+  owners:
+  - bluuewhale/auto-optimize/skills/auto-optimize
+  active_owner: bluuewhale/auto-optimize/skills/auto-optimize
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/auto-optimize/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - bluuewhale/auto-optimize/skills/auto-optimize
+  active_owner: bluuewhale/auto-optimize/skills/auto-optimize
+  content_hash: sha256:ad475bc26cf97db88be7d4bfaa5ab55d7b109b144d69213b22e0c2b9164edf0f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-docs
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-docs
+  active_owner: github/awesome-copilot/skills/java-docs
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-docs/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-docs
+  active_owner: github/awesome-copilot/skills/java-docs
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-docs/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-docs
+  active_owner: github/awesome-copilot/skills/java-docs
+  content_hash: sha256:9f837092e00114d9f18a9e744707ef11bfc68913247d8014adc534a29e46d087
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-junit
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-junit
+  active_owner: github/awesome-copilot/skills/java-junit
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-junit/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-junit
+  active_owner: github/awesome-copilot/skills/java-junit
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-junit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-junit
+  active_owner: github/awesome-copilot/skills/java-junit
+  content_hash: sha256:beeae246a2b1a8debffb53b005eba0e025f70923fa26a11f3c4bfefd99388fa3
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-refactoring-extract-method
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-refactoring-extract-method
+  active_owner: github/awesome-copilot/skills/java-refactoring-extract-method
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-refactoring-extract-method/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-refactoring-extract-method
+  active_owner: github/awesome-copilot/skills/java-refactoring-extract-method
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-refactoring-extract-method/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-refactoring-extract-method
+  active_owner: github/awesome-copilot/skills/java-refactoring-extract-method
+  content_hash: sha256:4f23304d1c3ea81035cae02381e6f6bf70d4652a46990cfd71620f384ad78a2b
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-refactoring-remove-parameter
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-refactoring-remove-parameter
+  active_owner: github/awesome-copilot/skills/java-refactoring-remove-parameter
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-refactoring-remove-parameter/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-refactoring-remove-parameter
+  active_owner: github/awesome-copilot/skills/java-refactoring-remove-parameter
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-refactoring-remove-parameter/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-refactoring-remove-parameter
+  active_owner: github/awesome-copilot/skills/java-refactoring-remove-parameter
+  content_hash: sha256:40860d758c5a9ce679f4226d6d0c6bd8e6f220157bb2609fa111d2dbaee08c32
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-springboot
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-springboot
+  active_owner: github/awesome-copilot/skills/java-springboot
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-springboot/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-springboot
+  active_owner: github/awesome-copilot/skills/java-springboot
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/java-springboot/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/java-springboot
+  active_owner: github/awesome-copilot/skills/java-springboot
+  content_hash: sha256:574898202ce298557226c49d35036a6e9e66a1cb205ea15c44db298e6d74e3bd
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/javascript-typescript-jest
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/javascript-typescript-jest
+  active_owner: github/awesome-copilot/skills/javascript-typescript-jest
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/javascript-typescript-jest/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/javascript-typescript-jest
+  active_owner: github/awesome-copilot/skills/javascript-typescript-jest
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/javascript-typescript-jest/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/javascript-typescript-jest
+  active_owner: github/awesome-copilot/skills/javascript-typescript-jest
+  content_hash: sha256:cb9a552dfe63cae4f310b27067ba28351b59ad17e83a9e1c5ff23c542ce6fdd8
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/maven
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/maven
+  active_owner: ./skills/maven
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/maven/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/maven
+  active_owner: ./skills/maven
+  content_hash: sha256:8e035797d093bb611e6b58c174ed56a30789c884ebba96b89d0a4a1216587b6d
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/review-and-refactor
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/review-and-refactor
+  active_owner: github/awesome-copilot/skills/review-and-refactor
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/review-and-refactor/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/review-and-refactor
+  active_owner: github/awesome-copilot/skills/review-and-refactor
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/review-and-refactor/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/review-and-refactor
+  active_owner: github/awesome-copilot/skills/review-and-refactor
+  content_hash: sha256:95b48ed4b137777ddc87b77cb0873ed7f485141a517825e71af1a984cf5a6cd6
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:8161940340dc52766242ab30589369623b31089b41ebd7baa19a27f411648550
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/assertj-basics.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:7aef2421cde448fa8cf66b2a2fa5cddd61b695b31ebef4b4490281f7ddb91201
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/assertj-collections.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:108c029ac107026a4f0454979fcca34fc04172e3ed2f673b68071a9fe36150e3
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/context-caching.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:dbc938e69c086be119a02e7572b144c2849f164bed0968a2b78828ae391dd1c3
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/datajpatest.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:723d5539c99a1264c20979ba152c6c85f9d3dccdd27649c9d0d8b2fa74f1631b
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/instancio.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:1608700c0ced1fcf68f66b57b2ee2e16e2e8c610d8bb47594f2560a50c659620
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/mockitobean.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:4c94eaab7e27274f96b13dffcbbb26ce44d06ea9e34d3d1aacf9ec6d1feed757
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/mockmvc-classic.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:eda16b3957bf881522a5670d464d017239c9b01426e10aff955a7033a32403e8
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/mockmvc-tester.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:db478252be94c79eb8af0e71a17f8993896c3efafd4a2b88f55877c2d8541891
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/restclienttest.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:a15252889125344f8cf2caf0cfc873c944a80577f73ceac00060a9108b457e88
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/resttestclient.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:e5276df7d4e6be4cf40240502612a8cd3e521aad5539d8ceb77ab0e367802d9d
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/sb4-migration.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:959d81d7ede3e141f78e4782e60460aaf113940d89614c3eac928c39f167a04c
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/test-slices-overview.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:1d4ec67ca92d6e84603f4cc2b5d3bf006c6ff932b1d28ee65f1c599f2a34060c
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/testcontainers-jdbc.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:a8a07d8063ae10db8cf237c159d199a9630830c5b9c6f97b789bea7a78eb11b5
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/spring-boot-testing/references/webmvctest.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/spring-boot-testing
+  active_owner: github/awesome-copilot/skills/spring-boot-testing
+  content_hash: sha256:0b33963499584253f5d8c7f9086d25fb852e173b0614683fe9073d63af444f2e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:7ebb29c570085d69318aaf60f60d5f3d171815b90bce3bafb0ed357f8e8841be
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/accessibility.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:bbf716c546c32304a6dce580c7c5f49c114d7dde31864a90329292bb431a0179
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/architecture-patterns.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:76d130970dc5b240487941eca4def296b4efb7102981c9c44edc673e2a19ffee
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/browsers-engines.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:9bb0d23c33e1abc2ef93129eb838a13ec84f2188b1befc281f81d00fdfd51da9
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/css-styling.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:65174cb1cbcad10bc8e1ef93afa4514be6ea695daa7d9283f1df4aa635bbfa06
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/data-formats-encoding.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:fd8d907657eb182cbc4ea5e54ad3a0b858eefe4a532c1868b0e319ddc6af7bc0
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/development-tools.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:4a2bceaab723e277fe7f1f8cc0ea879a4cfacc455175b33977588b3f593c58e9
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/glossary.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:aae96bdcbc69ee27a3ff295b6fd92e2ce844ef0ca9699fb2079c1bdcb1f48822
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/html-markup.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:e3b9ff6b24c0de4a7b48169ff4f69ed827cd74c4a7c13620825eaf62d04d1801
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/http-networking.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:4e9fb0e3c916e7e0a16f7fb0ab4429785186431d8c7e4714ddc3062d0a54eaac
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/javascript-programming.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:8dee0532babfe148397b67fee10dc1754d824f3b4b77c7976aa4132bad446b5b
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/media-graphics.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:96e79623797044b244265912bc858c90eb23d14408144006553a5a912a315d48
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/performance-optimization.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:d973a2fb61ae4a584601d8c8e97e87387b4c3ca1235631bf5d12b5dae5490334
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/security-authentication.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:8f3b85667678b5cdda230bcbcd235faacb8f8a4759f720f48e8a406f639d3a00
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/servers-infrastructure.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:c379517562d45e84eec88c508e544bd2e9468c82029d9c22527423bc6f93a1d4
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/web-apis-dom.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:fd0fe4c20783b5668ebe30a70ec8e056f21ff91fbbb5a900741f756545b4272b
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-coder/references/web-protocols-standards.md
+  runtime: null
+  scope: project
+  owners:
+  - github/awesome-copilot/skills/web-coder
+  active_owner: github/awesome-copilot/skills/web-coder
+  content_hash: sha256:9c575edc761d461f58fa23e08b118d2b0a70236f18c259352687cd02393f874e
