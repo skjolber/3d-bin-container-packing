@@ -7,7 +7,17 @@ then
 
 > npm start
 
+The viewer follows `public/assets/containers.json`, written by the Java tests (see [docs/visualizer.md](../../docs/visualizer.md)).
+`Open file…` (or dropping a file on the page) shows another file instead.
+
+The online demo is this viewer built with `REACT_APP_DEMO=true`: it shows the scenarios in `public/scenarios`, written by
+`DemoScenariosExport` in `visualizer/packaging`, instead of following `containers.json`:
+
+> REACT_APP_DEMO=true PUBLIC_URL=. npm run build
+
 # Controls
+
+The buttons at the bottom of the page do what the keys do.
 
  * A and D : packaging steps
  * mouse wheel: zoom in and out

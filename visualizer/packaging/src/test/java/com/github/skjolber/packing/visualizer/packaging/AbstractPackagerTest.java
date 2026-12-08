@@ -34,7 +34,14 @@ public class AbstractPackagerTest {
 	/** The file shown by the viewer */
 	protected static final File OUTPUT = new File("../viewer/public/assets/containers.json");
 
+	/** The file the scenario writes: the viewer's, unless exported elsewhere (see {@link ShowcaseScenarios}) */
+	protected File output = OUTPUT;
+
 	protected ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(), new DefaultThreadFactory());
+
+	public void setOutput(File output) {
+		this.output = output;
+	}
 
 	protected void write(PackagerResult result) throws Exception {
 		write(result, true);
@@ -46,11 +53,11 @@ public class AbstractPackagerTest {
 	 * @param validation validator result builder with the packager input, or null
 	 */
 	protected void write(Map<String, PackagerResult> results, ValidatorResultBuilder validation) throws Exception {
-		new DefaultPackagingResultVisualizerFactory(true).visualize(results, validation, OUTPUT);
+		new DefaultPackagingResultVisualizerFactory(true).visualize(results, validation, output);
 	}
 
 	protected void write(PackagerResult result, boolean calculatePoints) throws Exception {
-		new DefaultPackagingResultVisualizerFactory(calculatePoints).visualize(result, OUTPUT);
+		new DefaultPackagingResultVisualizerFactory(calculatePoints).visualize(result, output);
 	}
 
 	protected void write(Container container) throws Exception {
@@ -68,7 +75,7 @@ public class AbstractPackagerTest {
 	protected void write(List<Container> packList, boolean calculatePoints) throws Exception {
 		DefaultPackagingResultVisualizerFactory p = new DefaultPackagingResultVisualizerFactory(calculatePoints);
 
-		p.visualize(packList, OUTPUT);
+		p.visualize(packList, output);
 	}
 
 	protected <T> void pack(List<BouwkampCodes> codes, AbstractPackager packager) throws Exception {

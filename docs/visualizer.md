@@ -4,11 +4,26 @@ There is a simple output [visualizer](../visualizer) included in this project, b
 
 This visualizer is currently intended as a tool for developing better algorithms; not as stacking instructions.
 
+## Online demo
+
+The [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/) runs the viewer in the browser, without installing anything. It shows the
+scenarios of the showcase (see [Hot reload and examples](#hot-reload-and-examples)): pick one at the bottom of the page, where
+a caption says what to look at, and link to it with `?scenario=`, for example
+[deliveries](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=deliveries). The buttons at the bottom do what the keys do (`keys` lists them).
+
+`Open file…` (or dropping a file on the page) shows a `containers.json` of your own, written by
+`DefaultPackagingResultVisualizerFactory` as below. The file stays in the browser. The viewer warns when the file was
+written by a version of the library with another format (`formatVersion` in the file); the viewer of the same version
+shows it as intended.
+
+The demo is built from the master branch by the `GitHub Pages` workflow (`.github/workflows/pages.yml`).
+
 ![Four results of one order, compared](images/visualizer-compare-results.gif)
 
 *The same order packed by four packagers, one result after the other (`r`): plain and LAFF use the large container (43.5 % of its volume),
 fast brute force and the composite packager fit the order in the medium one (87.1 %). The table lists the containers, boxes, volume, time and
-cost of each result; the panel below it summarizes the selected result, and the camera fits its containers.*
+cost of each result; the panel below it summarizes the selected result, and the camera fits its containers.
+[Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=comparing-packagers).*
 
 ## Setup
 ```
@@ -21,7 +36,7 @@ npm install
 npm start
 ```
 
-The viewer shows `visualizer/viewer/public/assets/containers.json`, and reloads it when it changes. Write it with
+The viewer shows `visualizer/viewer/public/assets/containers.json`, and reloads it when it changes (until you open another file). Write it with
 `DefaultPackagingResultVisualizerFactory` (module `visualizer/packaging`), for one result or several results of the same order:
 
 ```java
@@ -47,7 +62,7 @@ new DefaultPackagingResultVisualizerFactory(true) // true: calculate the free po
 ![The boxes of one result appearing in the order they were placed](images/visualizer-packing-steps.gif)
 
 *Stepping through the placements with `a`: the boxes appear in the order the packager placed them (here the plain packager, 16 boxes). `d`
-steps back, and `p` shows the free points after each placement.*
+steps back, and `p` shows the free points after each placement. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=comparing-packagers).*
 
 ### Colour modes
 
@@ -55,7 +70,7 @@ steps back, and `p` shows the free points after each placement.*
 
 *`c` switches the colour mode, which the panel names and explains: a colour per box item, a colour per group (grey without a group), and
 support (green: fully supported, red: unsupported). The other two modes colour by the load relative to the box's max load weight, and by the
-extraction order.*
+extraction order. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=groups-and-support).*
 
 ### Validation
 
@@ -63,7 +78,7 @@ extraction order.*
 
 *A column of four boxes where two exceed their max load weight: the summary says `Invalid (2 reasons)` and lists them
 (`ExcessiveLoadWeightReason`: load weight 15.0 exceeds max 6 for the placement), and the viewer outlines the boxes of the invalid
-placements in red. Hover a box for its load and the boxes which support it.*
+placements in red. Hover a box for its load and the boxes which support it. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=validation).*
 
 ### Insertion order
 
@@ -71,14 +86,15 @@ placements in red. Hover a box for its load and the boxes which support it.*
 
 *A container with a door at the end (orange). Of the two results (`r`), the search order is invalid as an insertion order: one box rests on a
 box which would be inserted after it (`InsertedBeforeSupporterReason`), and another is blocked by a box inserted before it
-(`BlockedInsertionReason`). The other result is in an insertion order: the boxes can be loaded in the order they are listed in.*
+(`BlockedInsertionReason`). The other result is in an insertion order: the boxes can be loaded in the order they are listed in.
+[Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=insertion-order).*
 
 ### Extraction order
 
 ![A van loaded for three delivery stops, coloured by extraction order](images/visualizer-extraction-order.png)
 
 *A van with a door at the end (orange), loaded for three stops (the second result: the first, without stops, is invalid as the boxes of the
-first stop are blocked). `c` colours the boxes by their extraction order.*
+first stop are blocked). `c` colours the boxes by their extraction order. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=deliveries).*
 
 ## Hot reload and examples
 
@@ -89,7 +105,19 @@ costs, virtual boxes, and comparing packagers); they are run by hand, for exampl
 
 For a tour of the features, run `ShowcaseVisualizationTest` while the viewer is open: it writes one scenario after
 another, with a delay between them (`-Dshowcase.delay=20` seconds, `-Dshowcase.rounds=3`), and prints what to look
-at. The viewer fits the camera when the containers change size.
+at. The viewer fits the camera when the containers change size. The scenarios, and what to look at, are in
+`ShowcaseScenarios`; the online demo shows the same ones.
+
+To build the online demo locally, write the scenarios with `DemoScenariosExport`, then build the viewer as the demo:
+
+```
+./mvnw -B -ntp -Pdev -pl visualizer/packaging -am -Dtest=DemoScenariosExport -Dsurefire.failIfNoSpecifiedTests=false test
+cd visualizer/viewer
+REACT_APP_DEMO=true PUBLIC_URL=. npm run build
+```
+
+The scenarios are in `visualizer/viewer/public/scenarios`, and the demo in `visualizer/viewer/build` (serve it with any web
+server; `REACT_APP_DEMO=true npm start` also shows the demo).
 
 The images above are from the showcase scenarios (comparing packagers, groups and support, an overloaded column, insertion order and
 deliveries), captured from the running viewer with a headless browser; nothing in them is edited.

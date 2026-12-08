@@ -53,7 +53,7 @@ public class InsertionOrderVisualizationTest extends AbstractPackagerTest {
 		InsertionSequencer.sequence(insertionOrder.getStack(), insertionOrder.getAccess());
 		visualization.add(named(factory, insertionOrder, "insertion order"));
 
-		Files.writeString(OUTPUT.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
+		Files.writeString(output.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
 	}
 
 	//

@@ -90,6 +90,10 @@ function ResultSummaryView({ packaging, packagings, resultIndex, colorMode, onSe
                 left: 0,
                 padding: '8px',
                 minWidth: '220px',
+                // leave room for the control panel at the bottom
+                maxHeight: 'calc(100vh - 150px)',
+                overflowY: 'auto',
+                boxSizing: 'border-box',
                 background: 'rgba(0, 0, 0, 0.5)',
                 color: '#fff',
                 fontFamily: 'monospace',

@@ -64,7 +64,7 @@ public class DeliveryVisualizationTest extends AbstractPackagerTest {
 		assertThat(results.values()).allMatch(PackagerResult::isSuccess);
 		assertThat(visualization.getResults().get(0).isValid()).isFalse();
 		assertThat(visualization.getResults().get(1).isValid()).isTrue();
-		Files.writeString(OUTPUT.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
+		Files.writeString(output.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
 	}
 
 	private static List<BoxItem> deliveries(Map<String, Integer> stops, boolean extractionOrder) {
@@ -118,7 +118,7 @@ public class DeliveryVisualizationTest extends AbstractPackagerTest {
 			assertThat(result.size()).isGreaterThan(1);
 			PackagingResultsVisualizer visualization = new PackagingResultsVisualizer(new DefaultPackagingResultVisualizerFactory(true).visualize(result));
 			assertThat(visualization.getResults().get(0).isValid()).isTrue();
-			Files.writeString(OUTPUT.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
+			Files.writeString(output.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
 		}
 	}
 }

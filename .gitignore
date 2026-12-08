@@ -92,3 +92,6 @@ apm_modules/
 
 .agents
 .claude
+
+# written by DemoScenariosExport, for the online demo
+visualizer/viewer/public/scenarios/

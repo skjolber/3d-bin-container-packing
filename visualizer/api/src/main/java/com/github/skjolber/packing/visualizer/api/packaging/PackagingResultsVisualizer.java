@@ -12,6 +12,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class PackagingResultsVisualizer {
 
+	/**
+	 * Version of the JSON format, which the viewer compares with its own to warn about files it may not show correctly.
+	 * Increment it, and the viewer's ({@code FORMAT_VERSION} in {@code visualizer/viewer/src/model.ts}), when the format
+	 * changes so that a viewer of one version would show a file of the other incorrectly.
+	 */
+	public static final int FORMAT_VERSION = 1;
+
+	private int formatVersion = FORMAT_VERSION;
+
 	private List<PackagingResultVisualizer> results = new ArrayList<>();
 
 	public PackagingResultsVisualizer() {
@@ -19,6 +28,14 @@ public class PackagingResultsVisualizer {
 
 	public PackagingResultsVisualizer(PackagingResultVisualizer result) {
 		results.add(result);
+	}
+
+	public int getFormatVersion() {
+		return formatVersion;
+	}
+
+	public void setFormatVersion(int formatVersion) {
+		this.formatVersion = formatVersion;
 	}
 
 	public List<PackagingResultVisualizer> getResults() {

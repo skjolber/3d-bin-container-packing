@@ -1,6 +1,12 @@
 // Data model of the viewer, parsed from the JSON written by the Java DefaultPackagingResultVisualizerFactory.
 // Kept free of three.js imports, so that it can be unit tested.
 
+/**
+ * Version of the JSON format this viewer reads: the same as FORMAT_VERSION in the Java PackagingResultsVisualizer
+ * (visualizer/api), which writes it to each file. Increment both when the format changes.
+ */
+export const FORMAT_VERSION = 1;
+
 export class Point {
     
     x : number;
