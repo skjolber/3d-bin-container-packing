@@ -20,6 +20,8 @@ const LEGENDS = {
     'group': 'a colour per group, grey without',
     'support': 'green: fully supported, red: unsupported',
     'load': 'green: no load, red: at or over max load weight, grey: no limit',
+    'extraction': 'a colour per extraction order (stop), grey without',
+    'priority': 'container priority: red 1, yellow 2, green 3, grey without',
 };
 
 function totals(packaging) {

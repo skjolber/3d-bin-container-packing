@@ -14,8 +14,12 @@ export interface Scenario {
     /** Identifier, for links: ?scenario=id */
     id : string;
     title : string;
-    /** What to look at. */
-    caption : string;
+    /** What it shows, and what the feature does. */
+    text : string;
+    /** What to look at, or try. */
+    hints : Array<string>;
+    /** The colour mode to start in (see colorModes.ts), or undefined for the default. */
+    colorMode? : string;
     /** The scenario's JSON file, relative to scenarios/index.json. */
     file : string;
 }
@@ -26,7 +30,7 @@ export interface Scenario {
 export function parseScenarios(json : any) : Array<Scenario> {
     var scenarios = new Array<Scenario>();
     for (const scenario of json.scenarios ?? []) {
-        scenarios.push({ id: scenario.id, title: scenario.title, caption: scenario.caption, file: scenario.file });
+        scenarios.push({ id: scenario.id, title: scenario.title, text: scenario.text ?? "", hints: scenario.hints ?? [], colorMode: scenario.colorMode ?? undefined, file: scenario.file });
     }
     return scenarios;
 }

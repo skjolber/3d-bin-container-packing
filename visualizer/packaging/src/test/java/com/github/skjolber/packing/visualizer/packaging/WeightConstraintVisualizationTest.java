@@ -1,5 +1,7 @@
 package com.github.skjolber.packing.visualizer.packaging;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -80,6 +82,37 @@ public class WeightConstraintVisualizationTest extends AbstractPackagerTest {
 			write(result);
 		} finally {
 			packager.close();
+		}
+	}
+
+	//
+	//  front view (z up): the heavy boxes on the floor, the fragile boxes on top of them
+	//
+	//   4 +-------+-------+-------+
+	//     |fragile|fragile|fragile|   fragile: 2 kg, carries at most 1 kg
+	//   2 +-------+-------+-------+
+	//     | heavy | heavy | heavy |   heavy: 20 kg
+	//   0 +-------+-------+-------+
+	//     0       5      10      15  x
+	//
+	/**
+	 * Fragile boxes, which carry at most 1 kg, and heavy boxes: in one container, the fragile boxes can only go on top.
+	 */
+	@Test
+	void fragileOnTop() throws Exception {
+		List<BoxItem> items = List.of(
+				new BoxItem(Box.newBuilder().withId("fragile").withSize(5, 5, 2).withWeight(2).withMaxLoadWeight(1).build(), 6),
+				new BoxItem(Box.newBuilder().withId("heavy").withSize(5, 5, 2).withWeight(20).build(), 9));
+		// room for three layers: some fragile boxes in the second layer, with room above them, the others on heavy boxes in the third
+		Container container = Container.newBuilder().withId("container").withSize(15, 10, 6).withMaxLoadWeight(1000).build();
+		try (PlainPackager packager = PlainPackager.newBuilder().build()) {
+			PackagerResult result = packager.newResultBuilder()
+					.withContainerItems(ContainerItem.newListBuilder().withContainer(container, 1).build())
+					.withBoxItems(items)
+					.withMaxContainerCount(1)
+					.build();
+			assertThat(result.isSuccess()).isTrue();
+			write(result);
 		}
 	}
 }

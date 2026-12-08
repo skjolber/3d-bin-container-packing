@@ -10,10 +10,10 @@ import { Font } from 'three/examples/jsm/loaders/FontLoader';
 import SupportingPlacementsView from "./SupportingPlacementsView";
 import ResultSummaryView from "./ResultSummaryView";
 import ControlPanel from "./ControlPanel";
-import { COLOR_MODES, ColorMode, getColor } from "./colorModes";
+import ScenarioBubble from "./ScenarioBubble";
+import { COLOR_MODES, ColorMode, findColorMode, getColor, getGroupColor } from "./colorModes";
 import { DEMO, findScenario, getFileError, getFormatWarning, parseScenarios } from "./demo";
 
-import randomColor from "randomcolor";
 
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls"
 
@@ -24,6 +24,8 @@ const CONTAINERS = process.env.PUBLIC_URL + "/assets/containers.json";
 // the scenarios of the online demo, written by DemoScenariosExport
 const SCENARIOS = process.env.PUBLIC_URL + "/scenarios/";
 const TITLE = "3D bin container packing";
+// time between the packing steps, when playing
+const PLAY_INTERVAL = 350;
 
 //Textures
 const ANGULAR_VELOCITY = 0.01;
@@ -71,9 +73,9 @@ class ThreeScene extends Component {
   constructor(props) {
     super(props);
     this.state = { useWireFrame: false, selectedBox: null, hoveredData: null, packaging: null, packagings: [], resultIndex: 0, colorMode: ColorMode.BOX_ITEM,
-      step: 0, maxStep: 0, points: false,
-      // the online demo's scenarios and the shown one (-1: none), a file the user opened, and messages about them
-      scenarios: [], scenarioIndex: -1, fileName: null, message: null, formatWarning: undefined };
+      step: 0, maxStep: 0, points: false, playing: false,
+      // the online demo's scenarios, the shown one (-1: none) and whether its bubble is shown, a file the user opened, and messages about them
+      scenarios: [], scenarioIndex: -1, showInfo: true, fileName: null, message: null, formatWarning: undefined };
     visibleContainers = new Array();
     // Raw mouse position in client coordinates (updated on every mousemove)
     this.mouseX = 0;
@@ -112,7 +114,8 @@ class ThreeScene extends Component {
     const maxDim = Math.max(size.x, size.y, size.z);
     const fov = camera.fov * (Math.PI / 180);
     let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
-    cameraZ *= offset;
+    // the field of view is vertical: further away on narrow (portrait) screens, so that the containers fit across
+    cameraZ *= offset / Math.min(1, camera.aspect);
 
     camera.position.set(center.x - cameraZ, center.y + cameraZ * 0.6, center.z - cameraZ);
     camera.lookAt(center);
@@ -372,6 +375,7 @@ class ThreeScene extends Component {
         component.setState({ packaging: null });
         return;
       }
+      component.stopPlay();
       maxPointNumbers = parsed.maxPointNumbers;
       maxStepNumber = parsed.maxStep + 1;
       minStepNumber = parsed.minStep;
@@ -397,14 +401,16 @@ class ThreeScene extends Component {
       // when the containers change (for example another scenario), fit the camera to them,
       // otherwise keep the camera where the user left it
       var layoutKey = getLayoutKey(packagings);
-      if (!cameraInitialized) {
+      if (!cameraInitialized && !DEMO) {
         // further away on narrow (portrait) screens, so that the containers fit across
         var distance = Math.max(1, 1 / camera.aspect);
         camera.position.z = maxY * 2 * distance;
         camera.position.y = maxZ * 1.25 * distance;
         camera.position.x = maxX * 2 * distance;
         cameraInitialized = true;
-      } else if (layoutKey !== lastLayoutKey) {
+      } else if (layoutKey !== lastLayoutKey || !cameraInitialized) {
+        // the demo's scenarios, also the first, are shown the same way: fitted
+        cameraInitialized = true;
         // three.js x, y and z are the container y, z and x axes
         component.fitCameraToBox(camera, controls, new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(maxY, maxZ, maxX)), 1.5);
       }
@@ -518,7 +524,9 @@ class ThreeScene extends Component {
   showScenario = (scenarios, index, updateAddress = true) => {
     const scenario = scenarios[index];
     if (!scenario) return;
-    this.setState({ scenarioIndex: index, fileName: null, message: null });
+    // each scenario starts in its colour mode, with its bubble
+    const colorMode = findColorMode(scenario.colorMode) ?? ColorMode.BOX_ITEM;
+    this.setState({ scenarioIndex: index, fileName: null, message: null, showInfo: true, colorMode });
     if (updateAddress) {
       const url = new URL(window.location.href);
       url.searchParams.set("scenario", scenario.id);
@@ -528,12 +536,50 @@ class ThreeScene extends Component {
     // show the last scenario chosen, also if the responses arrive in another order
     this.request = scenario.id;
     http(SCENARIOS + scenario.file).then(json => {
-      if (this.request === scenario.id) this.loadJson(json, true);
+      if (this.request === scenario.id) {
+        this.loadJson(json, true);
+        this.applyColorMode(colorMode);
+      }
     }).catch(err => this.setState({ message: "Could not load " + scenario.title + ": " + err.message }));
   };
 
   selectScenario = (index) => {
     this.showScenario(this.state.scenarios, index);
+  };
+
+  toggleInfo = () => {
+    this.setState({ showInfo: !this.state.showInfo });
+  };
+
+  /**
+   * Play the packing steps: from no boxes, a step at a time, until all the boxes are shown.
+   */
+  togglePlay = () => {
+    if (this.playTimer) {
+      this.stopPlay();
+      return;
+    }
+    if (stepNumber >= maxStepNumber) {
+      stepNumber = 0;
+      pointNumber = -1;
+      this.handleStepNumber();
+    }
+    this.setState({ playing: true });
+    this.playTimer = setInterval(() => {
+      if (stepNumber >= maxStepNumber) {
+        this.stopPlay();
+      } else {
+        this.nextStep();
+      }
+    }, PLAY_INTERVAL);
+  };
+
+  stopPlay = () => {
+    if (this.playTimer) {
+      clearInterval(this.playTimer);
+      this.playTimer = null;
+      this.setState({ playing: false });
+    }
   };
 
   /**
@@ -642,7 +688,7 @@ class ThreeScene extends Component {
     for (const visibleContainer of visibleContainers) {
       visibleContainer.traverse(obj => {
         if (!obj.userData || obj.userData.type !== "box") return;
-        const color = getColor(colorMode, obj.userData.source, groupColors, randomColor);
+        const color = getColor(colorMode, obj.userData.source, groupColors, () => getGroupColor(groupColors.size));
         if (color === undefined) {
           obj.material.color.copy(obj.userData.baseColor);
         } else {
@@ -671,6 +717,7 @@ class ThreeScene extends Component {
 
   componentWillUnmount() {
     this.stop();
+    this.stopPlay();
     clearInterval(this.pollInterval);
     window.removeEventListener("dragover", this.onDragOver, false);
     window.removeEventListener("drop", this.onDrop, false);
@@ -877,6 +924,8 @@ class ThreeScene extends Component {
           zIndex: 2,
           top: 0,
           right: 0,
+          // above the demo's bubble
+          zIndex: 4,
           padding: "8px",
           maxWidth: "260px",
           background: "rgba(0, 0, 0, 0.5)",
@@ -912,11 +961,22 @@ class ThreeScene extends Component {
         </div>
       {/* Result summary panel */}
       <ResultSummaryView packaging={packaging} packagings={this.state.packagings} resultIndex={this.state.resultIndex} colorMode={this.state.colorMode} onSelectResult={this.showResult} />
+      {DEMO && this.state.showInfo && this.state.scenarios[this.state.scenarioIndex] && (
+        <ScenarioBubble
+          scenario={this.state.scenarios[this.state.scenarioIndex]}
+          index={this.state.scenarioIndex}
+          count={this.state.scenarios.length}
+          onClose={this.toggleInfo}
+          onSelect={this.selectScenario}
+        />
+      )}
       <ControlPanel
         demo={DEMO}
         scenarios={this.state.scenarios}
         scenarioIndex={this.state.scenarioIndex}
         onSelectScenario={this.selectScenario}
+        showInfo={this.state.showInfo}
+        onToggleInfo={this.toggleInfo}
         fileName={this.state.fileName}
         onOpenFile={this.openFile}
         message={this.state.message}
@@ -924,6 +984,7 @@ class ThreeScene extends Component {
         step={this.state.step}
         maxStep={this.state.maxStep}
         points={this.state.points}
+        playing={this.state.playing}
         resultCount={this.state.packagings.length}
         actions={this}
       />

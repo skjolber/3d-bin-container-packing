@@ -17,7 +17,7 @@ import com.github.skjolber.packing.visualizer.packaging.ShowcaseScenarios.Scenar
 
 /**
  * Writes the scenarios of {@link ShowcaseScenarios} for the online demo: one file per scenario, and {@code index.json}
- * which lists them with their titles and captions. The viewer reads them when built with {@code REACT_APP_DEMO=true}
+ * which lists them with their titles, explanations, hints and colour modes. The viewer reads them when built with {@code REACT_APP_DEMO=true}
  * (see {@code visualizer/viewer/README.md}). Excluded from the build; run by hand, or by the GitHub Pages workflow, with
  * <pre>
  * ./mvnw -B -ntp -Pdev -pl visualizer/packaging -am -Dtest=DemoScenariosExport -Dsurefire.failIfNoSpecifiedTests=false test
@@ -33,7 +33,7 @@ public class DemoScenariosExport {
 			throw new IOException("Unable to create " + directory);
 		}
 
-		List<Map<String, String>> entries = new ArrayList<>();
+		List<Map<String, Object>> entries = new ArrayList<>();
 		for (Scenario scenario : ShowcaseScenarios.SCENARIOS) {
 			String file = scenario.id() + ".json";
 			File output = new File(directory, file);
@@ -41,10 +41,14 @@ public class DemoScenariosExport {
 			scenario.write(output);
 			assertThat(output.length()).as("%s", output).isPositive();
 
-			Map<String, String> entry = new LinkedHashMap<>();
+			Map<String, Object> entry = new LinkedHashMap<>();
 			entry.put("id", scenario.id());
 			entry.put("title", scenario.title());
-			entry.put("caption", scenario.caption());
+			entry.put("text", scenario.text());
+			entry.put("hints", scenario.hints());
+			if(scenario.colorMode() != null) {
+				entry.put("colorMode", scenario.colorMode());
+			}
 			entry.put("file", file);
 			entries.add(entry);
 		}

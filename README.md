@@ -323,7 +323,7 @@ try (BruteForcePackager delegate = BruteForcePackager.newBuilder().build();
 # Visualizer
 There is a simple output [visualizer](docs/visualizer.md) included in this project, based of [three.js](https://threejs.org/). This visualizer is currently intended as a tool for developing better algorithms; not as stacking instructions.
 
-Try it in the browser: the [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/) shows example scenarios (comparing packagers, load limits, validation, insertion order, deliveries, ...), and opens a `containers.json` of your own.
+Try it in the browser: the [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/) shows example scenarios, each explained (comparing packagers, load limits, groups, support, loading order, obstacles, deliveries, ...), and opens a `containers.json` of your own.
 
 ![Four results of one order compared in the viewer](docs/images/visualizer-compare-results.gif)
 

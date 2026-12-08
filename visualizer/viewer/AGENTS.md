@@ -19,10 +19,11 @@ Interactive 3D front-end for visualising packing results. Renders packed contain
 - `src/api.ts`: three.js rendering of containers, boxes and points, and colour schemes
 - `src/ThreeScene.js`: scene, camera, controls, loading (polls `assets/containers.json`, or the demo's scenarios; opened and dropped files) and the info panels
 - `src/demo.ts`: the online demo's scenarios (`scenarios/index.json`), and checks of a file before it is shown (format version), without three.js or React imports
-- `src/ControlPanel.js`: panel at the bottom: the demo's scenario and its caption, opening a file, and buttons for the keyboard controls
+- `src/ControlPanel.js`: panel at the bottom: the demo's scenario, opening a file, play, and buttons for the keyboard controls
+- `src/ScenarioBubble.js`: bubble at the top which explains the demo's scenario (text and hints, from `scenarios/index.json`)
 - `src/SupportingPlacementsView.js`: hover popup with the supporting boxes and loads
 - `src/utils.ts`: load calculations
-- `src/colorModes.ts`: colour modes (box item, group, support, load), without three.js imports
+- `src/colorModes.ts`: colour modes (box item, group, support, load, extraction order, container priority), without three.js imports
 - `src/ResultSummaryView.js`: result summary, validation and colour mode panel
 - `src/setupProxy.js`: serves `public/assets/containers.json` without caching
 

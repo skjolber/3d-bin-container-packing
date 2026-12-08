@@ -66,12 +66,13 @@ function Button({ title, active, onClick, children }) {
  * Props:
  *   demo – whether this is the online demo, with scenarios
  *   scenarios, scenarioIndex, onSelectScenario – the demo's scenarios, the shown one (-1 for none) and a callback to show another
+ *   showInfo, onToggleInfo – whether the bubble which explains the scenario is shown, and a callback to show or hide it
  *   fileName, onOpenFile – the name of a file the user opened (or null), and a callback with a File to open
  *   message, formatWarning – an error, and a warning about the shown file's format version (or undefined)
- *   step, maxStep, points, resultCount – the packing step, whether the free points are shown, and the number of results
- *   actions – callbacks: previousStep, nextStep, allSteps, togglePoints, nextColorMode, nextResult, fitCamera
+ *   step, maxStep, points, playing, resultCount – the packing step, whether the free points are shown, whether the steps play, and the number of results
+ *   actions – callbacks: togglePlay, previousStep, nextStep, allSteps, togglePoints, nextColorMode, nextResult, fitCamera
  */
-function ControlPanel({ demo, scenarios, scenarioIndex, onSelectScenario, fileName, onOpenFile, message, formatWarning, step, maxStep, points, resultCount, actions }) {
+function ControlPanel({ demo, scenarios, scenarioIndex, onSelectScenario, showInfo, onToggleInfo, fileName, onOpenFile, message, formatWarning, step, maxStep, points, playing, resultCount, actions }) {
     const [showKeys, setShowKeys] = useState(false);
     const fileInput = useRef(null);
 
@@ -93,7 +94,7 @@ function ControlPanel({ demo, scenarios, scenarioIndex, onSelectScenario, fileNa
                             aria-label="Scenario"
                             value={scenarioIndex}
                             onChange={event => {
-                                // give the keys back to the page, so that the keys of the caption work at once
+                                // give the keys back to the page, so that the keys of the hints work at once
                                 event.target.blur();
                                 onSelectScenario(Number(event.target.value));
                             }}
@@ -108,13 +109,14 @@ function ControlPanel({ demo, scenarios, scenarioIndex, onSelectScenario, fileNa
                 {!demo && <span style={{ color: '#aaa' }}>{fileName ? 'File ' + fileName + ' (reload the page to follow containers.json again)' : 'Following assets/containers.json'}</span>}
                 <Button title="Open a containers.json written by DefaultPackagingResultVisualizerFactory (or drop it on the page)" onClick={() => fileInput.current.click()}>Open file…</Button>
                 <input ref={fileInput} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={openFile} />
+                {scenario && <Button title="What the example shows" active={showInfo} onClick={onToggleInfo}>info</Button>}
                 {demo && <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" style={{ color: '#90caf9' }}>About</a>}
             </div>
-            {scenario && <div style={{ marginTop: '6px', maxWidth: '740px' }}>{scenario.caption}</div>}
             {demo && fileName && <div style={{ marginTop: '6px' }}>Your file: {fileName}</div>}
             {formatWarning && <div style={{ marginTop: '6px', color: '#ffb74d' }}>{formatWarning}</div>}
             {message && <div style={{ marginTop: '6px', color: '#ef5350' }}>{message}</div>}
             <div style={{ ...row, marginTop: '6px' }}>
+                <Button title="Load the boxes one by one" active={playing} onClick={actions.togglePlay}>{playing ? '❚❚ pause' : '▶ play'}</Button>
                 <Button title="Previous packing step (D)" onClick={actions.previousStep}>◀ step</Button>
                 <span style={{ minWidth: '84px', textAlign: 'center' }}>{step >= maxStep ? 'all steps' : 'step ' + step + ' / ' + maxStep}</span>
                 <Button title="Next packing step (A)" onClick={actions.nextStep}>step ▶</Button>

@@ -27,7 +27,10 @@ public class ShowcaseVisualizationTest extends AbstractPackagerTest {
 		for (int round = 0; round < rounds; round++) {
 			int index = 1;
 			for (Scenario scenario : scenarios) {
-				System.out.println("Showcase " + index++ + "/" + scenarios.size() + ": " + scenario.title() + ": " + scenario.caption());
+				System.out.println("Showcase " + index++ + "/" + scenarios.size() + ": " + scenario.title() + ": " + scenario.text());
+				for (String hint : scenario.hints()) {
+					System.out.println(" * " + hint);
+				}
 				scenario.write(OUTPUT);
 				Thread.sleep(delay);
 			}

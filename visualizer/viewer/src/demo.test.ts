@@ -9,15 +9,16 @@ const sample = require('./fixtures/containers.json');
 const index = {
   formatVersion: 1,
   scenarios: [
-    { id: 'comparing-packagers', title: 'Comparing packagers', caption: 'Press R.', file: 'comparing-packagers.json' },
-    { id: 'deliveries', title: 'Deliveries', caption: 'Press C.', file: 'deliveries.json' },
+    { id: 'comparing-packagers', title: 'Comparing packagers', text: 'Four packagers.', hints: ['Press R.'], file: 'comparing-packagers.json' },
+    { id: 'deliveries', title: 'Deliveries', text: 'Three stops.', hints: ['Press play.', 'Press R.'], colorMode: 'extraction', file: 'deliveries.json' },
   ],
 };
 
 test('parses the scenarios', () => {
   const scenarios = parseScenarios(index);
   expect(scenarios.map(s => s.id)).toEqual(['comparing-packagers', 'deliveries']);
-  expect(scenarios[1]).toEqual({ id: 'deliveries', title: 'Deliveries', caption: 'Press C.', file: 'deliveries.json' });
+  expect(scenarios[1]).toEqual({ id: 'deliveries', title: 'Deliveries', text: 'Three stops.', hints: ['Press play.', 'Press R.'], colorMode: 'extraction', file: 'deliveries.json' });
+  expect(scenarios[0].colorMode).toBeUndefined();
   expect(parseScenarios({})).toEqual([]);
 });
 

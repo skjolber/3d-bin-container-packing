@@ -201,9 +201,9 @@ builder factory. The validator result reports what was validated:
 - Three.js-based visualiser intended for inspecting algorithms and results:
   result summaries, comparison of several results (for example packagers),
   validation reasons on the boxes they concern, colour modes for groups,
-  support, load and extraction order, and the centre of gravity. An online
-  demo shows example scenarios, and opens result files written by the
-  visualiser module.
+  support, load, extraction order and container priority, and the centre of
+  gravity. An online demo shows example scenarios, each explained, and opens
+  result files written by the visualiser module.
 - JMH benchmarks for packagers, iterators, point calculators, and container
   packing strategies.
 - Thread-safe packager instances; selected algorithms also offer explicit

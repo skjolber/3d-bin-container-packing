@@ -13,9 +13,16 @@ export enum ColorMode {
     LOAD = "load",
     /** A colour per extraction order (for example a delivery stop); grey without one. */
     EXTRACTION = "extraction",
+    /** By container priority: red (1, the most urgent), yellow (2), green (3), and on to blue; grey without one. */
+    PRIORITY = "priority",
 }
 
-export const COLOR_MODES : Array<ColorMode> = [ColorMode.BOX_ITEM, ColorMode.GROUP, ColorMode.SUPPORT, ColorMode.LOAD, ColorMode.EXTRACTION];
+export const COLOR_MODES : Array<ColorMode> = [ColorMode.BOX_ITEM, ColorMode.GROUP, ColorMode.SUPPORT, ColorMode.LOAD, ColorMode.EXTRACTION, ColorMode.PRIORITY];
+
+/** The colour mode with a name, or undefined if there is none. */
+export function findColorMode(name : string | undefined) : ColorMode | undefined {
+    return COLOR_MODES.find(mode => mode === name);
+}
 
 export const NO_VALUE_COLOR = "#808080";
 
@@ -46,6 +53,23 @@ export function getExtractionColor(extractionOrder : number) : string {
     return `hsl(${Math.round((hue + 360) % 360)}, 75%, 50%)`;
 }
 
+/**
+ * A colour for the group seen as number index (from 0): hues a golden angle apart, so that the first groups differ clearly.
+ */
+export function getGroupColor(index : number) : string {
+    const hue = Math.round((index * 137.508) % 360);
+    return `hsl(${hue}, 70%, 50%)`;
+}
+
+/**
+ * By container priority, from red (1, the most urgent) via yellow (2) and green (3) to blue (5 or more). The JSON has no
+ * priority for boxes with the default, 0: they are grey (see getColor).
+ */
+export function getPriorityColor(containerPriority : number) : string {
+    const hue = Math.max(0, Math.min(240, (containerPriority - 1) * 60));
+    return `hsl(${hue}, 75%, 50%)`;
+}
+
 /** From green (0) via yellow to red (1 or more), as a CSS colour. */
 export function greenToRed(fraction : number) : string {
     const f = Math.max(0, Math.min(1, fraction));
@@ -54,10 +78,10 @@ export function greenToRed(fraction : number) : string {
 }
 
 /**
- * @param groupColors colours by group id, filled on demand from randomColor
+ * @param groupColors colours by group id, filled on demand from newColor (see getGroupColor)
  * @return the CSS colour of the box in the mode, or undefined to keep its own (box item) colour
  */
-export function getColor(mode : ColorMode, placement : StackPlacement, groupColors : Map<string, string>, randomColor : () => string) : string | undefined {
+export function getColor(mode : ColorMode, placement : StackPlacement, groupColors : Map<string, string>, newColor : () => string) : string | undefined {
     switch (mode) {
         case ColorMode.GROUP: {
             const groupId = (placement.stackable as Box).groupId;
@@ -66,7 +90,7 @@ export function getColor(mode : ColorMode, placement : StackPlacement, groupColo
             }
             var color = groupColors.get(groupId);
             if(!color) {
-                color = randomColor();
+                color = newColor();
                 groupColors.set(groupId, color);
             }
             return color;
@@ -80,6 +104,10 @@ export function getColor(mode : ColorMode, placement : StackPlacement, groupColo
         case ColorMode.EXTRACTION: {
             const extractionOrder = (placement.stackable as Box).extractionOrder;
             return extractionOrder == null ? NO_VALUE_COLOR : getExtractionColor(extractionOrder);
+        }
+        case ColorMode.PRIORITY: {
+            const containerPriority = (placement.stackable as Box).containerPriority;
+            return containerPriority == null ? NO_VALUE_COLOR : getPriorityColor(containerPriority);
         }
         default:
             return undefined;

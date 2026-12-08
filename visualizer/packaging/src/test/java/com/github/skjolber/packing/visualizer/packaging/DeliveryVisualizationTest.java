@@ -38,9 +38,9 @@ public class DeliveryVisualizationTest extends AbstractPackagerTest {
 	//     0                             30  x
 	//
 	/**
-	 * A van with a door, and three stops: the same order packed without and with extraction orders (key R; press C for
-	 * the extraction colour mode). Without them, boxes for the first stop are blocked by boxes for later stops
-	 * (outlined in red); with them, the boxes for each stop are between the door and the boxes for later stops.
+	 * A van with a door, and three stops: the same order packed with and without extraction orders (key R; press C for
+	 * the extraction colour mode). With them, the boxes for each stop are between the door and the boxes for later
+	 * stops; without them, boxes for the first stop are blocked by boxes for later stops (outlined in red).
 	 */
 	@Test
 	void stops() throws Exception {
@@ -57,13 +57,13 @@ public class DeliveryVisualizationTest extends AbstractPackagerTest {
 					placement.getBoxItem().withExtractionOrder(stops.get(placement.getBoxItem().getBox().getId()));
 				}
 			}
-			results.put("without stops", withoutStops);
 			results.put("three stops", packager.newResultBuilder().withContainerItems(containers).withBoxItems(deliveries(stops, true)).withMaxContainerCount(1).build());
+			results.put("without stops (blocked)", withoutStops);
 		}
 		PackagingResultsVisualizer visualization = new DefaultPackagingResultVisualizerFactory(true).visualize(results, null);
 		assertThat(results.values()).allMatch(PackagerResult::isSuccess);
-		assertThat(visualization.getResults().get(0).isValid()).isFalse();
-		assertThat(visualization.getResults().get(1).isValid()).isTrue();
+		assertThat(visualization.getResults().get(0).isValid()).isTrue();
+		assertThat(visualization.getResults().get(1).isValid()).isFalse();
 		Files.writeString(output.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
 	}
 
@@ -85,27 +85,28 @@ public class DeliveryVisualizationTest extends AbstractPackagerTest {
 	}
 
 	//
-	//  pallets 10 x 10 x 8; the number is the container priority
+	//  pallets 10 x 10 x 8; the numbers are the container priorities of the boxes in each pallet
 	//
-	//    first       second       third
+	//    first       second      third
 	//  +-------+   +-------+   +-------+
-	//  | 0 0 0 |   | 0 1 1 |   | 1 2 2 |   urgent boxes (0) first, then 1, then 2
-	//  +-------+   +-------+   +-------+
+	//  |  1 2  |   |  2 3  |   |   3   |   urgent boxes (1) first, then 2, then 3; boxes of
+	//  +-------+   +-------+   +-------+   the next priority fill the room which is left
 	//
 	/**
 	 * Boxes in containers in order of their container priority: urgent boxes in the first containers (hover a box for
-	 * its priority).
+	 * its priority). One box of priority 2 fills the first container, and one of priority 3 the second.
 	 */
 	@Test
 	void containerPriorities() throws Exception {
 		Container pallet = Container.newBuilder().withId("pallet").withSize(10, 10, 8).withMaxLoadWeight(1000).build();
-		Random random = new Random(7);
+		// a seed where one box of the next priority fills each of the first two pallets
+		Random random = new Random(4);
 		List<BoxItem> items = new ArrayList<>();
 		String[] names = {"urgent", "normal", "later"};
 		for (int priority = 0; priority < names.length; priority++) {
 			for (int i = 0; i < 3; i++) {
 				items.add(new BoxItem(Box.newBuilder().withId(names[priority] + "-" + i).withSize(3 + random.nextInt(4), 3 + random.nextInt(4), 2 + random.nextInt(4)).withRotate3D().withWeight(1).build(), 2)
-						.withContainerPriority(priority));
+						.withContainerPriority(priority + 1));
 			}
 		}
 		try (PlainPackager packager = PlainPackager.newBuilder().build()) {

@@ -7,9 +7,10 @@ This visualizer is currently intended as a tool for developing better algorithms
 ## Online demo
 
 The [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/) runs the viewer in the browser, without installing anything. It shows the
-scenarios of the showcase (see [Hot reload and examples](#hot-reload-and-examples)): pick one at the bottom of the page, where
-a caption says what to look at, and link to it with `?scenario=`, for example
-[deliveries](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=deliveries). The buttons at the bottom do what the keys do (`keys` lists them).
+scenarios of the showcase (see [Hot reload and examples](#hot-reload-and-examples)): pick one at the bottom of the page, and
+link to it with `?scenario=`, for example [deliveries](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=deliveries). A bubble at the top explains each
+example and what to try (`info` shows it again after closing it), and each starts in the colour mode which shows its feature. `play`
+loads the boxes one by one; the other buttons at the bottom do what the keys do (`keys` lists them).
 
 `Open file…` (or dropping a file on the page) shows a `containers.json` of your own, written by
 `DefaultPackagingResultVisualizerFactory` as below. The file stays in the browser. The viewer warns when the file was
@@ -52,7 +53,7 @@ new DefaultPackagingResultVisualizerFactory(true) // true: calculate the free po
  * a summary of the result: whether it was packed, the time and cost, and the volume and weight used per container
  * a comparison table when there are several results (`r` or click a row to switch)
  * whether the result is valid: the factory validates the boxes' load limits (and the whole result, given the input), logs the reasons, and the viewer outlines the boxes of invalid placements in red
- * colour modes (`c`): box item, group, support, load relative to the max load weight, and extraction order
+ * colour modes (`c`): box item, group, support, load relative to the max load weight, extraction order, and container priority
  * the container's opening (orange), and boxes which are not in a possible insertion order
  * each container's centre of gravity, and for each box its supported area and load
  * the packing steps (`a` / `d`) and the free points after each placement (`p`, `w` / `s`)
@@ -69,8 +70,9 @@ steps back, and `p` shows the free points after each placement. [Try it](https:/
 ![One result in the colour modes box item, group and support](images/visualizer-colour-modes.gif)
 
 *`c` switches the colour mode, which the panel names and explains: a colour per box item, a colour per group (grey without a group), and
-support (green: fully supported, red: unsupported). The other two modes colour by the load relative to the box's max load weight, and by the
-extraction order. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=groups-and-support).*
+support (green: fully supported, red: unsupported). The other modes colour by the load relative to the box's max load weight, by the
+extraction order, and by the container priority. Try [groups](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=groups) and
+[support](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=support).*
 
 ### Validation
 
@@ -87,14 +89,14 @@ placements in red. Hover a box for its load and the boxes which support it. [Try
 *A container with a door at the end (orange). Of the two results (`r`), the search order is invalid as an insertion order: one box rests on a
 box which would be inserted after it (`InsertedBeforeSupporterReason`), and another is blocked by a box inserted before it
 (`BlockedInsertionReason`). The other result is in an insertion order: the boxes can be loaded in the order they are listed in.
-[Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=insertion-order).*
+The demo's [loading order](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=loading-order) example plays the loading of a van.*
 
 ### Extraction order
 
 ![A van loaded for three delivery stops, coloured by extraction order](images/visualizer-extraction-order.png)
 
-*A van with a door at the end (orange), loaded for three stops (the second result: the first, without stops, is invalid as the boxes of the
-first stop are blocked). `c` colours the boxes by their extraction order. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=deliveries).*
+*A van with a door at the end (orange), loaded for three stops. `c` colours the boxes by their extraction order. Packed without stops
+(the other result, `r`), the same boxes are invalid, as boxes of the first stop are blocked. [Try it](https://skjolber.github.io/3d-bin-container-packing/demo/?scenario=deliveries).*
 
 ## Hot reload and examples
 
