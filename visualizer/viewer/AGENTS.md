@@ -17,16 +17,22 @@ Interactive 3D front-end for visualising packing results. Renders packed contain
 - `src/index.js`: React entry point
 - `src/model.ts`: data model, `parsePackagings(json)` (all results) and `parsePackaging(json)` (one result), without three.js imports so that it can be unit tested
 - `src/api.ts`: three.js rendering of containers, boxes and points, and colour schemes
-- `src/ThreeScene.js`: scene, camera, controls, loading (polls `/assets/containers.json`) and the info panels
+- `src/ThreeScene.js`: scene, camera, controls, loading (polls `assets/containers.json`, or the demo's scenarios; opened and dropped files) and the info panels
+- `src/demo.ts`: the online demo's scenarios (`scenarios/index.json`), and checks of a file before it is shown (format version), without three.js or React imports
+- `src/ControlPanel.js`: panel at the bottom: the demo's scenario, opening a file, play, and buttons for the keyboard controls
+- `src/ScenarioBubble.js`: bubble at the top which explains the demo's scenario (text and hints, from `scenarios/index.json`)
 - `src/SupportingPlacementsView.js`: hover popup with the supporting boxes and loads
 - `src/utils.ts`: load calculations
-- `src/colorModes.ts`: colour modes (box item, group, support, load), without three.js imports
+- `src/colorModes.ts`: colour modes (box item, group, support, load, extraction order, container priority), without three.js imports
 - `src/ResultSummaryView.js`: result summary, validation and colour mode panel
 - `src/setupProxy.js`: serves `public/assets/containers.json` without caching
 
 ## Input Data Format
 The JSON written by `visualizer/packaging` (`DefaultPackagingResultVisualizerFactory`). `src/fixtures/containers.json` is a sample
-written by the Java tests; `src/model.test.ts` parses it. Backwards compatibility is not needed: the viewer runs locally, from the same checkout.
+written by the Java tests; `src/model.test.ts` parses it. The online demo's viewer and scenarios are built from the same commit, but
+users open files written by other versions of the library: each file has a `formatVersion`, and the viewer warns when it differs from
+its own (`FORMAT_VERSION` in `src/model.ts`). When the format changes so that one would show the other incorrectly, increment both it and
+`PackagingResultsVisualizer.FORMAT_VERSION` (`visualizer/api`). Old files need not be supported beyond the warning.
 
 ## Keyboard Controls
 | Key | Action |
@@ -52,8 +58,13 @@ npm start        # dev server at http://localhost:3000
 ```bash
 npm test -- --watchAll=false   # unit tests (jest)
 npm run build    # output in build/
+REACT_APP_DEMO=true PUBLIC_URL=. npm run build   # the online demo, with the scenarios in public/scenarios (see DemoScenariosExport)
 ```
+
+The GitHub Pages workflow (`.github/workflows/pages.yml`) builds the site on every branch (the artifact `github-pages`: the project page, rendered
+by Jekyll, and the demo under `demo/`), and deploys it from master.
+CI sets `CI=true`, which makes the build fail on lint warnings.
 
 ## Notes
 - This directory is **not** a Maven module; it is built independently with npm.
-- No Java code lives here — all Java integration is via the JSON HTTP response from the server.
+- No Java code lives here — all Java integration is via the JSON files written by `visualizer/packaging`.

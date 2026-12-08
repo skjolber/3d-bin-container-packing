@@ -1,6 +1,6 @@
 import { expect, test } from '@jest/globals';
 
-import { ColorMode, getColor, getExtractionColor, getLoadFraction, getSupportedFraction, greenToRed, NO_VALUE_COLOR } from './colorModes';
+import { ColorMode, COLOR_MODES, findColorMode, getColor, getExtractionColor, getGroupColor, getLoadFraction, getPriorityColor, getSupportedFraction, greenToRed, NO_VALUE_COLOR } from './colorModes';
 import { parsePackagings } from './model';
 
 const sample = require('./fixtures/containers.json');
@@ -48,4 +48,25 @@ test('extraction: a colour per extraction order, grey without one', () => {
 test('box item mode keeps the own colour', () => {
   const placements = parsePackagings(sample)[0].containers[0].stack.placements;
   expect(getColor(ColorMode.BOX_ITEM, placements[0], new Map(), () => '#000')).toBeUndefined();
+});
+
+test('priority: red, yellow and green for priorities 1, 2 and 3, grey without one', () => {
+  const placements = parsePackagings(sample)[0].containers[0].stack.placements;
+  expect(getColor(ColorMode.PRIORITY, placements[0], new Map(), () => '#000')).toBe(NO_VALUE_COLOR);
+  (placements[0].stackable as any).containerPriority = 2;
+  expect(getColor(ColorMode.PRIORITY, placements[0], new Map(), () => '#000')).toBe(getPriorityColor(2));
+  expect([1, 2, 3].map(getPriorityColor)).toEqual(['hsl(0, 75%, 50%)', 'hsl(60, 75%, 50%)', 'hsl(120, 75%, 50%)']);
+  expect(getPriorityColor(9)).toBe('hsl(240, 75%, 50%)');
+});
+
+test('colour modes by name, as in the demo scenarios', () => {
+  expect(findColorMode('priority')).toBe(ColorMode.PRIORITY);
+  expect(findColorMode('extraction')).toBe(ColorMode.EXTRACTION);
+  expect(findColorMode('unknown')).toBeUndefined();
+  expect(findColorMode(undefined)).toBeUndefined();
+  expect(COLOR_MODES).toContain(ColorMode.PRIORITY);
+});
+
+test('group colours: hues far apart for the first groups', () => {
+  expect([0, 1, 2, 3].map(getGroupColor)).toEqual(['hsl(0, 70%, 50%)', 'hsl(138, 70%, 50%)', 'hsl(275, 70%, 50%)', 'hsl(53, 70%, 50%)']);
 });

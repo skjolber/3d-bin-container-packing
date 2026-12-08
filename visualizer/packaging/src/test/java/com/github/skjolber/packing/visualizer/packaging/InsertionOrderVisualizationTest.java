@@ -1,5 +1,7 @@
 package com.github.skjolber.packing.visualizer.packaging;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -12,6 +14,7 @@ import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.ContainerAccess;
+import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.PackagerResult;
 import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.Stack;
@@ -53,41 +56,69 @@ public class InsertionOrderVisualizationTest extends AbstractPackagerTest {
 		InsertionSequencer.sequence(insertionOrder.getStack(), insertionOrder.getAccess());
 		visualization.add(named(factory, insertionOrder, "insertion order"));
 
-		Files.writeString(OUTPUT.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
+		Files.writeString(output.toPath(), visualization.toJson(), StandardCharsets.UTF_8);
 	}
 
 	//
-	//  side view (z up), door at x = 20
+	//  top view (y across), door at x = 24: wheel arches along the side walls, a cabinet in the corner at the back
 	//
-	//  12 +-------------------+
-	//   8 |=========          |   shelf (obstacle), x 0-9, z 6-7
-	//   6 |=========  +--+    |
-	//     |           |  |    |   block (obstacle), x 12-14, z 0-5, y 0-7
-	//   0 +-----------+--+----+
-	//     0          12 15   20  x
+	//  14 +--------------------------+
+	//     |          [arch]          |
+	//     |                          |
+	//   5 +----+                     |  door
+	//     |cab.|                     |
+	//   0 +----+-----[arch]----------+
+	//     0    4     9    15        24  x
 	//
 	/**
-	 * Packs boxes around boxes which are already in the container (obstacles, dark grey), through a door: no box is
-	 * placed under the shelf or behind the block, where it could not be inserted.
+	 * Packs boxes around things which are already in a van (obstacles, dark grey): the wheel arches along the side
+	 * walls, and a cabinet in a corner at the back. The boxes are loaded through the door, so no box is placed where
+	 * an obstacle is in its way in.
 	 */
 	@Test
 	void obstacles() throws Exception {
 		List<BoxItem> items = new ArrayList<>();
-		Random random = new Random(3);
-		for (int i = 0; i < 6; i++) {
-			items.add(new BoxItem(Box.newBuilder().withId("b" + i).withSize(2 + random.nextInt(5), 2 + random.nextInt(5), 1 + random.nextInt(4)).withRotate3D().withWeight(1).build(), 2));
+		// a seed where the boxes fill 80 % of the room around the obstacles
+		Random random = new Random(2);
+		for (int i = 0; i < 12; i++) {
+			items.add(new BoxItem(Box.newBuilder().withId("box-" + i).withSize(3 + random.nextInt(5), 3 + random.nextInt(5), 2 + random.nextInt(4)).withRotate3D().withWeight(1).build(), 2));
 		}
-		Container container = Container.newBuilder().withId("container").withSize(20, 15, 12).withMaxLoadWeight(1000).withAccess(ContainerAccess.FRONT).build();
+		Container van = Container.newBuilder().withId("van").withSize(24, 14, 10).withMaxLoadWeight(1000).withAccess(ContainerAccess.FRONT).build();
 		try (PlainPackager packager = PlainPackager.newBuilder().build()) {
 			write(packager.newResultBuilder()
 					.withContainerItem(b -> b
-							.withContainerItem(container, 1)
+							.withContainerItem(van, 1)
 							.withObstacles(o -> o
-									.withObstacle(0, 0, 6, 10, 15, 2)
-									.withObstacle(12, 0, 0, 3, 8, 6)))
+									.withObstacle(9, 0, 0, 6, 2, 3)
+									.withObstacle(9, 12, 0, 6, 2, 3)
+									.withObstacle(0, 0, 0, 4, 5, 10)))
 					.withBoxItems(items)
 					.withMaxContainerCount(1)
 					.build());
+		}
+	}
+
+	/**
+	 * A van with a door at the end: the boxes are in an order in which they can be loaded, each pushed in from the door
+	 * without passing a box loaded before it (play or step through them in the viewer).
+	 */
+	@Test
+	void loadingOrder() throws Exception {
+		List<BoxItem> items = new ArrayList<>();
+		Random random = new Random(13);
+		for (int i = 0; i < 8; i++) {
+			items.add(new BoxItem(Box.newBuilder().withId("box-" + i).withSize(3 + random.nextInt(5), 3 + random.nextInt(5), 2 + random.nextInt(4)).withRotate3D().withWeight(1).build(), 2));
+		}
+		Container van = Container.newBuilder().withId("van").withSize(18, 12, 12).withMaxLoadWeight(1000).withAccess(ContainerAccess.FRONT).build();
+		try (PlainPackager packager = PlainPackager.newBuilder().build()) {
+			PackagerResult result = packager.newResultBuilder()
+					.withContainerItems(ContainerItem.newListBuilder().withContainer(van, 1).build())
+					.withBoxItems(items)
+					.withMaxContainerCount(1)
+					.build();
+			assertThat(result.isSuccess()).isTrue();
+			assertThat(result.isInsertionOrder()).isTrue();
+			write(result);
 		}
 	}
 

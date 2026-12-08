@@ -1,0 +1,97 @@
+# Builds and deploys the GitHub Pages site: the project page (the README and docs, rendered by Jekyll as the branch
+# build did before) and, under /demo/, the online demo: the viewer (visualizer/viewer) with the scenarios written by
+# DemoScenariosExport (visualizer/packaging), built from the same commit.
+#
+# Every branch builds the site (the artifact github-pages, which can be downloaded and inspected); master deploys it.
+# The repository's Pages source must be "GitHub Actions" (Settings, Pages).
+
+name: GitHub Pages
+
+on:
+  push:
+    branches: [ '**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# on master, finish a deployment rather than cancel it half way
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  demo:
+    name: Build the demo
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7.0.1
+    - name: Set up Java
+      uses: actions/setup-java@v6
+      with:
+        java-version: 25
+        distribution: liberica
+    - name: Restore cache
+      uses: skjolber/maven-cache-github-action@v4.0.0
+      with:
+        step: restore
+    # without the build cache, which would skip the export when the sources are unchanged
+    - name: Write the scenarios
+      run: |
+        ./mvnw -B -ntp -Pdev -Dmaven.build.cache.enabled=false -pl visualizer/packaging -am -Dtest=DemoScenariosExport -Dsurefire.failIfNoSpecifiedTests=false -Ddemo.output="$GITHUB_WORKSPACE/visualizer/viewer/public/scenarios" test
+        test -s visualizer/viewer/public/scenarios/index.json
+    - name: Set up Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    # a relative PUBLIC_URL, so that the build works under any path (here /<repository>/demo/)
+    - name: Build the viewer
+      working-directory: visualizer/viewer
+      env:
+        REACT_APP_DEMO: 'true'
+        PUBLIC_URL: .
+      run: |
+        npm ci
+        npm test -- --watchAll=false
+        npm run build
+    - uses: actions/upload-artifact@v7
+      with:
+        name: demo
+        path: visualizer/viewer/build
+        if-no-files-found: error
+        retention-days: 1
+
+  site:
+    name: Build the site
+    needs: demo
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7.0.1
+    # into the sources, so that Jekyll copies it to the site as it is
+    - uses: actions/download-artifact@v8
+      with:
+        name: demo
+        path: demo
+    - uses: actions/configure-pages@v6
+    - name: Build the site with Jekyll
+      uses: actions/jekyll-build-pages@v1
+      with:
+        source: ./
+        destination: ./_site
+    - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    name: Deploy the site
+    needs: site
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}demo/
+    steps:
+    - name: Deploy
+      id: deployment
+      uses: actions/deploy-pages@v5

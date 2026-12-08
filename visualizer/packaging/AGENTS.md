@@ -33,6 +33,11 @@ factory.visualize(result, new File("../viewer/public/assets/containers.json"));
   `./mvnw -B -ntp -Pdev -pl visualizer/packaging -am -Dtest=DefaultPackagingResultVisualizerFactoryTest -Dsurefire.failIfNoSpecifiedTests=false -Dvisualizer.updateSample=true test`.
 - The other tests are scenarios which write `visualizer/viewer/public/assets/containers.json` for viewing. They are excluded from the build;
   run them by hand (IDE, or `-Dtest=...`).
+- `ShowcaseScenarios` lists the scenarios of the showcase and of the online demo, each with an id, a title, a text which explains
+  it, hints (what to look at or try) and the viewer's colour mode to start in. Show one feature per scenario, with few boxes.
+  `ShowcaseVisualizationTest` writes them one after another; `DemoScenariosExport` writes each to its own file, and `index.json`, in
+  `visualizer/viewer/public/scenarios` (or `-Ddemo.output=<directory>`). The GitHub Pages workflow runs it; run it with
+  `-Dmaven.build.cache.enabled=false` when the export must run, as the build cache skips unchanged tests.
 
 ## Dependencies
 | Scope   | Artifact |
