@@ -345,10 +345,11 @@ class ThreeScene extends Component {
     var latestData = null;
     const component = this;
 
-    // show the results in JSON; reset: show the first result, else (the same file, rewritten) keep showing the same one
+    // show the results in JSON; reset: show the first result (an explicit load, also of the same content), else (the
+    // followed file, rewritten) keep showing the same one, and ignore it when its content is unchanged
     var load = function(json, reset) {
       var data = JSON.stringify(json);
-      if(latestData != null && data == latestData) {
+      if(!reset && latestData != null && data == latestData) {
         return;
       }
       latestData = data;
@@ -509,12 +510,29 @@ class ThreeScene extends Component {
    * Load the online demo's scenarios, and show the one in the address (?scenario=id), or the first.
    */
   loadScenarios = () => {
+    const selection = this.selection;
     http(SCENARIOS + "index.json").then(json => {
       const scenarios = parseScenarios(json);
       this.setState({ scenarios });
-      this.showScenario(scenarios, findScenario(scenarios, new URLSearchParams(window.location.search).get("scenario")), false);
+      // unless the user opened a file meanwhile
+      if (this.selection === selection) {
+        this.showScenario(scenarios, findScenario(scenarios, new URLSearchParams(window.location.search).get("scenario")), false);
+      }
     }).catch(err => this.setState({ message: "Could not load the scenarios: " + err.message }));
   };
+
+  /**
+   * Start showing another scenario or file: the loads of those chosen before it are then ignored, also if they finish
+   * (or fail) later.
+   *
+   * @return the selection, to check with isSelected when loaded
+   */
+  newSelection = () => {
+    this.selection = (this.selection ?? 0) + 1;
+    return this.selection;
+  };
+
+  isSelected = (selection) => this.selection === selection;
 
   /**
    * Show a scenario of the online demo.
@@ -533,14 +551,16 @@ class ThreeScene extends Component {
       window.history.replaceState(null, "", url);
     }
     document.title = scenario.title + " – " + TITLE;
-    // show the last scenario chosen, also if the responses arrive in another order
-    this.request = scenario.id;
+    // show the last scenario or file chosen, also if the responses arrive in another order
+    const selection = this.newSelection();
     http(SCENARIOS + scenario.file).then(json => {
-      if (this.request === scenario.id) {
+      if (this.isSelected(selection)) {
         this.loadJson(json, true);
         this.applyColorMode(colorMode);
       }
-    }).catch(err => this.setState({ message: "Could not load " + scenario.title + ": " + err.message }));
+    }).catch(err => {
+      if (this.isSelected(selection)) this.setState({ message: "Could not load " + scenario.title + ": " + err.message });
+    });
   };
 
   selectScenario = (index) => {
@@ -587,11 +607,12 @@ class ThreeScene extends Component {
    */
   openFile = (file) => {
     if (!file) return;
+    const selection = this.newSelection();
     file.text().then(text => {
+      if (!this.isSelected(selection)) return;
       const json = JSON.parse(text);
       const error = getFileError(json);
       if (error) throw new Error(error);
-      this.request = null;
       this.setState({ fileName: file.name, scenarioIndex: -1, message: null });
       if (DEMO) {
         const url = new URL(window.location.href);
@@ -600,7 +621,9 @@ class ThreeScene extends Component {
       }
       document.title = file.name + " – " + TITLE;
       this.loadJson(json, true);
-    }).catch(err => this.setState({ message: "Could not open " + file.name + ": " + err.message }));
+    }).catch(err => {
+      if (this.isSelected(selection)) this.setState({ message: "Could not open " + file.name + ": " + err.message });
+    });
   };
 
   onDragOver = event => {
@@ -794,6 +817,10 @@ class ThreeScene extends Component {
     // not while typing or choosing in a form element, nor shortcuts such as ctrl+c
     const target = event.target;
     if (event.ctrlKey || event.metaKey || event.altKey || (target && (target.tagName === "INPUT" || target.tagName === "SELECT" || target.tagName === "TEXTAREA"))) {
+      return;
+    }
+    // space and enter press a button or link focused with the keyboard (clicking one keeps the focus on the page)
+    if ((event.key === " " || event.key === "Enter") && target && (target.tagName === "BUTTON" || target.tagName === "A")) {
       return;
     }
     shouldAnimate = false;
