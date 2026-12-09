@@ -73,7 +73,7 @@ public final class ShowcaseScenarios {
 			scenario("support", "Support",
 					"By default, a box may hang over the edge of the boxes below it. With full support, every box rests completely on the floor "
 							+ "or on other boxes. The colours show how much of the bottom of each box is supported: green fully, yellow half, red not at all.",
-					List.of("Press R to compare without and with full support.",
+					List.of("Press R, or click a row in the table, to compare without and with full support.",
 							"Hover a box for its supported area."),
 					"support",
 					SupportAndGroupsVisualizationTest::new, SupportAndGroupsVisualizationTest::support),
@@ -99,7 +99,7 @@ public final class ShowcaseScenarios {
 							+ "without moving the others. Mostly, the boxes for the last stop are at the back.",
 					List.of("Each colour is a stop.",
 							"Press play: the boxes for the last stop are loaded first.",
-							"Press R to compare with the same boxes packed without stops: boxes for the first stop are then blocked by others (outlined in red), so that result is invalid."),
+							"Press R, or click a row in the table, to compare with the same boxes packed without stops: boxes for the first stop are then blocked by others (outlined in red), so that result is invalid."),
 					"extraction",
 					DeliveryVisualizationTest::new, DeliveryVisualizationTest::stops),
 			scenario("container-priority", "Container priority",
@@ -116,13 +116,13 @@ public final class ShowcaseScenarios {
 					"Containers can have a cost. These three boxes fit in one large container, or in two small ones. Without costs, the packager "
 							+ "uses as few containers as possible: one large. With a cost of 100 for a small container and 250 for a large one, two small "
 							+ "containers (200) are cheaper.",
-					List.of("Press R to compare without and with costs; the table shows the cost."),
+					List.of("Press R, or click a row in the table, to compare without and with costs; the table shows the cost."),
 					null,
 					ContainerCostVisualizationTest::new, ContainerCostVisualizationTest::withAndWithoutCosts),
 			scenario("virtual-boxes", "Virtual boxes",
 					"Many identical boxes take long to pack one by one. Virtual boxes first combine identical boxes into larger blocks, which "
 							+ "are packed as one box, and split again in the result. Here 40 small and 6 larger boxes.",
-					List.of("Press R to compare with packing the boxes one by one; the table shows the time (ms)."),
+					List.of("Press R, or click a row in the table, to compare with packing the boxes one by one; the table shows the time (ms)."),
 					null,
 					VirtualBoxVisualizationTest::new, VirtualBoxVisualizationTest::directAndWithVirtualBoxes));
 
