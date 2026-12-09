@@ -160,6 +160,12 @@ const MIN_LABEL_FONT = 9;
 const LABEL_POSITIONS_Y = [0.5, 0, 1, 0.25, 0.75];
 const LABEL_POSITIONS_X = [0.5, 0, 1];
 
+// the next size to try: about 15 % smaller, but the minimum size is always tried
+function smallerLabelFont(size) {
+    const next = Math.min(size - 1, Math.floor(size * 0.85));
+    return size > MIN_LABEL_FONT ? Math.max(MIN_LABEL_FONT, next) : next;
+}
+
 function labelOutline(fontSize) {
     return Math.max(2, fontSize * 0.18);
 }
@@ -185,7 +191,7 @@ function placeLabel(ctx, label, regions, placed) {
             const along = vertical ? region.h : region.w;
             const across = vertical ? region.w : region.h;
             let size = fitFontSize(ctx, label, along, across, 0.5, MIN_LABEL_FONT, region.maxSize);
-            for (; size >= MIN_LABEL_FONT; size = Math.min(size - 1, Math.floor(size * 0.85))) {
+            for (; size >= MIN_LABEL_FONT; size = smallerLabelFont(size)) {
                 ctx.font = `bold ${size}px monospace`;
                 // the outline and a small gap around the text
                 const pad = labelOutline(size) / 2 + 1;
