@@ -10,3 +10,17 @@ body {
 canvas {
   display: block;
 }
+
+/* the rows of the table which compares the results: click one to show it */
+.result-row {
+  cursor: pointer;
+}
+.result-row:hover td {
+  background: rgba(255, 255, 255, 0.2);
+}
+.result-row.selected td {
+  background: rgba(66, 165, 245, 0.35);
+}
+.result-row.selected:hover td {
+  background: rgba(66, 165, 245, 0.5);
+}

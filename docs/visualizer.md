@@ -52,6 +52,7 @@ new DefaultPackagingResultVisualizerFactory(true) // true: calculate the free po
 
  * a summary of the result: whether it was packed, the time and cost, and the volume and weight used per container
  * a comparison table when there are several results (`r` or click a row to switch)
+ * each box's description (`withDescription` in the box builder) as a label on its top face, sized to fit it and turned to read from left to right
  * whether the result is valid: the factory validates the boxes' load limits (and the whole result, given the input), logs the reasons, and the viewer outlines the boxes of invalid placements in red
  * colour modes (`c`): box item, group, support, load relative to the max load weight, extraction order, and container priority
  * the container's opening (orange), and boxes which are not in a possible insertion order

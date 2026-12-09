@@ -37,7 +37,8 @@ function totals(packaging) {
 }
 
 /**
- * Table comparing the results, when there are several: click a row (or press R) to show it.
+ * Table comparing the results, when there are several: click a row (or press R) to show it. The row under the mouse is
+ * highlighted (see styles.css).
  */
 function ComparisonTable({ packagings, resultIndex, onSelectResult }) {
     const cell = { padding: '1px 6px', textAlign: 'right' };
@@ -45,7 +46,7 @@ function ComparisonTable({ packagings, resultIndex, onSelectResult }) {
         <table style={{ borderCollapse: 'collapse', marginBottom: '6px' }}>
             <thead>
                 <tr style={{ color: '#aaa' }}>
-                    <th style={{ ...cell, textAlign: 'left' }}>result (R)</th>
+                    <th style={{ ...cell, textAlign: 'left' }}>result (R or click)</th>
                     <th style={cell}>containers</th>
                     <th style={cell}>boxes</th>
                     <th style={cell}>volume</th>
@@ -58,8 +59,8 @@ function ComparisonTable({ packagings, resultIndex, onSelectResult }) {
                     const t = totals(p);
                     const status = p.success === false ? '#ef5350' : (p.valid ? '#81c784' : '#ffb74d');
                     return (
-                        <tr key={i} onClick={() => onSelectResult(i)}
-                            style={{ cursor: 'pointer', background: i === resultIndex ? 'rgba(66, 165, 245, 0.35)' : 'transparent' }}>
+                        <tr key={i} onClick={() => onSelectResult(i)} title="Click to show this result"
+                            className={i === resultIndex ? 'result-row selected' : 'result-row'}>
                             <td style={{ ...cell, textAlign: 'left', color: status }}>{p.name || 'result ' + i}</td>
                             <td style={cell}>{p.containers.length}</td>
                             <td style={cell}>{t.boxes}</td>

@@ -125,7 +125,7 @@ function visibleSubRect(box, overlap) {
     ].filter(s => s.w > 0 && s.h > 0);
 
     if (candidates.length === 0) {
-        // Fully covered – fall back to original rect (label will be tiny)
+        // Fully covered – fall back to the whole box (its label goes beside the hovered box's, see placeLabel)
         return { cx: box.cx, cy: box.cy, w: box.w, h: box.h };
     }
 
@@ -133,27 +133,80 @@ function visibleSubRect(box, overlap) {
 }
 
 /**
- * Draw a label centered inside the given box rectangle with a dark outline so
- * it is always legible against any fill color.
+ * Draw a label at the given font size, centred in the given rectangle (canvas px), with a dark outline so that it is
+ * legible against any fill colour; vertical: reading upwards.
  */
-function drawLabel(ctx, label, cx, cy, w, h) {
-    const fontSize = fitFontSize(ctx, label, w, h, 0.5, 8, 128);
+function drawLabel(ctx, label, fontSize, rect, vertical) {
+    ctx.save();
     ctx.font = `bold ${fontSize}px monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const tx = cx + w / 2;
-    const ty = cy + h / 2;
+    ctx.translate(rect.cx + rect.w / 2, rect.cy + rect.h / 2);
+    if (vertical) ctx.rotate(-Math.PI / 2);
     // Dark outline for contrast against any background
     ctx.globalAlpha = 1;
     ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-    ctx.lineWidth = Math.max(2, fontSize * 0.18);
+    ctx.lineWidth = labelOutline(fontSize);
     ctx.lineJoin = 'round';
-    ctx.strokeText(label, tx, ty);
+    ctx.strokeText(label, 0, 0);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, tx, ty);
-    // Reset to safe defaults
-    ctx.textAlign = 'start';
-    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(label, 0, 0);
+    ctx.restore();
+}
+
+// smaller labels are not legible: they are left out (the boxes are listed below the view)
+const MIN_LABEL_FONT = 9;
+// where in a region a label goes, as fractions of the room left around it: the centre first, then nearer a side
+const LABEL_POSITIONS_Y = [0.5, 0, 1, 0.25, 0.75];
+const LABEL_POSITIONS_X = [0.5, 0, 1];
+
+function labelOutline(fontSize) {
+    return Math.max(2, fontSize * 0.18);
+}
+
+function intersects(a, b) {
+    return a.cx < b.cx + b.w && b.cx < a.cx + a.w && a.cy < b.cy + b.h && b.cy < a.cy + a.h;
+}
+
+/**
+ * Draw a label in the first of the regions (canvas px rectangles, in order of preference) where it fits without
+ * overlapping the labels placed before it: as large as fits (up to half the region's width), at the centre of the
+ * region if there is room, else nearer one of its sides, else smaller, and in a tall region which it does not fit
+ * across, reading upwards. There may be no room at a legible size: then the label is not drawn.
+ *
+ * regions – { cx, cy, w, h, maxSize }: maxSize is the largest font size there
+ * placed – the rectangles of the labels drawn so far; the new label's is added
+ * Returns the font size of the label, or 0 when it was not drawn.
+ */
+function placeLabel(ctx, label, regions, placed) {
+    for (const region of regions) {
+        for (const vertical of [false, true]) {
+            if (vertical && region.h <= region.w) continue;
+            const along = vertical ? region.h : region.w;
+            const across = vertical ? region.w : region.h;
+            let size = fitFontSize(ctx, label, along, across, 0.5, MIN_LABEL_FONT, region.maxSize);
+            for (; size >= MIN_LABEL_FONT; size = Math.min(size - 1, Math.floor(size * 0.85))) {
+                ctx.font = `bold ${size}px monospace`;
+                // the outline and a small gap around the text
+                const pad = labelOutline(size) / 2 + 1;
+                const length = ctx.measureText(label).width + 2 * pad;
+                const height = size * 1.1 + 2 * pad;
+                const w = vertical ? height : length;
+                const h = vertical ? length : height;
+                if (w > region.w || h > region.h) continue;
+                for (const fy of LABEL_POSITIONS_Y) {
+                    for (const fx of LABEL_POSITIONS_X) {
+                        const rect = { cx: region.cx + fx * (region.w - w), cy: region.cy + fy * (region.h - h), w, h };
+                        if (placed.some(p => intersects(p, rect))) continue;
+                        placed.push(rect);
+                        drawLabel(ctx, label, size, rect, vertical);
+                        return size;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 function drawTopDown(canvas, container, allBoxPlacements, hoveredSource) {
@@ -224,16 +277,25 @@ function drawTopDown(canvas, container, allBoxPlacements, hoveredSource) {
         ctx.strokeRect(b.cx, b.cy, b.w, b.h);
     }
 
-    // Pass 2 – labels drawn last so they are never obscured by another box's fill.
-    // For supporting (non-hovered) boxes that are partially overlaid by the hovered
-    // box, size and position the label within the largest visible sub-rectangle.
+    // Pass 2 – labels drawn last so they are never obscured by another box's fill, and placed so that they do not
+    // overlap: first the hovered box's, then the supporting boxes', in the part of the box which the hovered box does
+    // not cover, else in the whole box beside the labels already there and no larger than the hovered box's label, so
+    // that the hovered box's stands out.
+    const placed = [];
+    const hovered = boxes.find(b => b.isHovered && b.label);
+    const hoveredSize = hovered ? placeLabel(ctx, hovered.label, [{ cx: hovered.cx, cy: hovered.cy, w: hovered.w, h: hovered.h, maxSize: 128 }], placed) : 0;
+    const supportingLabels = [];
     for (const b of boxes) {
-        if (!b.label) continue;
-        let lr = { cx: b.cx, cy: b.cy, w: b.w, h: b.h };
-        if (!b.isHovered && hoveredRect) {
-            lr = visibleSubRect({ cx: b.cx, cy: b.cy, w: b.w, h: b.h }, hoveredRect);
-        }
-        drawLabel(ctx, b.label, lr.cx, lr.cy, lr.w, lr.h);
+        if (b.isHovered || !b.label) continue;
+        const rect = { cx: b.cx, cy: b.cy, w: b.w, h: b.h };
+        const visible = hoveredRect ? visibleSubRect(rect, hoveredRect) : rect;
+        const regions = [visible, rect].map(r => ({ ...r, maxSize: hoveredRect && intersects(r, hoveredRect) && hoveredSize > 0 ? hoveredSize : 128 }));
+        supportingLabels.push({ label: b.label, regions, area: visible.w * visible.h });
+    }
+    // the largest first
+    supportingLabels.sort((a, b) => b.area - a.area);
+    for (const l of supportingLabels) {
+        placeLabel(ctx, l.label, l.regions, placed);
     }
 
     // Axis labels

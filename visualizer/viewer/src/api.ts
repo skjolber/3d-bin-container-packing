@@ -8,7 +8,82 @@ import { Box, Container, Point, StackPlacement, Stackable } from "./model";
 
 const helvetiker = require( 'three/examples/fonts/droid/droid_sans_mono_regular.typeface.json');
 const font = new Font( helvetiker );
-const textMaterial = new THREE.MeshPhongMaterial( { color: 0xffffff } );
+// the box labels: unlit, so that they read the same from every side, and transparent (but opaque), so that they are drawn
+// after the boxes (see LABEL_RENDER_ORDER) and the boxes in front of them hide them
+const textMaterial = new THREE.MeshBasicMaterial( { color: 0xffffff, transparent: true, opacity: 1 } );
+// draw the labels after the boxes, which are transparent too (render order 0)
+const LABEL_RENDER_ORDER = 1;
+// a label is at most this part of the length of the top face of its box
+const LABEL_MAX_LENGTH = 0.8;
+// and at most this part of its width
+const LABEL_MAX_HEIGHT = 0.4;
+// half a turn in the plane of a label, about its centre
+const LABEL_FLIP = new THREE.Matrix4().makeRotationZ(Math.PI);
+const labelReading = new THREE.Vector3();
+const labelLetters = new THREE.Vector3();
+const cameraRight = new THREE.Vector3();
+
+/**
+ * Turn a label half around, just before it is drawn, when it would read from right to left on the screen (or downwards,
+ * when it runs straight up or down the screen), so that it reads from every side of the box.
+ */
+function orientLabel(label: Mesh, camera: THREE.Camera) {
+    cameraRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+    labelReading.setFromMatrixColumn(label.matrixWorld, 0).normalize();
+    const along = labelReading.dot(cameraRight);
+    // the letters point left when the label reads upwards
+    const flip = Math.abs(along) > 1e-3 ? along < 0 : labelLetters.setFromMatrixColumn(label.matrixWorld, 1).dot(cameraRight) > 0;
+    if (flip) {
+        // the world matrix is computed again for every frame
+        label.matrixWorld.multiply(LABEL_FLIP);
+    }
+}
+
+/**
+ * Add a box's label: its name, flat on the top face of the box and centred on it, along the longer side of the face
+ * and as large as fits in the face, so that the labels of neighbouring boxes do not overlap. Boxes above the box hide
+ * the label, so that the labels of stacked boxes do not overlap either. It turns to read from left to right (see orientLabel).
+ *
+ * Three.js x is the box's y, three.js y is its z (up) and three.js z is its x.
+ */
+function addLabel(box: Mesh, name: string, dx: number, dy: number, dz: number) {
+    const geometry = new TextGeometry(name, {
+        font: font,
+        size: 1,
+        depth: 0,
+        curveSegments: 4,
+        bevelEnabled: false
+    });
+    geometry.computeBoundingBox();
+    const bounds = geometry.boundingBox!;
+    const textLength = bounds.max.x - bounds.min.x;
+    const textHeight = bounds.max.y - bounds.min.y;
+    if (!(textLength > 0 && textHeight > 0)) {
+        // only spaces
+        geometry.dispose();
+        return;
+    }
+    geometry.center();
+
+    const alongX = dx >= dy;
+    const length = alongX ? dx : dy;
+    const width = alongX ? dy : dx;
+
+    const label = new THREE.Mesh(geometry, textMaterial);
+    label.scale.setScalar(Math.min(length * LABEL_MAX_LENGTH / textLength, width * LABEL_MAX_HEIGHT / textHeight));
+    // the text reads along its x axis, its letters point along its y axis, and it faces along its z axis (up)
+    const reading = alongX ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(-1, 0, 0);
+    const letters = alongX ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+    label.setRotationFromMatrix(new THREE.Matrix4().makeBasis(reading, letters, new THREE.Vector3(0, 1, 0)));
+    // on the top face (whose depth the box's polygon offset pushes back)
+    label.position.set(0, dz / 2, 0);
+    label.renderOrder = LABEL_RENDER_ORDER;
+    label.userData = { type: "label" };
+    // hovering and clicking go to the box
+    label.raycast = () => {};
+    label.onBeforeRender = (renderer, scene, camera) => orientLabel(label, camera);
+    box.add(label);
+}
 
 // Container styling constants
 const CONTAINER_BOX_COLOR = 0x888888;
@@ -266,23 +341,7 @@ export class StackableRenderer {
             };
     
             if(boxStackable.name) {
-                const yLabelTextGeometry = new TextGeometry( boxStackable.name, {
-                font: font,
-                size: 1,
-                depth: 0,
-                curveSegments: 1,
-                bevelEnabled: true,
-                bevelThickness: 0,
-                bevelSize: 0,
-                bevelOffset: 0,
-                bevelSegments: 1
-                } );
-    
-                const yLabelMesh = new THREE.Mesh( yLabelTextGeometry, textMaterial );
-                yLabelMesh.rotation.x = -Math.PI / 2;
-                yLabelMesh.rotation.z = -Math.PI / 2;
-                yLabelMesh.position.set( -yLabelMesh.scale.x / 2, 0, -yLabelMesh.scale.y / 2);
-                box.add( yLabelMesh );
+                addLabel(box, boxStackable.name, boxStackable.dx, boxStackable.dy, boxStackable.dz);
             }
 
             if(stackPlacement.reasons.length > 0) {
