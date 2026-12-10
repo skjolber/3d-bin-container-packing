@@ -196,7 +196,8 @@ Box box = Box.newBuilder()
 ```
 
 Use `withMaxLoadIdenticalBoxCount(count)` to only allow boxes of the same type on top. The packagers
-detect the constraints and enforce them.
+detect the constraints and enforce them. A limit is zero or more, or -1 for no limit (the default): the
+builders refuse other negative values, and a pressure which is not a number, with an `IllegalArgumentException`.
 
 ## Box insertion order
 The placements of each container are in [insertion order](docs/insertion-order.md): the order in which the boxes can be loaded. 

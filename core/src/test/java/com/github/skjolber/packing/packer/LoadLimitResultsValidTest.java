@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Supplier;
 
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxItem;
+import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.PackagerResult;
@@ -99,6 +101,34 @@ public class LoadLimitResultsValidTest {
 				}
 				assertThat(failures).as(packager.getClass().getSimpleName()).isEmpty();
 			}
+		}
+	}
+
+	/**
+	 * A box with a negative max load pressure, which the builders refuse, but the constructors do not check: the packager
+	 * places it, and the validators accept the result, as the box carries nothing.
+	 */
+	@Test
+	public void negativePressureLimitWithNothingOnTop() {
+		BoxStackValue stackValue = new BoxStackValue(2, 2, 1, List.of(), 0, -1, -0.5, -1, false, 1, 1, 0);
+		Box box = new Box("negative", null, 4, 1, new BoxStackValue[] { stackValue }, Map.of());
+		Container container = Container.newBuilder().withId("c").withSize(2, 2, 2).withMaxLoadWeight(100).build();
+		try (PlainPackager packager = PlainPackager.newBuilder().build()) {
+			PackagerResult result = packager.newResultBuilder()
+					.withContainerItems(List.of(new ContainerItem(container, 1)))
+					.withBoxItems(List.of(new BoxItem(box, 1)))
+					.withMaxContainerCount(1)
+					.build();
+			assertThat(result.isSuccess()).isTrue();
+			Container packed = result.get(0);
+			assertThat(packed.getStack().size()).isEqualTo(1);
+
+			List<ValidatorResultReason> reasons = new ArrayList<>();
+			LoadValidator validator = new DefaultLoadValidatorBuilder()
+					.withPlacements(packed.getStack().getPlacements())
+					.withContainer(packed)
+					.build();
+			assertThat(validator.isValid(packed.getStack().getPlacements(), reasons)).as(reasons.toString()).isTrue();
 		}
 	}
 
