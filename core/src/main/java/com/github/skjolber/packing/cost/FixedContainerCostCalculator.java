@@ -68,4 +68,11 @@ public class FixedContainerCostCalculator implements ContainerCostCalculator {
 	public long getMinimumCost() {
 		return totalCost;
 	}
+
+	/**
+	 * @return the volume which the cost per volume is calculated for
+	 */
+	public long getVolume() {
+		return volume;
+	}
 }
