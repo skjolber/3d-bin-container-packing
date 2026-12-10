@@ -567,6 +567,11 @@ public class DefaultPointCalculator2D implements PointCalculator {
 		}
 	}
 
+	/**
+	 * As {@linkplain #constrainMaxXWithCopy(Placement, int, int)}, but the point itself is cut, not a copy of it. The cut point is
+	 * handled as the copy would be (added as a new point, and removed if an existing point contains it), so that points cut in place and
+	 * copied points are the same.
+	 */
 	private void constrainMaxX(Placement placement, int pointIndex, int endIndex) {
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
@@ -576,15 +581,23 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			SimplePoint2D point = values.get(i);
 			if(point.getMinX() < placement.getAbsoluteX() && withinY(point.getMinY(), placement)) {
 				if(point.getMaxX() >= placement.getAbsoluteX()) {
-					point.setMaxX(placement.getAbsoluteX() - 1);
-					if(point.getArea() < minAreaLimit) {
-						values.flag(i);
+					int limitX = placement.getAbsoluteX() - 1;
+					if(!isConstrainedAtMaxX(point, limitX)) {
+						point.setMaxX(limitX);
+
+						addXX.add(point);
 					}
+
+					values.flag(i);
 				}
 			}
 		}
 	}
 
+	/**
+	 * As {@linkplain #constrainMaxYWithCopy(Placement, int, int)}, but the point itself is cut, not a copy of it (see
+	 * {@linkplain #constrainMaxX(Placement, int, int)}).
+	 */
 	private void constrainMaxY(Placement placement, int pointIndex, int endIndex) {
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
@@ -594,10 +607,13 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			SimplePoint2D point = values.get(i);
 			if(point.getMinY() < placement.getAbsoluteY() && withinX(point.getMinX(), placement)) {
 				if(point.getMaxY() >= placement.getAbsoluteY()) {
-					point.setMaxY(placement.getAbsoluteY() - 1);
-					if(point.getArea() < minAreaLimit) {
-						values.flag(i);
+					int limitY = placement.getAbsoluteY() - 1;
+					if(!isConstrainedAtMaxY(point, limitY)) {
+						point.setMaxY(limitY);
+
+						addXX.add(point);
 					}
+					values.flag(i);
 				}
 			}
 		}
@@ -671,6 +687,22 @@ public class DefaultPointCalculator2D implements PointCalculator {
 	}
 
 	protected void constrainFloatingMaxWithCopy(Placement placement, int limit) {
+		constrainFloatingMax(placement, limit, true);
+	}
+
+	/**
+	 * As {@linkplain #constrainFloatingMaxWithCopy(Placement, int)}, but a point which the placement cuts in one direction only is cut
+	 * itself, not copied. The cut point is handled as the copy would be (added as a new point, and removed if an existing point or an
+	 * earlier new point contains it), so that points cut in place and copied points are the same.
+	 */
+	protected void constrainFloatingMax(Placement placement, int limit) {
+		constrainFloatingMax(placement, limit, false);
+	}
+
+	/**
+	 * @param copyAll true to copy every point which is cut, false to cut a point in place where it is cut in one direction only
+	 */
+	private void constrainFloatingMax(Placement placement, int limit, boolean copyAll) {
 
 		Point2DFlagList values = this.values;
 		Point2DList addXX = this.addXX;
@@ -742,10 +774,19 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			//    *---------------|---------|-----
 			//    c         
 
+			// a point cut in both directions gives two points: copy it for both
+			boolean copyPoint = copyAll || (point.getMinX() < placement.getAbsoluteX() && point.getMinY() < placement.getAbsoluteY());
+
 			addX: if(point.getMinX() < placement.getAbsoluteX()) {
 				int limitX = placement.getAbsoluteX() - 1;
 				if(!isConstrainedAtMaxX(point, limitX)) {
-					SimplePoint2D copy = point.copy(limitX, point.getMaxY());
+					SimplePoint2D copy;
+					if(copyPoint) {
+						copy = point.copy(limitX, point.getMaxY());
+					} else {
+						point.setMaxX(limitX);
+						copy = point;
+					}
 
 					// is the point now eclipsed by current points?
 					for (int j = 0; j < i; j++) {
@@ -782,7 +823,13 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			addY: if(point.getMinY() < placement.getAbsoluteY()) {
 				int limitY = placement.getAbsoluteY() - 1;
 				if(!isConstrainedAtMaxY(point, limitY)) {
-					SimplePoint2D copy = point.copy(point.getMaxX(), limitY);
+					SimplePoint2D copy;
+					if(copyPoint) {
+						copy = point.copy(point.getMaxX(), limitY);
+					} else {
+						point.setMaxY(limitY);
+						copy = point;
+					}
 
 					// is the point now eclipsed by current points?
 					for (int j = 0; j < i; j++) {
@@ -814,224 +861,6 @@ public class DefaultPointCalculator2D implements PointCalculator {
 
 					addYY.add(copy);
 				}
-			}
-
-			values.flag(i);
-		}
-	}
-
-	protected void constrainFloatingMax(Placement placement, int limit) {
-
-		Point2DFlagList values = this.values;
-		Point2DList addXX = this.addXX;
-		Point2DList addYY = this.addYY;
-		long minAreaLimit = this.minAreaLimit;
-
-		addXX.ensureAdditionalCapacity(limit);
-		addYY.ensureAdditionalCapacity(limit);
-
-		int startAddXX = addXX.size();
-		int startAddYY = addYY.size();
-
-		boolean splitXX = false;
-		boolean splitYY = false;
-
-		limitLoop: for (int i = 0; i < limit; i++) {
-			if(values.isFlag(i)) {
-				continue;
-			}
-
-			SimplePoint2D point = values.get(i);
-
-			if(
-				placement.getAbsoluteEndY() < point.getMinY() ||
-						placement.getAbsoluteEndX() < point.getMinX() ||
-						placement.getAbsoluteX() > point.getMaxX() ||
-						placement.getAbsoluteY() > point.getMaxY()
-			) {
-				continue;
-			}
-
-			if(point.getMinY() >= placement.getAbsoluteY()) {
-				// point is to the left of placement
-				// adjusting max x is sufficient
-				if(point.getMinX() < placement.getAbsoluteX()) {
-					point.setMaxX(placement.getAbsoluteX() - 1);
-					if(point.getArea() < minAreaLimit) {
-						values.flag(i);
-
-						continue;
-					}
-
-					// is the point now eclipsed by current points?
-					for (int j = 0; j < i; j++) {
-						if(values.isFlag(j)) {
-							continue;
-						}
-						SimplePoint2D point3d = values.get(j);
-						if(point3d.getMinX() > point.getMinX()) {
-							break;
-						}
-
-						if(point3d.getArea() >= point.getArea()) {
-							if(point3d.eclipses(point)) {
-								values.flag(i);
-
-								continue limitLoop;
-							}
-						}
-					}
-
-					if(splitXX) {
-						// is the point now eclipsed by new points?
-						for (int j = startAddXX; j < addXX.size(); j++) {
-							SimplePoint2D point3d = addXX.get(j);
-
-							if(point3d.getArea() >= point.getArea()) {
-								if(point3d.eclipses(point)) {
-									values.flag(i);
-
-									break;
-								}
-							}
-						}
-					}
-				} else {
-					values.flag(i);
-				}
-				continue;
-			}
-
-			if(point.getMinX() >= placement.getAbsoluteX()) {
-				// point is below placement
-				// adjusting max y is sufficient
-				if(point.getMinY() < placement.getAbsoluteY()) {
-					point.setMaxY(placement.getAbsoluteY() - 1);
-
-					if(point.getArea() < minAreaLimit) {
-						values.flag(i);
-
-						continue;
-					}
-
-					// is the point now eclipsed by current points?
-					for (int j = 0; j < i; j++) {
-						if(values.isFlag(j)) {
-							continue;
-						}
-						SimplePoint2D point3d = values.get(j);
-						if(point3d.getMinX() > point.getMinX()) {
-							break;
-						}
-
-						if(point3d.getArea() >= point.getArea()) {
-							if(point3d.eclipses(point)) {
-								values.flag(i);
-
-								continue limitLoop;
-							}
-						}
-					}
-
-					if(splitYY) {
-						// is the point now eclipsed by new points?
-						for (int j = startAddYY; j < addYY.size(); j++) {
-							SimplePoint2D point3d = addYY.get(j);
-
-							if(point3d.getArea() >= point.getArea()) {
-								if(point3d.eclipses(point)) {
-									values.flag(i);
-
-									break;
-								}
-							}
-						}
-					}
-
-				} else {
-					values.flag(i);
-				}
-				continue;
-			}
-
-			// before add
-			//    
-			//    |
-			//    |--------|
-			//    |        |
-			//    |--------| 
-			//    |
-			//    |
-			//    |
-			// a  *        *      |---------|
-			//    |               |         |
-			//    |               |         |
-			//    *--------*------|---------|-----
-			//    c        b
-
-			//  after add
-			//             
-			//    |        |---------|
-			//    |--------|         | 
-			//    |        |         |
-			//    |--------|         |
-			//    |        |         |
-			//    |        |         |
-			// a  *        |------|--|------|
-			//    |               |         |
-			//    |               |         |
-			//    *--------*------|---------|-----
-			//    c        b
-
-			//
-			// Point c is split in two, each of which eclipse a or b
-			//
-			// So that we end up with
-			//             
-			//    |        |---------|
-			//    |--------|         | 
-			//    |        |         |
-			//    |--------|         |
-			//    |        |         |
-			//    |        |         |
-			//    |        |------|--|------|
-			//    |               |         |
-			//    |               |         |
-			//    *---------------|---------|-----
-			//    c         
-			//
-			// i.e. with c
-			//             
-			//    |--------|         
-			//    |        |         
-			//    |        |         
-			//    |        |
-			//    |        |          
-			//    |        |                
-			//    *--------|----------------------
-			//
-			// and
-			//
-			//    |         
-			//    |                 
-			//    |                 
-			//    |---------------|
-			//    |               |         
-			//    |               |         
-			//    *---------------|--------------
-			//             
-
-			if(!isConstrainedAtMaxX(point, placement.getAbsoluteX() - 1)) {
-				SimplePoint2D copy = point.copy(placement.getAbsoluteX() - 1, point.getMaxY());
-				addXX.add(copy);
-
-				splitXX = true;
-			}
-			if(!isConstrainedAtMaxY(point, placement.getAbsoluteY() - 1)) {
-				SimplePoint2D copy = point.copy(point.getMaxX(), placement.getAbsoluteY() - 1);
-				addYY.add(copy);
-
-				splitYY = true;
 			}
 
 			values.flag(i);

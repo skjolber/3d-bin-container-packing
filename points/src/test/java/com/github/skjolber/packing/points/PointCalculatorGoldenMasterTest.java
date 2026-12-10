@@ -31,7 +31,8 @@ import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
  * The 3D checksums pin the <i>canonical order</i> of the moved points, as defined by the comparators ({@linkplain com.github.skjolber.packing.ep.points3d.CustomIntXComparator} and its
  * y and z counterparts): a total order which does not depend on the sorting algorithm, so the free points after every placement, and their order, are fully determined.
  * They were re-recorded when that order replaced the partial one of version 4, which left ties to a quicksort. The 2D checksums of the points cut in place were
- * re-recorded when a cut point was also compared with the point just before it, as in version 4.2.6, which the 2D calculator still matches.
+ * re-recorded when a cut point was also compared with the point just before it (as in version 4.2.6), and again when the points cut in place were handled as
+ * their copies are (as in version 4.2.7): they are now those of the copied points. The 3D checksums of the two are the same as well.
  * <p>
  * To re-record after an intentional behavior change, run with {@code -Dgolden.record=true}.
  */
@@ -58,14 +59,14 @@ public class PointCalculatorGoldenMasterTest {
 		4099611338471283853L, 352986455812008057L, 8606508648694530259L, -8823324962925861773L,
 		3821470932753829760L, 7059996478815261616L, -2664543591402651706L, -6992576890420879546L,
 	};
-	// re-recorded when a point which is cut in place was also compared with the point just before it, and removed if within it
+	// re-recorded when the 2D points cut in place were handled as their copies are: the two are the same
 	private static final long[] EXPECTED_2D_MUTABLE = {
-		1625718222662981323L, -7516448044293375036L, -2739186643444170878L, 7118037153499894790L,
-		-4263344050822957481L, 2863892406174571338L, -1203749120165701427L, 8571343740711081620L,
-		-814587283456302582L, -8355759341299279548L, -3508411749746823698L, 7413872676306632729L,
-		-1553720011425494506L, 2034064206498490758L, 188517080619949718L, 6781667666690919232L,
-		-7165204611200072285L, -4236392900981905261L, 6645521798411777408L, 7807306852238332788L,
-		-6352220970740498174L, 3469891790193098490L, -3360258731975697733L, -7324116280729011497L,
+		5400140453997381053L, 6518580451192971286L, -4091428061526465044L, 8151442911684805321L,
+		3598034177619272712L, 510675097974690725L, -1201060531409869174L, -1635275387096419665L,
+		8226623571685856535L, -9189861780580928709L, 8097846019759335518L, 242662592723197006L,
+		6871037548362121882L, -3988822388121629211L, 4911018785416659144L, 6781667666690919232L,
+		7280740764397059383L, -1396954978587258679L, -7080499368477635481L, 7807306852238332788L,
+		790960887361254188L, -6241564227597200807L, -4060761575220765607L, -4407809559709546367L,
 	};
 	private static final long[] EXPECTED_2D_IMMUTABLE = {
 		5400140453997381053L, 6518580451192971286L, -4091428061526465044L, 8151442911684805321L,
