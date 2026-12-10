@@ -16,7 +16,7 @@ import com.github.skjolber.packing.validator.load.reasons.ExcessiveLoadWeightRea
  * <p>Only placements for which {@link BoxStackValue#isMaxLoadWeight()} returns {@code true}
  * are checked. The load weight is computed independently by traversing the supportee graph
  * from each constrained placement — it does not rely on the cached {@code loadWeight} field
- * maintained by the placement graph. A placement with nothing on it is within any limit.
+ * maintained by the placement graph.
  *
  * <p>The computation mirrors the proportional weight distribution used during load
  * propagation: when a box above is shared between multiple supporters, its weight
@@ -48,11 +48,6 @@ public class WeightLoadValidator implements LoadValidator {
 			BoxStackValue stackValue = placement.getStackValue();
 
 			if(!stackValue.isMaxLoadWeight()) {
-				continue;
-			}
-
-			if(graph.getSupportees(placement).isEmpty()) {
-				// carries nothing: within any limit
 				continue;
 			}
 

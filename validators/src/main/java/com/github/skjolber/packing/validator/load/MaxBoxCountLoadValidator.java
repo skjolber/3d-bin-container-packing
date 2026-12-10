@@ -50,8 +50,7 @@ public class MaxBoxCountLoadValidator implements LoadValidator {
 			int depth = supporteeDepth(graph, placement, depths);
 			int maxLoadBoxCount = stackValue.getMaxLoadBoxCount();
 
-			// a box which carries nothing (depth 0) is within any limit
-			if(depth > 0 && depth > maxLoadBoxCount) {
+			if(depth > maxLoadBoxCount) {
 				reasons.add(new ExcessiveLoadBoxCountReason(placement, depth, maxLoadBoxCount));
 				valid = false;
 			}

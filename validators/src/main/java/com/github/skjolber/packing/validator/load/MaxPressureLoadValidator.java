@@ -25,7 +25,7 @@ import com.github.skjolber.packing.validator.load.reasons.ExcessiveLoadPressureR
  * for each box resting directly on a placement, the proportional weight share (including
  * recursively propagated load from above) is divided by that box's contact area to derive
  * the pressure at that point. The maximum pressure across all supportee links is then
- * compared against the configured limit. A placement with nothing on it is within any limit.
+ * compared against the configured limit.
  *
  * <p>When both weight and pressure constraints are set on a stack value, this validator
  * checks only the pressure limit. The {@link WeightLoadValidator} checks the weight limit
@@ -58,8 +58,7 @@ public class MaxPressureLoadValidator implements LoadValidator {
 			}
 
 			double maxLoadPressure = stackValue.getMaxLoadPressure();
-			// a box which carries nothing is within any limit
-			double maxPressure = Double.NEGATIVE_INFINITY;
+			double maxPressure = 0.0;
 
 			for(PlacementLoad pl : graph.getSupportees(placement)) {
 				long contactArea = pl.getArea();

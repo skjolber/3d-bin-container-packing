@@ -4,12 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import com.github.skjolber.packing.api.Box;
-import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.validator.ValidatorResultReason;
 import com.github.skjolber.packing.test.assertj.PlacementsAssert;
@@ -197,30 +195,5 @@ public class MaxPressureLoadValidatorTest {
 		b.addLoad(c, 100L, c.getWeight());
 
 		PlacementsAssert.assertThat(List.of(a, b, c)).isAcceptedBy(validator);
-	}
-
-	// -----------------------------------------------------------------------
-	// Nothing on top: valid, whatever the limit
-	// -----------------------------------------------------------------------
-
-	/**
-	 * A box which carries nothing is within any pressure limit, also a negative one (which the builders refuse, but the
-	 * constructors do not check, see {@link #makePlacementWithLimitByConstructor(double, int, int, int)}). A box resting on
-	 * it is not.
-	 */
-	@Test
-	void testNegativeLimit_nothingOnTop_valid() {
-		Placement a = makePlacementWithLimitByConstructor(-0.5, 0, 0, 0);
-		PlacementsAssert.assertThat(List.of(a)).isAcceptedBy(validator);
-
-		Placement b = makePlacement("B", 10, 10, 1, 1, 0, 0, 1);
-		a.addLoad(b, 100L, b.getWeight());
-		PlacementsAssert.assertThat(List.of(a, b)).isRejectedBy(validator, ExcessiveLoadPressureReason.class);
-	}
-
-	private static Placement makePlacementWithLimitByConstructor(double maxLoadPressure, int x, int y, int z) {
-		BoxStackValue stackValue = new BoxStackValue(10, 10, 1, List.of(), 0, -1, maxLoadPressure, -1, false, 5, 5, 0);
-		new Box("A", null, 100, 1, new BoxStackValue[] { stackValue }, Map.of());
-		return new Placement(stackValue, 0, x, y, z);
 	}
 }
