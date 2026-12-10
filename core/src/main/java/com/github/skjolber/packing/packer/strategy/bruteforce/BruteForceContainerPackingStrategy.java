@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 
 import com.github.skjolber.packing.api.Container;
-import com.github.skjolber.packing.api.cost.ContainerCostCalculator;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
 import com.github.skjolber.packing.api.packager.IntermediatePackagerResult;
@@ -108,11 +107,6 @@ public class BruteForceContainerPackingStrategy implements ContainerPackingStrat
 				if(interrupt.getAsBoolean()) {
 					throw new PackagerInterruptedException();
 				}
-				continue;
-			}
-			ContainerCostCalculator calculator = branch.getContainerItem(containerIndex).getCostCalculator();
-			if(calculator != null && result.getStack().getWeight() > calculator.getMaximumWeight()) {
-				// as if the container could not hold the load
 				continue;
 			}
 

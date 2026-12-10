@@ -16,8 +16,6 @@ import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.Motion;
 import com.github.skjolber.packing.api.Stack;
-import com.github.skjolber.packing.api.cost.ContainerCostCalculator;
-import com.github.skjolber.packing.cost.BucketContainerCostCalculator;
 import com.github.skjolber.packing.cost.FixedContainerCostCalculator;
 import com.github.skjolber.packing.cost.LinearBucketWeightContainerCostCalculator;
 import com.github.skjolber.packing.packer.strategy.cost.ContainerItemsCostCalculator;
@@ -423,34 +421,6 @@ public class DefaultContainerInventoryTest {
 		assertEquals(5, new ExactContainerItemsCostCalculator().getMinimumCost(calculator, List.of(box), 1));
 	}
 
-	@Test
-	public void exactCostSkipsContainersWithoutCostForTheLoad() {
-		Container container = Container.newBuilder()
-				.withSize(1, 1, 1)
-				.withMaxLoadWeight(100)
-				.build();
-		// a rate card which has no cost for loads of weight 10 or more
-		ContainerCostCalculator rates = BucketContainerCostCalculator.newBuilder()
-				.withVolume(1)
-				.withBucket(0, 10, 1)
-				.build();
-		DefaultContainerInventory calculator = create(ContainerItem.newListBuilder()
-				.withContainer(container, 1, rates)
-				.withContainer(container, 1, new FixedContainerCostCalculator(5, 1, null, 0))
-				.build());
-		BoxItem light = new BoxItem(Box.newBuilder()
-				.withSize(1, 1, 1)
-				.withWeight(9)
-				.build(), 1);
-		BoxItem heavy = new BoxItem(Box.newBuilder()
-				.withSize(1, 1, 1)
-				.withWeight(20)
-				.build(), 1);
-
-		ContainerItemsCostCalculator exact = new ExactContainerItemsCostCalculator();
-		assertEquals(1, exact.getMinimumCost(calculator, List.of(light), 1));
-		assertEquals(5, exact.getMinimumCost(calculator, List.of(heavy), 1));
-	}
 
 	private DefaultContainerInventory create(List<ContainerItem> items) {
 		int containerCount = 0;

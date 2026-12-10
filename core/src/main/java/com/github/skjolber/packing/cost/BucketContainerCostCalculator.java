@@ -15,6 +15,7 @@ public class BucketContainerCostCalculator extends AbstractBucketWeightContainer
 		private long volume = -1L;
 		private String id;
 		private long fixedCost;
+		private long maximumWeight = Long.MAX_VALUE;
 
 		public Builder withBucket(long minWeight, long maxWeightExclusive, long cost) {
 			buckets.add(new Bucket(minWeight, maxWeightExclusive, cost));
@@ -36,6 +37,15 @@ public class BucketContainerCostCalculator extends AbstractBucketWeightContainer
 			return this;
 		}
 
+		/**
+		 * @param maximumWeight the largest load weight which has a cost (inclusive); without it, one less than the end of the last bucket
+		 * @return this builder
+		 */
+		public Builder withMaximumWeight(long maximumWeight) {
+			this.maximumWeight = maximumWeight;
+			return this;
+		}
+
 		public BucketContainerCostCalculator build() {
 			if(volume <= 0) {
 				throw new IllegalStateException("Expected positive volume");
@@ -43,11 +53,18 @@ public class BucketContainerCostCalculator extends AbstractBucketWeightContainer
 			if(buckets.isEmpty()) {
 				throw new IllegalStateException("Expected one or more buckets");
 			}
-			return new BucketContainerCostCalculator(buckets, volume, id, fixedCost);
+			return new BucketContainerCostCalculator(buckets, volume, id, fixedCost, maximumWeight);
 		}
 	}
 
 	public BucketContainerCostCalculator(List<Bucket> buckets, long volume, String id, long fixedCost) {
 		super(buckets, volume, id, fixedCost);
+	}
+
+	/**
+	 * @param maximumWeight the largest load weight which has a cost (inclusive), at most the end of the last bucket less one
+	 */
+	public BucketContainerCostCalculator(List<Bucket> buckets, long volume, String id, long fixedCost, long maximumWeight) {
+		super(buckets, volume, id, fixedCost, maximumWeight);
 	}
 }

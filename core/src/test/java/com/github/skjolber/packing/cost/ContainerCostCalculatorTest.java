@@ -1,10 +1,13 @@
 package com.github.skjolber.packing.cost;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
+import com.github.skjolber.packing.api.Container;
+import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.cost.ContainerCostCalculator;
 
 class ContainerCostCalculatorTest {
@@ -108,5 +111,110 @@ class ContainerCostCalculatorTest {
 		ContainerCostCalculator fixed = new FixedContainerCostCalculator(100, 1_000, null, 0);
 		assertEquals(Long.MAX_VALUE, fixed.getMaximumWeight());
 		assertEquals(100L, fixed.calculateCost(fixed.getMaximumWeight()));
+	}
+
+	@Test
+	void hasNoCostBeyondTheMaximumWeightGiven() {
+		ContainerCostCalculator fixed = new FixedContainerCostCalculator(100, 1_000, "fixed", 0, 500);
+		assertEquals(500L, fixed.getMaximumWeight());
+		assertEquals(100L, fixed.calculateCost(500));
+		assertThrows(IllegalArgumentException.class, () -> fixed.calculateCost(501));
+
+		// below the end of the last bucket: the cost of a bucket beyond it cannot be reached
+		ContainerCostCalculator bucket = BucketContainerCostCalculator.newBuilder()
+				.withVolume(1_000)
+				.withBucket(0, 1_000, 10_000)
+				.withBucket(1_000, 2_000, 12_500)
+				.withMaximumWeight(999)
+				.build();
+		assertEquals(999L, bucket.getMaximumWeight());
+		assertEquals(10_000L, bucket.calculateCost(999));
+		assertThrows(IllegalArgumentException.class, () -> bucket.calculateCost(1_000));
+		assertEquals(10_000L, bucket.getMaximumCost());
+
+		// beyond the end of the last bucket: the buckets decide
+		ContainerCostCalculator wide = BucketContainerCostCalculator.newBuilder()
+				.withVolume(1_000)
+				.withBucket(0, 1_000, 10_000)
+				.withMaximumWeight(5_000)
+				.build();
+		assertEquals(999L, wide.getMaximumWeight());
+
+		ContainerCostCalculator volumeWeight = VolumeWeightBucketContainerCostCalculator.newBuilder()
+				.withVolume(10_000)
+				.withWeightToVolumeRatio(5.0d)
+				.withBucket(0, 1_000, 15_000)
+				.withBucket(1_000, 3_000, 12_000)
+				.withBucket(3_000, 5_000, 14_000)
+				.withMaximumWeight(3_500)
+				.build();
+		assertEquals(3_500L, volumeWeight.getMaximumWeight());
+		assertEquals(14_000L, volumeWeight.calculateCost(3_500));
+		assertThrows(IllegalArgumentException.class, () -> volumeWeight.calculateCost(3_501));
+
+		// the volumetric weight beyond the last bucket: every load is priced as the last bucket, up to its end
+		ContainerCostCalculator volumetric = VolumeWeightBucketContainerCostCalculator.newBuilder()
+				.withVolume(10_000)
+				.withWeightToVolumeRatio(1.0d)
+				.withBucket(0, 1_000, 15_000)
+				.build();
+		assertEquals(999L, volumetric.getMaximumWeight());
+		assertEquals(15_000L, volumetric.calculateCost(10));
+
+		LinearBucketWeightContainerCostCalculator unlimited = LinearBucketWeightContainerCostCalculator.newBuilder()
+				.withMinimumCost(100)
+				.withMinimumWeight(10)
+				.withStepCost(5)
+				.withStepWeight(10)
+				.withVolume(1_000)
+				.build();
+		assertEquals(Long.MAX_VALUE, unlimited.getMaximumWeight());
+		assertEquals(120L, unlimited.calculateCost(50));
+		assertEquals(unlimited.calculateCost(Long.MAX_VALUE), unlimited.getMaximumCost());
+
+		// a cost at the maximum weight beyond a long
+		LinearBucketWeightContainerCostCalculator overflowing = LinearBucketWeightContainerCostCalculator.newBuilder()
+				.withStepCost(1_000)
+				.withStepWeight(1)
+				.withVolume(1_000)
+				.build();
+		assertEquals(Long.MAX_VALUE, overflowing.getMaximumCost());
+
+		LinearBucketWeightContainerCostCalculator limited = LinearBucketWeightContainerCostCalculator.newBuilder()
+				.withMinimumCost(100)
+				.withMinimumWeight(10)
+				.withMaximumWeight(50)
+				.withStepCost(5)
+				.withStepWeight(10)
+				.withVolume(1_000)
+				.build();
+		assertEquals(50L, limited.getMaximumWeight());
+		assertEquals(120L, limited.getMaximumCost());
+		assertThrows(IllegalArgumentException.class, () -> limited.calculateCost(51));
+	}
+
+	@Test
+	void containerItemRefusesCalculatorWithoutCostForEveryLoad() {
+		// a parcel rate card up to weight 10, for a parcel which can carry 20
+		ContainerCostCalculator rateCard = BucketContainerCostCalculator.newBuilder()
+				.withId("parcel")
+				.withVolume(1_000)
+				.withBucket(0, 11, 50)
+				.build();
+		Container heavy = Container.newBuilder().withId("parcel").withSize(10, 10, 10).withMaxLoadWeight(20).build();
+		Container light = Container.newBuilder().withId("parcel").withSize(10, 10, 10).withMaxLoadWeight(10).build();
+
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new ContainerItem(heavy, 1, rateCard));
+		assertEquals("Container parcel has a max load weight of 20, but its cost calculator parcel has costs only up to weight 10", e.getMessage());
+		assertThrows(IllegalArgumentException.class, () -> ContainerItem.newListBuilder().withContainer(heavy, 1, rateCard));
+		ContainerItem item = new ContainerItem(heavy, 1);
+		assertThrows(IllegalArgumentException.class, () -> item.setCostCalculator(rateCard));
+
+		// within the rate card
+		assertSame(rateCard, new ContainerItem(light, 1, rateCard).getCostCalculator());
+
+		// a maximum weight given to a fixed cost
+		assertThrows(IllegalArgumentException.class, () -> new ContainerItem(heavy, 1, new FixedContainerCostCalculator(50, 1_000, null, 0, 10)));
+		new ContainerItem(heavy, 1, new FixedContainerCostCalculator(50, 1_000, null, 0));
 	}
 }
