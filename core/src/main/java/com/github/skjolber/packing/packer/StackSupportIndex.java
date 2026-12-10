@@ -76,7 +76,20 @@ public class StackSupportIndex {
 
 		int z = minZ - 1;
 
-		// first placement with its top at z
+		long sum = 0;
+		for (int i = firstWithEndZ(z); i < size && endZ[i] == z; i++) {
+			sum += placements[i].overlapArea2D(minX, maxX, minY, maxY);
+			if(sum == max) {
+				break;
+			}
+		}
+		return sum;
+	}
+
+	/**
+	 * @return the index of the first placement with its top at or above z
+	 */
+	private int firstWithEndZ(int z) {
 		int low = 0;
 		int high = size;
 		while (low < high) {
@@ -87,15 +100,44 @@ public class StackSupportIndex {
 				high = middle;
 			}
 		}
+		return low;
+	}
 
-		long sum = 0;
-		for (int i = low; i < size && endZ[i] == z; i++) {
-			sum += placements[i].overlapArea2D(minX, maxX, minY, maxY);
-			if(sum == max) {
-				break;
-			}
-		}
-		return sum;
+	/**
+	 * The placements of the stack with their top at {@code endZ} are at the indexes from the returned index, while
+	 * {@link #getEndZ(int)} is {@code endZ} (and the index is below {@link #size()}), in stack order: see {@link #getPlacement(int)}.
+	 * The indexes are valid until the next query with another stack, or the stack changes.
+	 *
+	 * @param stack the placements of the stack
+	 * @param endZ the top of the placements
+	 * @return the index of the first placement with its top at or above {@code endZ}
+	 */
+	public int getFirstWithEndZ(List<Placement> stack, int endZ) {
+		synchronize(stack);
+		return firstWithEndZ(endZ);
+	}
+
+	/**
+	 * @return the number of placements in the index
+	 */
+	public int size() {
+		return size;
+	}
+
+	/**
+	 * @param index an index, see {@link #getFirstWithEndZ(List, int)}
+	 * @return the top (end z) of the placement at the index
+	 */
+	public int getEndZ(int index) {
+		return endZ[index];
+	}
+
+	/**
+	 * @param index an index, see {@link #getFirstWithEndZ(List, int)}
+	 * @return the placement at the index
+	 */
+	public Placement getPlacement(int index) {
+		return placements[index];
 	}
 
 	/**

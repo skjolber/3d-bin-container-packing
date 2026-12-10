@@ -1,5 +1,8 @@
 package com.github.skjolber.packing.packer;
 
+import java.util.Arrays;
+import java.util.List;
+
 import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
@@ -101,11 +104,18 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 		return getFullySupportedPlacement(offset, length);
 	}
 
+	/**
+	 * Try the positions within each point where the box rests on a single placement below: the corner of that placement, moved
+	 * into the point. A candidate is compared first, and its support is checked only if it would be selected, as in the first
+	 * pass. Several placements below can give the same position, so the support of the positions of a point and rotation is
+	 * remembered.
+	 */
 	protected Placement getFullySupportedPlacement(int offset, int length) {
 		
 		Placement result = null;
 		// try placing boxes within points
 		// pick the points where an underlying placement exists.
+		List<Placement> placements = stack.getPlacements();
 		
 		for (int i = offset; i < offset + length; i++) {
 			BoxItem boxItem = boxItems.get(i);
@@ -127,6 +137,10 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 
 			for (BoxStackValue stackValue : box.getStackValues()) {
 				for (Point point3d : points) {
+					if(point3d.getMinZ() == 0) {
+						// on the floor: always fully supported at the point origin
+						continue;
+					}
 					if(!point3d.fits3D(stackValue)) {
 						continue;
 					}
@@ -142,16 +156,12 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 					int minMaxX = point3d.getMinX() + stackValue.getDx() - 1;
 					int minMaxY = point3d.getMinY() + stackValue.getDy() - 1;
 
-					if(z < 0) {
-						// on the floor: always fully supported at the point origin
-						continue;
-					}
-					
-					for (Placement candidate : stack.getPlacements()) {
-						if (candidate.getAbsoluteEndZ() != z) {
-							continue;
-						}
-						
+					checkedPositions = 0;
+
+					// the placements with their top at z, in stack order
+					for (int k = supportIndex.getFirstWithEndZ(placements, z); k < supportIndex.size() && supportIndex.getEndZ(k) == z; k++) {
+						Placement candidate = supportIndex.getPlacement(k);
+
 						if(candidate.getAbsoluteX() > minX || candidate.getAbsoluteEndX() < minMaxX) {
 							continue;
 						}
@@ -169,12 +179,15 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 							y = point3d.getMinY();
 						}
 						
-						if(!supportIndex.isFullSupport(stack.getPlacements(), x, y, point3d.getMinZ(), stackValue) ) {
+						Placement placement = createPlacement(boxItem, stackValue, point3d.getIndex(), x, y, point3d.getMinZ());
+						if(result != null && placementComparator.compare(result, placement) >= 0) {
+							recyclePlacement(placement);
 							continue;
 						}
-						
-						Placement placement = createPlacement(boxItem, stackValue, point3d.getIndex(), x, y, point3d.getMinZ());
-						
+						if(!isFullySupportedAt(placements, x, y, point3d.getMinZ(), stackValue)) {
+							recyclePlacement(placement);
+							continue;
+						}
 						result = selectPlacement(result, placement);
 					}
 				} 
@@ -189,6 +202,35 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 			}
 		}
 		return result;
+	}
+
+	// the positions of the current point and rotation whose support is checked, see isFullySupportedAt(..)
+	private int[] checkedX = new int[16];
+	private int[] checkedY = new int[16];
+	private boolean[] checkedSupport = new boolean[16];
+	private int checkedPositions;
+
+	/**
+	 * Whether the box is fully supported at the position, for a position of the current point and rotation: the support of a
+	 * position is checked once.
+	 */
+	private boolean isFullySupportedAt(List<Placement> placements, int x, int y, int z, BoxStackValue stackValue) {
+		for (int i = 0; i < checkedPositions; i++) {
+			if(checkedX[i] == x && checkedY[i] == y) {
+				return checkedSupport[i];
+			}
+		}
+		boolean support = supportIndex.isFullSupport(placements, x, y, z, stackValue);
+		if(checkedPositions == checkedX.length) {
+			checkedX = Arrays.copyOf(checkedX, checkedPositions * 2);
+			checkedY = Arrays.copyOf(checkedY, checkedPositions * 2);
+			checkedSupport = Arrays.copyOf(checkedSupport, checkedPositions * 2);
+		}
+		checkedX[checkedPositions] = x;
+		checkedY[checkedPositions] = y;
+		checkedSupport[checkedPositions] = support;
+		checkedPositions++;
+		return support;
 	}
 
 	protected Placement createPlacement(BoxItem boxItem, BoxStackValue stackValue, int index, int x, int y, int z) {
