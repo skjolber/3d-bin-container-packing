@@ -107,6 +107,20 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 		return maximumWeight;
 	}
 
+	/**
+	 * @return the buckets, contiguous and in ascending order of weight (not modifiable)
+	 */
+	public List<Bucket> getBuckets() {
+		return buckets;
+	}
+
+	/**
+	 * @return the volume which the cost per volume is calculated for
+	 */
+	public long getVolume() {
+		return volume;
+	}
+
 	@Override
 	public long getMinimumCost() {
 		return minimumCost;
