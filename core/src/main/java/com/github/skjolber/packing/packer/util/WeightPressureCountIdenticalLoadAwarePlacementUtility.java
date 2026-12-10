@@ -52,18 +52,14 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 	 * Whether a placement which is not identical-only itself rests on an identical-only placement through boxes of its
 	 * own box: then what rests on it rests on that placement too, so it may only carry its own box. The boxes on an
 	 * identical-only placement are of its box all the way up, so only the boxes of the placement's own box are followed
-	 * down, and only for a box which is identical-only in some rotations and not in others (as a box which is in all of
-	 * them, or in none, cannot be in a rotation without the limit on one with it).
+	 * down. Only a box which is identical-only in some rotations and not in others can be in a rotation without the limit
+	 * on one with it, so callers check {@link Box#isLoadIdenticalBoxOnly()} first.
 	 *
-	 * @param placement a placement which is not identical-only
+	 * @param placement a placement which is not identical-only, of a box which is identical-only in another rotation
 	 * @return true if the boxes resting on the placement must be of its box
 	 */
 	protected static boolean isOnIdenticalBoxOnly(Placement placement) {
-		Box box = placement.getBox();
-		if(!box.isLoadIdenticalBoxOnly()) {
-			return false;
-		}
-		return isOnIdenticalBoxOnly(placement, box, Collections.newSetFromMap(new IdentityHashMap<>()));
+		return isOnIdenticalBoxOnly(placement, placement.getBox(), Collections.newSetFromMap(new IdentityHashMap<>()));
 	}
 
 	private static boolean isOnIdenticalBoxOnly(Placement placement, Box box, Set<Placement> visited) {
@@ -151,8 +147,10 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 			if (!candidate.intersects2D(minX, maxX, minY, maxY)) {
 				continue;
 			}
-			if (candidate.getStackValue().isLoadIdenticalBoxOnly() || isOnIdenticalBoxOnly(candidate)) {
-				Box candidateBox = candidate.getStackValue().getBox();
+			BoxStackValue candidateStackValue = candidate.getStackValue();
+			// a box without the limit in any rotation is not on a placement with it
+			if (candidateStackValue.isLoadIdenticalBoxOnly() || (candidateStackValue.getBox().isLoadIdenticalBoxOnly() && isOnIdenticalBoxOnly(candidate))) {
+				Box candidateBox = candidateStackValue.getBox();
 				// the boxes resting on the new box rest on the candidate too
 				if (candidateBox != box || carriedMixed || (carriedBox != null && carriedBox != candidateBox)) {
 					return false;
