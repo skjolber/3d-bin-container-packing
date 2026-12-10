@@ -274,6 +274,7 @@ Note on bugs: Please follow [shuairan's](https://github.com/shuairan) example an
  * [The Art of Stacking: Challenges Faced While Developing a Packing Algorithm](https://medium.com/@fayyazawais1412/the-art-of-stacking-challenges-faced-while-developing-a-packing-algorithm-64d869b924ab)
 
 # History
+ * 4.2.6: Free points: a point which a placement cuts is removed when it is then within the point just before it (as it already was when within an earlier point), in 2D and 3D. Points which are cut in place and points which are copied are kept by the same rule for the minimum area and volume: a cut point into which no remaining box fits (less area or less volume than the smallest remaining box) is removed. Before, the two variants kept different points for the same placements.
  * 4.2.1: `Placement` can now be added anywhere within a `Point` (not only at the point origin).
  * 4.2.0: Obstacles.
  * 4.1.x: Validator.

@@ -3,6 +3,9 @@ package com.github.skjolber.packing.points2d;
 import static com.github.skjolber.packing.points2d.assertj.SimplePoint2DAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -1978,5 +1981,57 @@ public class DefaultPointCalculator2DTest {
 		assertThat(ep.getAll()).hasSize(1);
 		assertThat(ep.get(0)).isMin(7, 0);
 		assertIndexes(ep);
+	}
+
+	/**
+	 * A point which a placement cuts in place (the points are not copied, as in the fast largest area fit first packager) is removed if it is
+	 * now within a point before it, also the point just before it. The points are sorted by x, so that is where a point which is cut down to
+	 * (or within) its neighbour usually is.
+	 * <p>
+	 * Box A (x 1..2, y 0..2) leaves the point 0,0 - 0,8 left of it and, right after it, the point 0,3 - 11,8 above it. Box B (x 1..2, y 3..6) on
+	 * top of A cuts that point to x 0..0: 0,3 - 0,8, which is within the point before it. When the points are copied, the cut copy is removed, so
+	 * both get the same free points.
+	 *
+	 * <pre>
+	 *   y
+	 *   8 |
+	 *   6 |  |----|
+	 *     |  | B  |
+	 *   3 |  |----|
+	 *   2 |  |----|
+	 *     |  | A  |
+	 *   0 |--|----|---------------
+	 *     0  1    2              11  x
+	 * </pre>
+	 */
+	@Test
+	public void testPointCutWithinThePreviousPointIsRemoved() {
+		DefaultPointCalculator2D inPlace = new DefaultPointCalculator2D(false, 16);
+		DefaultPointCalculator2D copying = new DefaultPointCalculator2D(true, 16);
+		inPlace.clearToSize(12, 9, 1);
+		copying.clearToSize(12, 9, 1);
+
+		inPlace.add(0, createStackPlacement(1, 0, 2, 2));
+		copying.add(0, createStackPlacement(1, 0, 2, 2));
+
+		assertThat(describe(inPlace)).containsExactly("0,0 - 0,8", "0,3 - 11,8", "3,0 - 11,8");
+
+		inPlace.add(1, createStackPlacement(1, 3, 2, 6));
+		copying.add(1, createStackPlacement(1, 3, 2, 6));
+
+		assertThat(describe(inPlace)).doesNotContain("0,3 - 0,8");
+		assertThat(describe(inPlace)).isEqualTo(describe(copying));
+	}
+
+	/**
+	 * @return one line per point: the coordinates
+	 */
+	private static List<String> describe(DefaultPointCalculator2D ep) {
+		List<String> points = new ArrayList<>();
+		for (int i = 0; i < ep.size(); i++) {
+			SimplePoint2D p = ep.get(i);
+			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY());
+		}
+		return points;
 	}
 }
