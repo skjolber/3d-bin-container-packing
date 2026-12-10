@@ -211,7 +211,13 @@ class ContainerCostCalculatorTest {
 		assertThrows(IllegalArgumentException.class, () -> item.setCostCalculator(rateCard));
 
 		// within the rate card
-		assertSame(rateCard, new ContainerItem(light, 1, rateCard).getCostCalculator());
+		ContainerItem lightItem = new ContainerItem(light, 1, rateCard);
+		assertSame(rateCard, lightItem.getCostCalculator());
+		assertSame(rateCard, new ContainerItem(lightItem).getCostCalculator());
+
+		// a copy onto another container
+		assertThrows(IllegalArgumentException.class, () -> new ContainerItem(lightItem, heavy));
+		assertSame(rateCard, new ContainerItem(lightItem, light).getCostCalculator());
 
 		// a maximum weight given to a fixed cost
 		assertThrows(IllegalArgumentException.class, () -> new ContainerItem(heavy, 1, new FixedContainerCostCalculator(50, 1_000, null, 0, 10)));

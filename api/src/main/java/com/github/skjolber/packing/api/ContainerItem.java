@@ -155,8 +155,13 @@ public class ContainerItem {
 	/**
 	 * @param containerItem the container item to copy
 	 * @param container the container of the copy
+	 * @throws IllegalArgumentException if the container is another one, and the cost calculator has no cost for some load weight up to
+	 *                                  its max load weight
 	 */
 	public ContainerItem(ContainerItem containerItem, Container container) {
+		if(container != containerItem.container) {
+			checkCostCalculator(container, containerItem.costCalculator);
+		}
 		this.container = container;
 		this.count = containerItem.count;
 		this.resetCount = containerItem.resetCount;
