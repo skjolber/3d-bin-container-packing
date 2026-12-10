@@ -737,7 +737,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					Point2D clone = point.clone(limitX, point.getMaxY());
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -774,7 +774,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					Point2D clone = point.clone(point.getMaxX(), limitY);
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -853,7 +853,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -904,7 +904,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
