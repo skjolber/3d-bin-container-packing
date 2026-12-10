@@ -74,6 +74,41 @@ public class LinearBucketWeightContainerCostCalculator implements ContainerCostC
 		return id;
 	}
 
+	/**
+	 * @return the weight up to which (inclusive) the minimum cost applies
+	 */
+	public long getMinimumWeight() {
+		return minimumWeight;
+	}
+
+	/**
+	 * @return the largest weight which has a cost
+	 */
+	public long getMaximumWeight() {
+		return maximumWeight;
+	}
+
+	/**
+	 * @return the cost of every started weight step above the minimum weight
+	 */
+	public long getStepCost() {
+		return cost;
+	}
+
+	/**
+	 * @return the weight of a step
+	 */
+	public long getStepWeight() {
+		return weight;
+	}
+
+	/**
+	 * @return the volume which the cost per volume is calculated for
+	 */
+	public long getVolume() {
+		return volume;
+	}
+
 	@Override
 	public long getFixedCost() {
 		return fixedCost;

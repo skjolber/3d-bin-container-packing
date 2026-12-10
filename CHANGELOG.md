@@ -1,5 +1,7 @@
 # Changelog
 
+ * 5.2.3:
+     * New API: the cost calculators of `com.github.skjolber.packing.cost` can be read back: `getVolume()`, `getBuckets()` of the bucket calculators, and `getMinimumWeight()`, `getMaximumWeight()`, `getStepCost()` and `getStepWeight()` of `LinearBucketWeightContainerCostCalculator`. Before, their definition could only be read by reflection, which fails on the module path (the package is exported, not opened).
  * 5.2.1:
      * Accelerators (experimental): new artifact `accelerator-test-suite` with the tests of the flat search, for ports of it; `accelerator-core` no longer has a jar of its tests.
      * Accelerators (experimental): the tree search of `FlatEngine` does not search a state twice when any best arrangement will do (`withStateCache(0)` switches it off), see [accelerated brute force](docs/heuristics/accelerated-brute-force.md#not-searching-a-state-twice). The packagers confirm such a winner by its count, volume and weight. A state is the free points and the boxes remaining; `withStateCachePlanes(true)` adds the placements which support the points, which is slower and the same value by construction.
