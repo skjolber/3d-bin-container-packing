@@ -72,9 +72,9 @@ public class SupportFromGeometryTest {
 
 	@Test
 	void identicalBoxOnly() {
-		// every box is a box of its own: 1 carries 2 and 3, 2 carries 3
+		// every box is a box of its own: 2 touches the top of 1, and 3 the top of 2
 		PlacementsAssert.assertThat(column(box().withMaxLoadIdenticalBoxCount(-1))).isRejectedBy(new IdenticalBoxOnlyLoadValidator(),
-				NonIdenticalLoadBoxReason.class, NonIdenticalLoadBoxReason.class, NonIdenticalLoadBoxReason.class);
+				NonIdenticalLoadBoxReason.class, NonIdenticalLoadBoxReason.class);
 	}
 
 	//

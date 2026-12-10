@@ -151,8 +151,8 @@ public class LoadLimitResultsValidTest {
 	}
 
 	/**
-	 * Boxes which are identical-only in some rotations and not in others: the limit holds for the whole stack above a box
-	 * in an identical-only rotation, also through boxes of its own box in the other rotations.
+	 * Boxes which are identical-only in some rotations and not in others: no box of another type touches the top of a box
+	 * in an identical-only rotation, while boxes higher up, on a box of its own box in another rotation, may be of any type.
 	 */
 	@Test
 	public void identicalOnlyInSomeRotations() {

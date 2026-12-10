@@ -494,12 +494,13 @@ public class Box {
 		/**
 		 * Sets the maximum number of levels of boxes that may rest on top of this box (the longest
 		 * chain of boxes carried through the support graph, not the total number of boxes), and
-		 * restricts them to the same type as this box: this {@link Box} object (box items of one box are identical),
-		 * through the whole stack above.
+		 * restricts the boxes touching its top to the same type as this box: this {@link Box} object (box items of one box
+		 * are identical). The count is for boxes of any type, as {@link #withMaxLoadBoxCount(int)}; boxes higher up than
+		 * those touching the top are not restricted by the type (but a box of this type on it has the limit too).
 		 * Applies to all orientations unless overridden per {@link BoxStackValue}.
 		 * -1 means no limit on the levels, but still restricted to identical boxes.
 		 *
-		 * @param count max levels of same-type boxes on top
+		 * @param count max levels of boxes on top
 		 */
 		public Builder withMaxLoadIdenticalBoxCount(int count) {
 			this.maxLoadBoxCount = count;

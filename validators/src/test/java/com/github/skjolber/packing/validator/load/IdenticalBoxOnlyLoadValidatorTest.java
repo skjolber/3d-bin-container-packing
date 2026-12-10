@@ -19,6 +19,7 @@ import com.github.skjolber.packing.validator.load.reasons.NonIdenticalLoadBoxRea
  *
  * <p>Box identity is determined by {@link Box} reference equality: two placements are
  * considered "identical" when their {@link Placement#getBox()} returns the same instance, whatever their box items.
+ * Only the boxes touching the top of an identical-only placement are checked.
  *
  * <p>Coordinate system: X = width, Y = depth, Z = height.
  */
@@ -139,13 +140,14 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 	}
 
 	/**
-	 * The constraint holds for the whole stack above A: also above a box of A's box in a rotation without the constraint.
+	 * The constraint is about the boxes touching the top of A: a box of another type higher up, on a box of A's box in
+	 * a rotation without the constraint, is allowed.
 	 *
 	 * <pre>
 	 *  z
 	 *  |
 	 *  3  +----------+
-	 *     |    C     |  different type → violation for A
+	 *     |    C     |  different type, touches B only → valid
 	 *  2  +----------+
 	 *     |    B     |  A's box, in the rotation without the constraint
 	 *  1  +----------+
@@ -154,7 +156,7 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 	 * </pre>
 	 */
 	@Test
-	void testDifferentBoxAboveRotationWithoutConstraint_invalid() {
+	void testDifferentBoxAboveRotationWithoutConstraint_valid() {
 		Box boxA = new Box.LoadBoxBuilder()
 				.withId("A")
 				.withRotation(r -> r.withDimensions(10, 10, 1).withMaxLoadIdenticalOnly(true))
@@ -168,9 +170,7 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 		Placement b = new Placement(itemA, boxA.getStackValue(1), 0, 0, 0, 1);
 		Placement c = makePlacement(itemC, 0, 0, 2);
 
-		List<ValidatorResultReason> reasons = new ArrayList<>();
-		assertThat(validator.isValid(List.of(a, b, c), reasons)).isFalse();
-		assertThat(reasons).singleElement().matches(r -> ((NonIdenticalLoadBoxReason) r).getConstrainedPlacement() == a && ((NonIdenticalLoadBoxReason) r).getOffendingPlacement() == c);
+		PlacementsAssert.assertThat(List.of(a, b, c)).isAcceptedBy(validator);
 	}
 
 	// -----------------------------------------------------------------------
@@ -204,17 +204,18 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 	}
 
 	// -----------------------------------------------------------------------
-	// Deep stack: violation at level 2 is still detected
+	// Deep stack: a violation at level 2 is reported for the box it touches
 	// -----------------------------------------------------------------------
 
 	/**
-	 * A (identical-only) → B (same type) → C (different type). C violates the constraint.
+	 * A (identical-only) → B (same type, identical-only too) → C (different type). C violates B's constraint, as it
+	 * touches the top of B; it does not touch A.
 	 *
 	 * <pre>
 	 *  z
 	 *  |
 	 *  3  +----------+
-	 *     |    C     |  different type → violation detected even at level 2
+	 *     |    C     |  different type → violation for B, not for A
 	 *  2  +----------+
 	 *     |    B     |  same type as A → ok at this level
 	 *  1  +----------+
@@ -223,7 +224,7 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 	 * </pre>
 	 */
 	@Test
-	void testDifferentBoxAtLevel2_invalid() {
+	void testDifferentBoxAtLevel2_invalidForTheBoxBelowIt() {
 		BoxItem itemA = makeIdenticalOnlyBoxItem("A", 10, 10, 1, 20);
 		BoxItem itemC = makeBoxItem("C", 10, 10, 1, 5);
 
@@ -237,12 +238,8 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 		List<ValidatorResultReason> reasons = new ArrayList<>();
 
 		assertThat(validator.isValid(List.of(a, b, c), reasons)).isFalse();
-		// Violation: B is the direct parent of C in the recursive check,
-		// so the constrainedPlacement in the reason is B (not A).
-		boolean cFoundAsOffending = reasons.stream()
-				.map(r -> (NonIdenticalLoadBoxReason) r)
-				.anyMatch(r -> r.getConstrainedPlacement() == b && r.getOffendingPlacement() == c);
-		assertThat(cFoundAsOffending).isTrue();
+		// C touches the top of B only: one reason, for B
+		assertThat(reasons).singleElement().matches(r -> ((NonIdenticalLoadBoxReason) r).getConstrainedPlacement() == b && ((NonIdenticalLoadBoxReason) r).getOffendingPlacement() == c);
 	}
 
 	// -----------------------------------------------------------------------

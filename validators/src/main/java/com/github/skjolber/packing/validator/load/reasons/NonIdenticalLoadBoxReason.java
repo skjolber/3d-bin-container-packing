@@ -5,7 +5,7 @@ import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.validator.ValidatorResultReason;
 
 /**
- * Indicates that a box of a different type (another {@link com.github.skjolber.packing.api.Box}) was stacked on top of
+ * Indicates that a box of a different type (another {@link com.github.skjolber.packing.api.Box}) touches the top of
  * a placement that requires identical boxes only, as specified by
  * {@link com.github.skjolber.packing.api.BoxStackValue#isLoadIdenticalBoxOnly()}. The box items of the two placements are
  * reported too.
