@@ -30,7 +30,8 @@ import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
  * <p>
  * The 3D checksums pin the <i>canonical order</i> of the moved points, as defined by the comparators ({@linkplain com.github.skjolber.packing.ep.points3d.CustomIntXComparator} and its
  * y and z counterparts): a total order which does not depend on the sorting algorithm, so the free points after every placement, and their order, are fully determined.
- * They were re-recorded when that order replaced the partial one of version 4, which left ties to a quicksort. The 2D checksums are unchanged: the 2D calculator still matches version 4.
+ * They were re-recorded when that order replaced the partial one of version 4, which left ties to a quicksort. The 2D checksums of the points cut in place were
+ * re-recorded when a cut point was also compared with the point just before it, as in version 4.2.6, which the 2D calculator still matches.
  * <p>
  * To re-record after an intentional behavior change, run with {@code -Dgolden.record=true}.
  */
@@ -56,13 +57,14 @@ public class PointCalculatorGoldenMasterTest {
 		4314563876065843991L, -942259550016035384L, -1924491626607744234L, -4346730743155778464L,
 		3830278600736286693L, -1311590387384015069L, 8283068378435966068L, 29028591434070806L,
 	};
+	// re-recorded when a point which is cut in place was also compared with the point just before it, and removed if within it
 	private static final long[] EXPECTED_2D_MUTABLE = {
-		-1322936976661508749L, 190855659021914729L, -3258986275347276741L, 369101785702569237L,
-		8100404957236031956L, -8593132933210028506L, 4699579175474342898L, -3000586306322219256L,
-		-6619327306655791935L, 3599571999483713988L, -5319057628804655396L, -6165426722917010803L,
-		537269486782452460L, -4581077419601733641L, 3758402415483185620L, -1080255120972536994L,
-		-3037465317908368103L, -8486137078818799844L, -8503376472533255581L, 7807306852238332788L,
-		8212348766512851478L, -4039683516882337234L, 8498895073245071869L, -7251712054584162658L,
+		1625718222662981323L, -7516448044293375036L, -2739186643444170878L, 7118037153499894790L,
+		-4263344050822957481L, 2863892406174571338L, -1203749120165701427L, 8571343740711081620L,
+		-814587283456302582L, -8355759341299279548L, -3508411749746823698L, 7413872676306632729L,
+		-1553720011425494506L, 2034064206498490758L, 188517080619949718L, 6781667666690919232L,
+		-7165204611200072285L, -4236392900981905261L, 6645521798411777408L, 7807306852238332788L,
+		-6352220970740498174L, 3469891790193098490L, -3360258731975697733L, -7324116280729011497L,
 	};
 	private static final long[] EXPECTED_2D_IMMUTABLE = {
 		5400140453997381053L, 6518580451192971286L, -4091428061526465044L, 8151442911684805321L,
@@ -121,6 +123,10 @@ public class PointCalculatorGoldenMasterTest {
 		for(int step = 0; step < STEPS && !calculator.isEmpty(); step++) {
 			if(random.nextInt(10) == 0) {
 				calculator.setMinimumAreaAndVolumeLimit(random.nextInt(4), random.nextInt(8));
+				if(calculator.isEmpty()) {
+					// the limits removed the last points
+					break;
+				}
 			}
 			int index = random.nextInt(calculator.size());
 			SimplePoint3D point = calculator.get(index);
@@ -157,6 +163,10 @@ public class PointCalculatorGoldenMasterTest {
 		for(int step = 0; step < STEPS && !calculator.isEmpty(); step++) {
 			if(random.nextInt(10) == 0) {
 				calculator.setMinimumAreaLimit(random.nextInt(4));
+				if(calculator.isEmpty()) {
+					// the limits removed the last points
+					break;
+				}
 			}
 			int index = random.nextInt(calculator.size());
 			SimplePoint2D point = calculator.get(index);
