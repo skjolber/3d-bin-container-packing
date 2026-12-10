@@ -433,39 +433,37 @@ public abstract class AbstractControlPackager<I extends Placement, B extends Pac
 						
 		List<BoxItemGroup> removedBoxItemGroups = new ArrayList<>();
 
-		if(order != Order.CHRONOLOGICAL) {
-	
-			// remove boxes which do not fit due to volume, weight or stack value dimensions
-			for(int i = 0; i < filteredBoxItemGroups.size(); i++) {
-				BoxItemGroup boxItemGroup = filteredBoxItemGroups.get(i);
-				if(!container.canLoadAtLeastOneBox(boxItemGroup)) {
-					if(abortOnAnyBoxTooBig) {
-						return createEmptyIntermediatePackagerResult();
+		// remove groups which do not fit due to volume, weight or stack value dimensions, for every order:
+		// the first box of a group is placed before the remaining load weight and volume are checked
+		for(int i = 0; i < filteredBoxItemGroups.size(); i++) {
+			BoxItemGroup boxItemGroup = filteredBoxItemGroups.get(i);
+			if(!container.canLoadAtLeastOneBox(boxItemGroup)) {
+				if(abortOnAnyBoxTooBig) {
+					return createEmptyIntermediatePackagerResult();
+				}
+				if(order != Order.CHRONOLOGICAL) {
+					filteredBoxItemGroups.remove(i);
+					i--;
+					
+					removedBoxItemGroups.add(boxItemGroup);
+				} else {
+					// remove all later groups than the first removed
+					while(i < filteredBoxItemGroups.size()) {
+						removedBoxItemGroups.add(filteredBoxItemGroups.remove(i));
 					}
-					if(order != Order.CHRONOLOGICAL) {
-						filteredBoxItemGroups.remove(i);
-						i--;
-						
-						removedBoxItemGroups.add(boxItemGroup);
-					} else {
-						// remove all later groups than the first removed
-						while(i < filteredBoxItemGroups.size()) {
-							removedBoxItemGroups.add(filteredBoxItemGroups.remove(i));
-						}
-					}		
-				}
+				}		
 			}
-			
-			if(!removedBoxItemGroups.isEmpty()) {
-				if(manifestControls != null) {
-					manifestControls.filteredGroups(removedBoxItemGroups);
-				}
-				if(pointControls != null) {
-					pointControls.filteredGroups(removedBoxItemGroups);
-				}
-				maxContainerPriority = getMaxGroupContainerPriority(maxContainerPriority, removedBoxItemGroups);
-				removedBoxItemGroups.clear();
+		}
+		
+		if(!removedBoxItemGroups.isEmpty()) {
+			if(manifestControls != null) {
+				manifestControls.filteredGroups(removedBoxItemGroups);
 			}
+			if(pointControls != null) {
+				pointControls.filteredGroups(removedBoxItemGroups);
+			}
+			maxContainerPriority = getMaxGroupContainerPriority(maxContainerPriority, removedBoxItemGroups);
+			removedBoxItemGroups.clear();
 		}
 		
 		pointCalculator.setMinimumAreaAndVolumeLimit(filteredBoxItemGroups.getMinArea(), filteredBoxItemGroups.getMinVolume());
@@ -662,7 +660,8 @@ public abstract class AbstractControlPackager<I extends Placement, B extends Pac
 			}
 			
 			if(container.getMaxLoadWeight() < pointCalculator.calculateUsedWeight()) {
-				throw new RuntimeException();
+				// not expected: the groups are checked against the max load weight above, and against the remaining load weight after each placement
+				throw new IllegalStateException("Group " + boxItemGroup.getId() + " exceeds the max load weight " + container.getMaxLoadWeight() + " of container " + container.getId());
 			}
 			
 			// TODO
