@@ -178,7 +178,7 @@ class ContainerCostCalculatorTest {
 				.withStepWeight(1)
 				.withVolume(1_000)
 				.build();
-		assertEquals(Long.MAX_VALUE, overflowing.getMaximumCost());
+		assertThrows(ArithmeticException.class, () -> overflowing.getMaximumCost());
 
 		LinearBucketWeightContainerCostCalculator limited = LinearBucketWeightContainerCostCalculator.newBuilder()
 				.withMinimumCost(100)

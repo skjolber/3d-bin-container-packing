@@ -190,15 +190,13 @@ public class LinearBucketWeightContainerCostCalculator implements ContainerCostC
 	}
 
 	/**
-	 * @return the cost at the maximum weight, or {@link Long#MAX_VALUE} if it does not fit in a long (as without a maximum weight)
+	 * @return the cost at the maximum weight
+	 * @throws ArithmeticException if the cost at the maximum weight does not fit in a long, as for most step costs without a maximum
+	 *                             weight (which is then {@link Long#MAX_VALUE})
 	 */
 	@Override
 	public long getMaximumCost() {
-		try {
-			return calculateCost(maximumWeight);
-		} catch (ArithmeticException e) {
-			return Long.MAX_VALUE;
-		}
+		return calculateCost(maximumWeight);
 	}
 
 	@Override
