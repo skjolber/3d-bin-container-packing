@@ -61,6 +61,7 @@ public class Box {
 	private static class StackValueBoxBuilder extends BoxStackValue.AbstractBuilder {
 		
 		private BoxStackValue build() {
+			BoxStackValue.checkLoadLimits(maxLoadWeight, maxLoadPressure, maxLoadBoxCount);
 			return new BoxStackValue(dx, dy, dz, surfaces, index,
 					maxLoadWeight, maxLoadPressure, maxLoadBoxCount, maxLoadIdenticalOnly, centerOfGravityX, centerOfGravityY, centerOfGravityZ);
 		}
@@ -454,10 +455,8 @@ public class Box {
 		 * If {@link #withMaxLoadPressure(double)} is also set, both limits are checked.
 		 *
 		 * @param weight max weight that may rest on top, in the same unit as {@link #withWeight(int)}; -1 means no limit
-		 * @throws IllegalArgumentException if the weight is negative, other than -1 (no limit)
 		 */
 		public Builder withMaxLoadWeight(long weight) {
-			BoxStackValue.checkMaxLoadWeight(weight);
 			this.maxLoadWeight = weight;
 			return (Builder) this;
 		}
@@ -472,10 +471,8 @@ public class Box {
 		 * -1 means no limit.
 		 *
 		 * @param pressure max load pressure in weight-unit / area-unit
-		 * @throws IllegalArgumentException if the pressure is negative, other than -1 (no limit), or not a number
 		 */
 		public Builder withMaxLoadPressure(double pressure) {
-			BoxStackValue.checkMaxLoadPressure(pressure);
 			this.maxLoadPressure = pressure;
 			return (Builder) this;
 		}
@@ -487,10 +484,8 @@ public class Box {
 		 * -1 means no limit.
 		 *
 		 * @param count max levels of boxes on top
-		 * @throws IllegalArgumentException if the count is negative, other than -1 (no limit)
 		 */
 		public Builder withMaxLoadBoxCount(int count) {
-			BoxStackValue.checkMaxLoadBoxCount(count);
 			this.maxLoadBoxCount = count;
 			this.maxLoadIdenticalOnly = false;
 			return (Builder) this;
@@ -504,10 +499,8 @@ public class Box {
 		 * -1 means no limit on the levels, but still restricted to identical boxes.
 		 *
 		 * @param count max levels of same-type boxes on top
-		 * @throws IllegalArgumentException if the count is negative, other than -1 (no limit)
 		 */
 		public Builder withMaxLoadIdenticalBoxCount(int count) {
-			BoxStackValue.checkMaxLoadBoxCount(count);
 			this.maxLoadBoxCount = count;
 			this.maxLoadIdenticalOnly = true;
 			return (Builder) this;
@@ -523,6 +516,7 @@ public class Box {
 			if (weight == null) {
 				throw new IllegalStateException("No weight");
 			}
+			BoxStackValue.checkLoadLimits(maxLoadWeight, maxLoadPressure, maxLoadBoxCount);
 
 			if (rotation == null) {
 				rotation = Rotation.TWO_D;

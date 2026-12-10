@@ -94,11 +94,8 @@ public class BoxStackValue {
 		/**
 		 * Sets the max weight allowed on top: the total weight resting on this stack value, through all levels above.
 		 * If {@link #withMaxLoadPressure} is also set, both limits are checked.
-		 *
-		 * @throws IllegalArgumentException if the weight is negative, other than -1 (no limit)
 		 */
 		public T withMaxLoadWeight(long weight) {
-			checkMaxLoadWeight(weight);
 			this.maxLoadWeight = weight;
 			return (T) this;
 		}
@@ -109,22 +106,14 @@ public class BoxStackValue {
 		 * The pressure is checked at each contact with a box resting on top: the weight passed down through
 		 * the contact (by the box above, with its share of the load on it) divided by the area of the contact.
 		 * If {@link #withMaxLoadWeight} is also set, both limits are checked.
-		 *
-		 * @throws IllegalArgumentException if the pressure is negative, other than -1 (no limit), or not a number
 		 */
 		public T withMaxLoadPressure(double pressure) {
-			checkMaxLoadPressure(pressure);
 			this.maxLoadPressure = pressure;
 			return (T) this;
 		}
 
-		/**
-		 * Sets max levels of boxes allowed on top (the longest carried chain, not the total count). -1 means no limit.
-		 *
-		 * @throws IllegalArgumentException if the count is negative, other than -1 (no limit)
-		 */
+		/** Sets max levels of boxes allowed on top (the longest carried chain, not the total count). -1 means no limit. */
 		public T withMaxLoadBoxCount(int count) {
-			checkMaxLoadBoxCount(count);
 			this.maxLoadBoxCount = count;
 			this.maxLoadIdenticalOnly = false;
 			return (T) this;
@@ -134,11 +123,8 @@ public class BoxStackValue {
 		 * Sets max levels of boxes allowed on top (the longest carried chain, not the total count),
 		 * and restricts them to be of the same type.
 		 * -1 means no limit on the levels, but still restricted to identical boxes.
-		 *
-		 * @throws IllegalArgumentException if the count is negative, other than -1 (no limit)
 		 */
 		public T withMaxLoadIdenticalBoxCount(int count) {
-			checkMaxLoadBoxCount(count);
 			this.maxLoadBoxCount = count;
 			this.maxLoadIdenticalOnly = true;
 			return (T) this;
@@ -159,7 +145,11 @@ public class BoxStackValue {
 
 	public static class Builder extends AbstractBuilder<Builder> {
 
+		/**
+		 * @throws IllegalStateException if a load limit is negative, other than -1 (no limit), or the pressure is not a number
+		 */
 		public BoxStackValue build() {
+			checkLoadLimits(maxLoadWeight, maxLoadPressure, maxLoadBoxCount);
 			return new BoxStackValue(dx, dy, dz, surfaces, index, maxLoadWeight, maxLoadPressure, maxLoadBoxCount, maxLoadIdenticalOnly, centerOfGravityX, centerOfGravityY, centerOfGravityZ);
 		}
 	}
@@ -347,34 +337,19 @@ public class BoxStackValue {
 	}
 
 	/**
-	 * A load limit is zero or more, or -1 for no limit.
+	 * Check the load limits of a builder when it builds: a limit is zero or more, or -1 for no limit.
 	 *
-	 * @param weight max load weight
-	 * @throws IllegalArgumentException if the weight is negative, other than -1
+	 * @throws IllegalStateException if a limit is negative, other than -1, or the pressure is not a number
 	 */
-	static void checkMaxLoadWeight(long weight) {
+	static void checkLoadLimits(long weight, double pressure, int count) {
 		if(weight < -1L) {
-			throw new IllegalArgumentException("Expected a max load weight of zero or more, or -1 for no limit, got " + weight);
+			throw new IllegalStateException("Expected a max load weight of zero or more, or -1 for no limit, got " + weight);
 		}
-	}
-
-	/**
-	 * @param pressure max load pressure
-	 * @throws IllegalArgumentException if the pressure is negative, other than -1, or not a number
-	 */
-	static void checkMaxLoadPressure(double pressure) {
 		if(!(pressure >= 0.0 || pressure == -1.0)) {
-			throw new IllegalArgumentException("Expected a max load pressure of zero or more, or -1 for no limit, got " + pressure);
+			throw new IllegalStateException("Expected a max load pressure of zero or more, or -1 for no limit, got " + pressure);
 		}
-	}
-
-	/**
-	 * @param count max load box count
-	 * @throws IllegalArgumentException if the count is negative, other than -1
-	 */
-	static void checkMaxLoadBoxCount(int count) {
 		if(count < -1) {
-			throw new IllegalArgumentException("Expected a max load box count of zero or more, or -1 for no limit, got " + count);
+			throw new IllegalStateException("Expected a max load box count of zero or more, or -1 for no limit, got " + count);
 		}
 	}
 
