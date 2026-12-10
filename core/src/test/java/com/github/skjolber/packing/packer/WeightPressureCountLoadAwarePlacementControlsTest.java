@@ -481,4 +481,109 @@ public class WeightPressureCountLoadAwarePlacementControlsTest {
 		Placement placement = ctrl.getPlacement(0, boxItems.size());
 		assertNull(placement);
 	}
+
+	/**
+	 * The converse of the above: both limits set, and the pressure refuses a load which the weight
+	 * limit allows (w=6 &le; maxLoadWeight=100, pressure=6/100=0.06 &gt; maxLoadPressure=0.05).
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 *  2  +----------+   ← new (10×10, w=6): REJECTED — pressure 0.06 &gt; maxLoadPressure=0.05
+	 *  |  |   new    |       (w=6 ≤ maxLoadWeight=100 would be ok)
+	 *  1  +----------+
+	 *  0  +----------+   ← bottom (10×10, w=0, maxLoadWeight=100, maxLoadPressure=0.05)
+	 *     0          10  x
+	 * </pre>
+	 */
+	@Test
+	public void testPressureRejectedEvenWithWeightConfigured() {
+		Box bottom = Box.newBuilder().withSize(10, 10, 1).withWeight(0).withMaxLoadWeight(100).withMaxLoadPressure(0.05).build();
+		Placement bottomPlacement = new Placement(bottom.getStackValue(0), 0, 0, 0, 0);
+		pointCalculator.add(0, bottomPlacement);
+		stack.add(bottomPlacement);
+
+		Box tooHeavy = Box.newBuilder().withSize(10, 10, 1).withWeight(6).build();
+		boxItems.add(new BoxItem(tooHeavy));
+
+		Placement placement = ctrl.getPlacement(0, boxItems.size());
+		assertNull(placement);
+	}
+
+	/**
+	 * The pressure is checked at each contact, not as a weight limit of pressure × top area: a 1×1 box
+	 * of w=2 on a 10×10 tile with maxLoadPressure=1 presses 2/1 = 2 at its contact, and is refused
+	 * though its weight is below 1 × 100.
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 *  2  +-+            ← new (1×1, w=2): REJECTED — pressure 2/1 = 2 &gt; maxLoadPressure=1
+	 *  1  +-+--------+
+	 *  0  +----------+   ← bottom (10×10, w=0, maxLoadPressure=1)
+	 *     0          10  x
+	 * </pre>
+	 */
+	@Test
+	public void testPressureCheckedAtContact() {
+		Box bottom = Box.newBuilder().withSize(10, 10, 1).withWeight(0).withMaxLoadPressure(1.0).build();
+		Placement bottomPlacement = new Placement(bottom.getStackValue(0), 0, 0, 0, 0);
+		pointCalculator.add(0, bottomPlacement);
+		stack.add(bottomPlacement);
+
+		Box small = Box.newBuilder().withSize(1, 1, 1).withWeight(2).build();
+		boxItems.add(new BoxItem(small));
+
+		Placement placement = ctrl.getPlacement(0, boxItems.size());
+		assertNull(placement);
+	}
+
+	/**
+	 * Both limits are checked for a box put under boxes which are already there too. A 2×2 corner box
+	 * carries an overhang (10×10×9, w=200); a 1×1 candidate at floor level takes a share of it,
+	 * 200 × 1 / (1 + 4) = 40, a pressure of 40/1 = 40 at its contact.
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 * 10  +----------+
+	 *  |  |          |
+	 *  |  | overhang |   10×10×9, w=200
+	 *  |  |          |
+	 *  1  +-+--------+   ← overhang rests on bottom at z=1
+	 *  0  +-+            ← bottom (2×2, mLW=200) | candidate (1×1) here, carries 40
+	 *     0 2         10  x
+	 *
+	 *  candidate mLW=1, mLP=1000:   40 &gt; 1 → REJECTED (pressure alone would allow it)
+	 *  candidate mLW=300, mLP=39:   40 &gt; 39 → REJECTED (weight alone would allow it)
+	 *  candidate mLP=1000 only:     ACCEPTED
+	 * </pre>
+	 */
+	@Test
+	public void testWeightAndPressureCheckedWhenPutUnderLoad() {
+		Box bottom = Box.newBuilder().withSize(2, 2, 1).withWeight(1).withMaxLoadWeight(200).withId("First").build();
+		Placement bottomPlacement = new Placement(bottom.getStackValue(0), 0, 0, 0, 0);
+		pointCalculator.add(0, bottomPlacement);
+		stack.add(bottomPlacement);
+
+		Box overhang = Box.newBuilder().withSize(10, 10, 9).withWeight(200).withId("Second").build();
+		Placement overhangPlacement = new Placement(overhang.getStackValue(0), stack.size(), 0, 0, 1);
+		pointCalculator.add(pointCalculator.findPoint(0, 0, 1), overhangPlacement);
+		stack.add(overhangPlacement);
+		bottomPlacement.addLoad(overhangPlacement, 4, overhang.getWeight());
+
+		Box weightRefuses = Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadWeight(1).withMaxLoadPressure(1000).build();
+		boxItems.add(new BoxItem(weightRefuses));
+		assertNull(ctrl.getPlacement(0, boxItems.size()));
+
+		Box pressureRefuses = Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadWeight(300).withMaxLoadPressure(39).build();
+		boxItems.remove(0);
+		boxItems.add(new BoxItem(pressureRefuses));
+		assertNull(ctrl.getPlacement(0, boxItems.size()));
+
+		Box pressureOnly = Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadPressure(1000).build();
+		boxItems.remove(0);
+		boxItems.add(new BoxItem(pressureOnly));
+		assertNotNull(ctrl.getPlacement(0, boxItems.size()));
+	}
 }

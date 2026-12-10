@@ -92,8 +92,8 @@ public class BoxStackValue {
 		}
 
 		/**
-		 * Sets the max weight allowed on top. If {@link #withMaxLoadPressure} is also set,
-		 * pressure takes precedence.
+		 * Sets the max weight allowed on top: the total weight resting on this stack value, through all levels above.
+		 * If {@link #withMaxLoadPressure} is also set, both limits are checked.
 		 */
 		public T withMaxLoadWeight(long weight) {
 			this.maxLoadWeight = weight;
@@ -103,7 +103,9 @@ public class BoxStackValue {
 		/**
 		 * Sets the max load as a pressure value (weight / area), matching the
 		 * convention used by {@link Box#getMinimumPressure()} / {@link Box#getMaximumPressure()}.
-		 * Takes precedence over {@link #withMaxLoadWeight} when both are set.
+		 * The pressure is checked at each contact with a box resting on top: the weight passed down through
+		 * the contact (by the box above, with its share of the load on it) divided by the area of the contact.
+		 * If {@link #withMaxLoadWeight} is also set, both limits are checked.
 		 */
 		public T withMaxLoadPressure(double pressure) {
 			this.maxLoadPressure = pressure;

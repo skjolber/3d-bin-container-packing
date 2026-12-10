@@ -190,13 +190,15 @@ Box box = Box.newBuilder()
     .withWeight(12)
     .withRotate3D()
     .withMaxLoadWeight(50)          // total weight resting on the box, through all levels above
-    .withMaxLoadPressure(0.001)     // weight per area unit
+    .withMaxLoadPressure(0.001)     // weight per area unit, at each contact with a box on top
     .withMaxLoadBoxCount(4)         // boxes stacked on top
     .build();
 ```
 
 Use `withMaxLoadIdenticalBoxCount(count)` to only allow boxes of the same type on top. The packagers
-detect the constraints and enforce them.
+detect the constraints and enforce them. When several limits are set, each of them is checked: no limit
+takes precedence over another. The pressure is the weight passed down through a contact divided by the
+area of the contact, so a box resting on a small part of the top presses harder than one covering all of it.
 
 ## Box insertion order
 The placements of each container are in [insertion order](docs/insertion-order.md): the order in which the boxes can be loaded. 
