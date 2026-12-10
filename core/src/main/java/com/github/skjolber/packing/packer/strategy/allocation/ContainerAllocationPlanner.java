@@ -319,6 +319,9 @@ public final class ContainerAllocationPlanner {
 			if(objective != Objective.LOWEST_COST) {
 				return new Allocation(new int[] {capacity.containerIndex}, 0);
 			}
+			if(!capacity.costCalculator.hasCost(unit.weight)) {
+				continue;
+			}
 			long cost = capacity.costCalculator.calculateCost(unit.weight);
 			if(cost < 0) {
 				throw new IllegalStateException("Container cost must be non-negative for index "
@@ -358,6 +361,9 @@ public final class ContainerAllocationPlanner {
 			}
 			if(objective != Objective.LOWEST_COST) {
 				return new Allocation(new int[] {capacity.containerIndex}, 0);
+			}
+			if(!capacity.costCalculator.hasCost(weight)) {
+				continue;
 			}
 			long cost = capacity.costCalculator.calculateCost(weight);
 			if(cost < 0) {
@@ -712,7 +718,12 @@ public final class ContainerAllocationPlanner {
 		if(objective == Objective.LOWEST_COST) {
 			for(int i = 0; i < openedCount; i++) {
 				Capacity capacity = capacities[openedTypes[i]];
-				long value = capacity.costCalculator.calculateCost(capacity.weight - openedRemainingWeights[i]);
+				long weight = capacity.weight - openedRemainingWeights[i];
+				if(!capacity.costCalculator.hasCost(weight)) {
+					// not an allocation: the container has no cost for its load
+					return;
+				}
+				long value = capacity.costCalculator.calculateCost(weight);
 				if(value < 0) {
 					throw new IllegalStateException("Container cost must be non-negative for index "
 							+ capacity.containerIndex);

@@ -121,7 +121,12 @@ public class ExactContainerItemsCostCalculator extends AbstractContainerItemsCos
 			long actualCost = 0;
 			for(OpenContainer container : opened) {
 				CostCapacity capacity = capacities.get(container.type);
-				long price = capacity.calculator.calculateCost(capacity.weight - container.remainingWeight);
+				long weight = capacity.weight - container.remainingWeight;
+				if(!capacity.calculator.hasCost(weight)) {
+					// not an assignment: the container has no cost for its load
+					return best;
+				}
+				long price = capacity.calculator.calculateCost(weight);
 				if(price < 0) {
 					throw new IllegalStateException("Negative container cost");
 				}

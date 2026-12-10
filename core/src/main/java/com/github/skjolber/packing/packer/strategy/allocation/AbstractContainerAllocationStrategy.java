@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.github.skjolber.packing.api.Container;
+import com.github.skjolber.packing.api.cost.ContainerCostCalculator;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
 import com.github.skjolber.packing.api.packager.IntermediatePackagerResult;
@@ -67,6 +68,13 @@ abstract class AbstractContainerAllocationStrategy implements ContainerPackingSt
 				}
 				int containerIndex = allocation.getContainerIndex(0);
 				result = session.attempt(containerIndex, null, session.getMaxContainerCount() == 1);
+				if(result != null && !result.isEmpty()) {
+					ContainerCostCalculator calculator = session.getContainerItem(containerIndex).getCostCalculator();
+					if(calculator != null && !calculator.hasCost(result.getStack().getWeight())) {
+						// as if the container could not hold the load
+						result = null;
+					}
+				}
 				if(result == null || result.isEmpty()) {
 					// Do not ask the planner to choose this known-infeasible type again
 					// until an accepted container changes the problem state.

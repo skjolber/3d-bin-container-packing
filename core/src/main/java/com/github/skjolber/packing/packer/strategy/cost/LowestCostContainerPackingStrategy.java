@@ -164,6 +164,10 @@ public class LowestCostContainerPackingStrategy implements ContainerPackingStrat
 					if(calculator == null) {
 						throw new IllegalStateException("Missing cost calculator for container index " + containerIndex);
 					}
+					if(!calculator.hasCost(stack.getWeight())) {
+						// not a candidate for this load, as if the container could not hold it
+						continue;
+					}
 					long cost = calculator.calculateCost(stack.getWeight());
 					if(cost < 0L) {
 						throw new IllegalStateException("Container cost must be non-negative for index " + containerIndex);

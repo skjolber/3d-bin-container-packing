@@ -121,7 +121,8 @@ operation directly, retaining the delegate's normal result semantics.
 
 - Ordered selection for the supplied container order, when more than one container may be used
   (`withMaxContainerCount(..)`, default 1; otherwise the result comparator picks).
-- Cost-aware selection when container cost calculators are supplied.
+- Cost-aware selection when container cost calculators are supplied; a container is
+  not used for a load which its calculator has no cost for.
 - Brute-force container-sequence search for small container-choice spaces.
 - Allocation planning that rejects states in which remaining items cannot be
   assigned to available containers.

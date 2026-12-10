@@ -38,17 +38,18 @@ Either every container item has a calculator or none: the default strategy facto
 
 `ContainerCostCalculator` (`com.github.skjolber.packing.api.cost`) prices one use of one container.
 
- * `calculateCost(weight)` is the cost of a container loaded with the given weight: the total weight of the boxes in it, without the container's own weight (`Container.getLoadWeight()`). Costs are whole numbers in units of your choice, and must not be negative.
+ * `calculateCost(weight)` is the cost of a container loaded with the given weight: the total weight of the boxes in it, without the container's own weight (`Container.getLoadWeight()`). Costs are whole numbers in units of your choice, and must not be negative. For a weight which the calculator has no cost for, for example above the last weight of a rate card, it throws an `IllegalArgumentException`.
+ * `hasCost(weight)` tells whether the calculator has a cost for the weight; by default, whether `calculateCost(weight)` returns without that exception.
  * `getMinimumCost()` is a lower bound on `calculateCost(..)` for any load the calculator supports. The strategies which search for a minimum use it as a bound, so it must not exceed the actual cost.
- * `getMaximumCost()`, `getFixedCost()`, `getCostPerVolume(weight)`, `getCostPerWeight(weight)` and `getId()` are for the caller: the built-in strategies only call `calculateCost(..)` and `getMinimumCost()`.
+ * `getMaximumCost()`, `getFixedCost()`, `getCostPerVolume(weight)`, `getCostPerWeight(weight)` and `getId()` are for the caller: the built-in strategies only call `calculateCost(..)`, `hasCost(..)` and `getMinimumCost()`.
 
 The calculators of `com.github.skjolber.packing.cost` in `core` (all take the volume of the container, for the per-volume ratios, an optional id and a fixed cost which is added to every price):
 
 | Calculator | Cost |
 | --- | --- |
 | `FixedContainerCostCalculator` | The same for every load. |
-| `BucketContainerCostCalculator` | By load weight ranges: `withBucket(minWeight, maxWeightExclusive, cost)`, contiguous and ascending. Loads below the first range cost as the first range. A load at or above the end of the last range throws an `IllegalArgumentException`. |
-| `LinearBucketWeightContainerCostCalculator` | A minimum cost up to a minimum weight, then a fixed cost for every started weight step. A load above the maximum weight throws an `IllegalArgumentException`. |
+| `BucketContainerCostCalculator` | By load weight ranges: `withBucket(minWeight, maxWeightExclusive, cost)`, contiguous and ascending. Loads below the first range cost as the first range. There is no cost for a load at or above the end of the last range. |
+| `LinearBucketWeightContainerCostCalculator` | A minimum cost up to a minimum weight, then a fixed cost for every started weight step. There is no cost for a load above the maximum weight. |
 | `VolumeWeightBucketContainerCostCalculator` | Like the bucket calculator, with a volumetric weight floor: a load is priced at least as the weight `volume / weightToVolumeRatio`, (the volumetric weight which carriers charge for light, bulky parcels). |
 
 Each calculator can be read back, for example to hand the costs to another program: `getVolume()` of each, `getBuckets()` of the bucket calculators (the volumetric floor is already in the buckets), and `getMinimumWeight()`, `getMaximumWeight()`, `getStepCost()` and `getStepWeight()` of the linear one (its cost up to the minimum weight is `getMinimumCost() - getFixedCost()`).
@@ -62,7 +63,7 @@ ContainerCostCalculator calculator = BucketContainerCostCalculator.newBuilder()
     .build();                         // calculateCost(500) is 10 250
 ```
 
-The buckets must cover every load weight the container can carry: a load outside them fails the packing with the exception. Implement `ContainerCostCalculator` yourself for any other rate card. Copies of a container item share its calculator, and packaging operations run concurrently, so use a stateless one.
+A container is not used for a load which its calculator has no cost for: the cost-aware strategies (the default `LowestCostContainerPackingStrategy`, `LowestCostFitContainerPackingStrategy` and `BruteForceContainerPackingStrategy`) treat it as a container which cannot hold that load, and the packing has no result only if no container can take the boxes. The packagers fill a container as far as its max load weight allows, so a container whose rate card ends below its max load weight is left out whenever it is filled past the rate card, also when a lighter load in it would have been cheaper: set the max load weight of the container within its rate card (below 2 000 for the calculator above). The strategies which ignore costs (the ordered and parallel strategies) can still use a container for a load which it has no cost for; pricing the result then throws the exception. Implement `ContainerCostCalculator` yourself for any other rate card. Copies of a container item share its calculator, and packaging operations run concurrently, so use a stateless one.
 
 ## What costs change
 

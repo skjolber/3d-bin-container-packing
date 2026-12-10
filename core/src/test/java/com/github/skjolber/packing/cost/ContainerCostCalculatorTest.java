@@ -1,7 +1,9 @@
 package com.github.skjolber.packing.cost;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -86,5 +88,25 @@ class ContainerCostCalculatorTest {
 		assertEquals(12_000L, calculator.calculateCost(1_250));
 		assertEquals(12_000L, calculator.calculateCost(2_500));
 		assertEquals(13_000L, calculator.calculateCost(3_500));
+	}
+
+	@Test
+	void hasNoCostBeyondTheRateCard() {
+		ContainerCostCalculator bucket = BucketContainerCostCalculator.newBuilder()
+				.withVolume(1_000)
+				.withBucket(0, 1_000, 10_000)
+				.withBucket(1_000, 2_000, 12_500)
+				.build();
+		assertTrue(bucket.hasCost(0));
+		assertTrue(bucket.hasCost(1_999));
+		assertFalse(bucket.hasCost(2_000));
+		assertThrows(IllegalArgumentException.class, () -> bucket.calculateCost(2_000));
+
+		ContainerCostCalculator linear = new LinearBucketWeightContainerCostCalculator(100, 10, 50, 5, 10, 1_000, null, 0);
+		assertTrue(linear.hasCost(50));
+		assertFalse(linear.hasCost(51));
+		assertThrows(IllegalArgumentException.class, () -> linear.calculateCost(51));
+
+		assertTrue(new FixedContainerCostCalculator(100, 1_000, null, 0).hasCost(Long.MAX_VALUE));
 	}
 }
