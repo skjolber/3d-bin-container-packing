@@ -61,6 +61,7 @@ public class Box {
 	private static class StackValueBoxBuilder extends BoxStackValue.AbstractBuilder {
 		
 		private BoxStackValue build() {
+			BoxStackValue.checkLoadLimits(maxLoadWeight, maxLoadPressure, maxLoadBoxCount);
 			return new BoxStackValue(dx, dy, dz, surfaces, index,
 					maxLoadWeight, maxLoadPressure, maxLoadBoxCount, maxLoadIdenticalOnly, centerOfGravityX, centerOfGravityY, centerOfGravityZ);
 		}
@@ -516,6 +517,7 @@ public class Box {
 			if (weight == null) {
 				throw new IllegalStateException("No weight");
 			}
+			BoxStackValue.checkLoadLimits(maxLoadWeight, maxLoadPressure, maxLoadBoxCount);
 
 			if (rotation == null) {
 				rotation = Rotation.TWO_D;

@@ -147,7 +147,11 @@ public class BoxStackValue {
 
 	public static class Builder extends AbstractBuilder<Builder> {
 
+		/**
+		 * @throws IllegalStateException if a load limit is negative, other than -1 (no limit), or the pressure is not a number
+		 */
 		public BoxStackValue build() {
+			checkLoadLimits(maxLoadWeight, maxLoadPressure, maxLoadBoxCount);
 			return new BoxStackValue(dx, dy, dz, surfaces, index, maxLoadWeight, maxLoadPressure, maxLoadBoxCount, maxLoadIdenticalOnly, centerOfGravityX, centerOfGravityY, centerOfGravityZ);
 		}
 	}
@@ -333,6 +337,23 @@ public class BoxStackValue {
 
 	public int getIndex() {
 		return index;
+	}
+
+	/**
+	 * Check the load limits of a builder when it builds: a limit is zero or more, or -1 for no limit.
+	 *
+	 * @throws IllegalStateException if a limit is negative, other than -1, or the pressure is not a number
+	 */
+	static void checkLoadLimits(long weight, double pressure, int count) {
+		if(weight < -1L) {
+			throw new IllegalStateException("Expected a max load weight of zero or more, or -1 for no limit, got " + weight);
+		}
+		if(!(pressure >= 0.0 || pressure == -1.0)) {
+			throw new IllegalStateException("Expected a max load pressure of zero or more, or -1 for no limit, got " + pressure);
+		}
+		if(count < -1) {
+			throw new IllegalStateException("Expected a max load box count of zero or more, or -1 for no limit, got " + count);
+		}
 	}
 
 	public boolean isMaxLoadWeight() {
