@@ -1383,15 +1383,24 @@ public final class DefaultPlacementComparatorFactory implements PlacementCompara
 	// Support ratio helper
 	// =========================================================================
 
+	/**
+	 * Compare {@code supportedArea / area} of two placements exactly, by comparing {@code aSupported × bArea} with
+	 * {@code bSupported × aArea} as 128-bit products: as doubles, two different ratios can round to the same value when the
+	 * product of the areas exceeds 2<sup>53</sup> (for example with fine units), and the areas themselves round above
+	 * 2<sup>53</sup>.
+	 */
 	private static int compareSupportRatio(Placement a, Placement b) {
 		long aArea = a.getStackValue().getArea();
 		long bArea = b.getStackValue().getArea();
 		if (aArea == 0 && bArea == 0) return 0;
 		if (aArea == 0) return -1;
 		if (bArea == 0) return  1;
-		double aRatio = (double) a.getSupportedArea() / aArea;
-		double bRatio = (double) b.getSupportedArea() / bArea;
-		return Double.compare(aRatio, bRatio);
+		long aSupported = a.getSupportedArea();
+		long bSupported = b.getSupportedArea();
+		if (aSupported == aArea && bSupported == bArea) return 0; // both fully supported
+		// the areas are not negative, so the products are below 2^126: the high halves compare signed, the low halves unsigned
+		int r = Long.compare(Math.multiplyHigh(aSupported, bArea), Math.multiplyHigh(bSupported, aArea));
+		return r != 0 ? r : Long.compareUnsigned(aSupported * bArea, bSupported * aArea);
 	}
 
 	// =========================================================================
