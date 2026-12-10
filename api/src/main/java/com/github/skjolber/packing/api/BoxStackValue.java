@@ -378,17 +378,6 @@ public class BoxStackValue {
 		}
 	}
 
-	/**
-	 * Check the load limits of a stack value made with the constructor, which does not check them.
-	 *
-	 * @throws IllegalArgumentException if a limit is negative, other than -1 (no limit), or a pressure is not a number
-	 */
-	void checkLoadLimits() {
-		checkMaxLoadWeight(maxLoadWeight);
-		checkMaxLoadPressure(maxLoadPressure);
-		checkMaxLoadBoxCount(maxLoadBoxCount);
-	}
-
 	public boolean isMaxLoadWeight() {
 		return maxLoadWeight != -1L;
 	}

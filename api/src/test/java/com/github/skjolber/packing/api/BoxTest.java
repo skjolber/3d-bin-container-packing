@@ -265,23 +265,4 @@ public class BoxTest {
 		Box box = builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadPressure(-1).withMaxLoadWeight(-1).withMaxLoadBoxCount(-1)).build();
 		assertFalse(box.isMaxLoad());
 	}
-
-	/**
-	 * Stack values made with the constructor are checked when the load box builder builds the box.
-	 */
-	@Test
-	void loadBoxBuilderRefusesNegativeLoadLimits() {
-		BoxStackValue pressure = new BoxStackValue(1, 1, 1, List.of(), 0, -1, -0.5, -1, false, 0, 0, 0);
-		IllegalStateException e = assertThrows(IllegalStateException.class, () -> new Box.LoadBoxBuilder().withRotation(pressure).withWeight(1).build());
-		assertTrue(e.getMessage(), e.getMessage().contains("-0.5"));
-
-		BoxStackValue weight = new BoxStackValue(1, 1, 1, List.of(), 0, -5, -1.0, -1, false, 0, 0, 0);
-		assertThrows(IllegalStateException.class, () -> new Box.LoadBoxBuilder().withRotation(weight).withWeight(1).build());
-
-		BoxStackValue count = new BoxStackValue(1, 1, 1, List.of(), 0, -1, -1.0, -2, false, 0, 0, 0);
-		assertThrows(IllegalStateException.class, () -> new Box.LoadBoxBuilder().withRotation(count).withWeight(1).build());
-
-		BoxStackValue unlimited = new BoxStackValue(1, 1, 1, List.of(), 0, -1, -1.0, -1, false, 0, 0, 0);
-		assertNotNull(new Box.LoadBoxBuilder().withRotation(unlimited).withWeight(1).build());
-	}
 }

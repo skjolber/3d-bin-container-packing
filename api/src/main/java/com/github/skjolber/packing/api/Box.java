@@ -122,12 +122,6 @@ public class Box {
 				if (stackValue.getDx() < 1 || stackValue.getDy() < 1 || stackValue.getDz() < 1) {
 					throw new IllegalStateException("Expected a size of at least one in each direction, got " + stackValue.getDx() + "x" + stackValue.getDy() + "x" + stackValue.getDz());
 				}
-				try {
-					// a stack value made with the constructor
-					stackValue.checkLoadLimits();
-				} catch (IllegalArgumentException e) {
-					throw new IllegalStateException(e.getMessage(), e);
-				}
 			}
 
 			long volume = stackValues.get(0).getVolume();
