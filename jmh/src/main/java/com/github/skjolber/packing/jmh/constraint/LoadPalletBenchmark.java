@@ -33,6 +33,22 @@ public class LoadPalletBenchmark {
 		return pack(state.getLaffPackager(), state);
 	}
 
+	/**
+	 * With support calculated, the ranking reads the supported area, so the load of every candidate is validated.
+	 */
+	@Benchmark
+	public int plainSupportPackager(LoadPalletBenchmarkState state) {
+		return pack(state.getPlainSupportPackager(), state);
+	}
+
+	/**
+	 * With full support required, boxes which are not fully supported at a point are tried on top of single boxes below.
+	 */
+	@Benchmark
+	public int plainFullSupportPackager(LoadPalletBenchmarkState state) {
+		return pack(state.getPlainFullSupportPackager(), state);
+	}
+
 	private static int pack(AbstractPackager<?> packager, LoadPalletBenchmarkState state) {
 		PackagerResult result = packager.newResultBuilder()
 				.withContainerItems(state.getContainers())

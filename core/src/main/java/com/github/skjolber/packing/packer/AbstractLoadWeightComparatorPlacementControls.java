@@ -29,9 +29,6 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 	 */
 	protected final boolean validateSelectedOnly;
 
-	// the point (for the current box) for which supporters and supportees are populated, if any
-	protected Point populatedPoint;
-
 	/** Utility encapsulating variant load-constraint logic and shared mutable state. */
 	protected final LoadPlacementUtility util;
 
@@ -85,10 +82,13 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 
 			PointSource points = pointControls.getPoints(boxItem);
 			// supportees depend on the box height
-			populatedPoint = null;
+			util.resetPointCache();
 
-			for (Point point3d : points) {
-				for (BoxStackValue stackValue : box.getStackValues()) {
+			// rotations outside and points inside, as the other placement controls: ties keep the candidate found first
+			for (BoxStackValue stackValue : box.getStackValues()) {
+				int pointIndex = -1;
+				for (Point point3d : points) {
+					pointIndex++;
 					if (stackValue.getArea() > point3d.getArea()) {
 						continue;
 					}
@@ -97,11 +97,11 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 					}
 
 					if(validateSelectedOnly) {
-						result = selectValidPlacement(result, point3d, boxItem, stackValue);
+						result = selectValidPlacement(result, pointIndex, point3d, boxItem, stackValue);
 						continue;
 					}
 
-					populate(point3d, box);
+					populate(pointIndex, point3d, box);
 					long supportedArea = util.getSupportedAreaAtPoint(point3d, stackValue, fullSupport);
 					if (supportedArea == -1L) {
 						continue;
@@ -139,7 +139,7 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 	 * it would be selected. Same result as validating every candidate, as the comparator does not
 	 * read the supported area and ties keep the current best.
 	 */
-	protected Placement selectValidPlacement(Placement result, Point point3d, BoxItem boxItem, BoxStackValue stackValue) {
+	protected Placement selectValidPlacement(Placement result, int pointIndex, Point point3d, BoxItem boxItem, BoxStackValue stackValue) {
 		Box box = boxItem.getBox();
 		Placement placement = acquirePlacement();
 		placement.setStackValue(boxItem, stackValue);
@@ -154,7 +154,7 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 			recyclePlacement(placement);
 			return result;
 		}
-		populate(point3d, box);
+		populate(pointIndex, point3d, box);
 		long supportedArea = util.getSupportedAreaAtPoint(point3d, stackValue, fullSupport);
 		if (supportedArea == -1L) {
 			recyclePlacement(placement);
@@ -168,15 +168,14 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 	}
 
 	/**
-	 * Populate the supporters and supportees of a point, once per point and box, and only for points
-	 * where a candidate is validated.
+	 * Populate the supporters and supportees of a point, only for points where a candidate is validated. The utility keeps
+	 * them per point until {@link LoadPlacementUtility#resetPointCache()}, which is called for each box, as each point is
+	 * tried once per rotation.
+	 *
+	 * @param pointIndex the index of the point among the points of the box
 	 */
-	protected void populate(Point point3d, Box box) {
-		if(populatedPoint != point3d) {
-			util.populatePointSupporters(point3d);
-			util.populatePointSupportees(point3d, box.getMinimumDz(), box.getMaximumDz());
-			populatedPoint = point3d;
-		}
+	protected void populate(int pointIndex, Point point3d, Box box) {
+		util.populatePoint(pointIndex, point3d, box.getMinimumDz(), box.getMaximumDz());
 	}
 
 	/**
@@ -198,12 +197,12 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 			}
 
 			PointSource points = pointControls.getPoints(boxItem);
+			util.resetPointCache();
 
-			for (Point point3d : points) {
-				util.populatePointSupporters(point3d);
-				util.populatePointSupportees(point3d, box.getMinimumDz(), box.getMaximumDz());
-
-				for (BoxStackValue stackValue : box.getStackValues()) {
+			for (BoxStackValue stackValue : box.getStackValues()) {
+				int pointIndex = -1;
+				for (Point point3d : points) {
+					pointIndex++;
 					if (stackValue.getArea() > point3d.getArea()) {
 						continue;
 					}
@@ -211,6 +210,7 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 						continue;
 					}
 
+					populate(pointIndex, point3d, box);
 					Placement placement = util.findPlacementAtPointSupporters(point3d, stackValue, placementComparator);
 					if (placement == null) {
 						continue;

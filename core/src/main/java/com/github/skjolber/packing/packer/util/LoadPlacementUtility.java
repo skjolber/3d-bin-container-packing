@@ -37,6 +37,26 @@ public interface LoadPlacementUtility {
 	void populatePointSupportees(Point point, int minDz, int maxDz);
 
 	/**
+	 * Populates the supporters and the supportees of a point, as {@link #populatePointSupporters(Point)} and
+	 * {@link #populatePointSupportees(Point, int, int)}, for a point which is populated again for the same box: placement
+	 * controls try each point once per rotation of the box. Implementations may keep the lists per point index until
+	 * {@link #resetPointCache()}.
+	 *
+	 * @param index the index of the point, the same for the same point until {@link #resetPointCache()}
+	 */
+	default void populatePoint(int index, Point point, int minDz, int maxDz) {
+		populatePointSupporters(point);
+		populatePointSupportees(point, minDz, maxDz);
+	}
+
+	/**
+	 * Forget the points populated by {@link #populatePoint(int, Point, int, int)}: call before populating the points for
+	 * another box (the supportees depend on its height), and after the stack changed.
+	 */
+	default void resetPointCache() {
+	}
+
+	/**
 	 * Attempts to place {@code sv} at the given point origin.
 	 *
 	 * @param fullSupport when {@code true}, rejects unless the box is fully supported

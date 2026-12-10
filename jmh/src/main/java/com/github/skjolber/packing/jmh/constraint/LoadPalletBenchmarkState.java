@@ -47,6 +47,8 @@ public class LoadPalletBenchmarkState {
 	private String limits = "wpc";
 
 	private PlainPackager plainPackager;
+	private PlainPackager plainSupportPackager;
+	private PlainPackager plainFullSupportPackager;
 	private LargestAreaFitFirstPackager laffPackager;
 	private List<ContainerItem> containers;
 	private List<BoxItem> items;
@@ -54,6 +56,8 @@ public class LoadPalletBenchmarkState {
 	@Setup(Level.Trial)
 	public void init() {
 		plainPackager = PlainPackager.newBuilder().build();
+		plainSupportPackager = PlainPackager.newBuilder().withCalculateSupport(true).build();
+		plainFullSupportPackager = PlainPackager.newBuilder().withRequireFullSupport(true).build();
 		laffPackager = LargestAreaFitFirstPackager.newBuilder().build();
 		containers = ContainerItem.newListBuilder()
 				.withContainer(Container.newBuilder()
@@ -92,11 +96,21 @@ public class LoadPalletBenchmarkState {
 	@TearDown(Level.Trial)
 	public void shutdown() {
 		plainPackager.close();
+		plainSupportPackager.close();
+		plainFullSupportPackager.close();
 		laffPackager.close();
 	}
 
 	public PlainPackager getPlainPackager() {
 		return plainPackager;
+	}
+
+	public PlainPackager getPlainSupportPackager() {
+		return plainSupportPackager;
+	}
+
+	public PlainPackager getPlainFullSupportPackager() {
+		return plainFullSupportPackager;
 	}
 
 	public LargestAreaFitFirstPackager getLaffPackager() {

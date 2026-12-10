@@ -97,6 +97,21 @@ public abstract class AbstractLoadWeightPlacementUtility implements LoadPlacemen
 	private int[] candidateIndexes;
 	private int indexedSize;
 
+	/*
+	 * The supporters and supportees of the points populated since the cache was reset (see populatePoint(..)), one after the
+	 * other in cachedPlacements: for a point index, its supporters from cachedStarts[index], then its supportees. The entry of
+	 * an index is valid while its stamp is the current stamp.
+	 */
+	private Placement[] cachedPlacements = new Placement[64];
+	private int cachedSize;
+	private int[] cachedStarts = new int[16];
+	private int[] cachedSupporterCounts = new int[16];
+	private int[] cachedSupporteeCounts = new int[16];
+	private int[] cachedStamps = new int[16];
+	private int pointStamp = 1;
+	// the point index whose lists are in pointSupporters and pointSupportees, or -1
+	private int populatedIndex = -1;
+
 
 	protected AbstractLoadWeightPlacementUtility(Stack stack) {
 		this.stack = stack;
@@ -151,6 +166,7 @@ public abstract class AbstractLoadWeightPlacementUtility implements LoadPlacemen
 	// =========================================================================
 
 	public void populatePointSupporters(Point point) {
+		populatedIndex = -1;
 		pointSupporters.clear();
 		List<Placement> placements = stack.getPlacements();
 		if(placements.size() < MIN_INDEXED_STACK_SIZE) {
@@ -181,6 +197,7 @@ public abstract class AbstractLoadWeightPlacementUtility implements LoadPlacemen
 	}
 
 	public void populatePointSupportees(Point point, int minDz, int maxDz) {
+		populatedIndex = -1;
 		pointSupportees.clear();
 		int limitMinDz = point.getMinZ() + minDz;
 		int limitMaxDz = point.getMinZ() + maxDz;
@@ -219,6 +236,61 @@ public abstract class AbstractLoadWeightPlacementUtility implements LoadPlacemen
 		for(int i = 0; i < candidateCount; i++) {
 			pointSupportees.add(indexedPlacements[candidateIndexes[i]]);
 		}
+	}
+
+	/**
+	 * Copies the lists of a point which was populated since {@link #resetPointCache()}, instead of searching the stack again.
+	 */
+	@Override
+	public void populatePoint(int index, Point point, int minDz, int maxDz) {
+		if(index >= cachedStamps.length) {
+			int capacity = Math.max(index + 1, cachedStamps.length * 2);
+			cachedStarts = Arrays.copyOf(cachedStarts, capacity);
+			cachedSupporterCounts = Arrays.copyOf(cachedSupporterCounts, capacity);
+			cachedSupporteeCounts = Arrays.copyOf(cachedSupporteeCounts, capacity);
+			cachedStamps = Arrays.copyOf(cachedStamps, capacity);
+		}
+		if(cachedStamps[index] == pointStamp) {
+			if(populatedIndex != index) {
+				int start = cachedStarts[index];
+				int supporters = cachedSupporterCounts[index];
+				int supportees = cachedSupporteeCounts[index];
+				pointSupporters.ensureCapacity(supporters);
+				System.arraycopy(cachedPlacements, start, pointSupporters.getPlacements(), 0, supporters);
+				pointSupporters.setSize(supporters);
+				pointSupportees.ensureCapacity(supportees);
+				System.arraycopy(cachedPlacements, start + supporters, pointSupportees.getPlacements(), 0, supportees);
+				pointSupportees.setSize(supportees);
+				populatedIndex = index;
+			}
+			return;
+		}
+		populatePointSupporters(point);
+		populatePointSupportees(point, minDz, maxDz);
+		int supporters = pointSupporters.size();
+		int supportees = pointSupportees.size();
+		if(cachedSize + supporters + supportees > cachedPlacements.length) {
+			cachedPlacements = Arrays.copyOf(cachedPlacements, Math.max(cachedSize + supporters + supportees, cachedPlacements.length * 2));
+		}
+		System.arraycopy(pointSupporters.getPlacements(), 0, cachedPlacements, cachedSize, supporters);
+		System.arraycopy(pointSupportees.getPlacements(), 0, cachedPlacements, cachedSize + supporters, supportees);
+		cachedStarts[index] = cachedSize;
+		cachedSupporterCounts[index] = supporters;
+		cachedSupporteeCounts[index] = supportees;
+		cachedStamps[index] = pointStamp;
+		cachedSize += supporters + supportees;
+		populatedIndex = index;
+	}
+
+	@Override
+	public void resetPointCache() {
+		pointStamp++;
+		if(pointStamp == 0) {
+			Arrays.fill(cachedStamps, 0);
+			pointStamp = 1;
+		}
+		cachedSize = 0;
+		populatedIndex = -1;
 	}
 
 	private void ensureIndexCapacity(int requiredCapacity) {
