@@ -140,4 +140,48 @@ public abstract class AbstractFlatBruteForcePackagerTest {
 			engine.close();
 		}
 	}
+
+	private static PackagerResult packWithLoadLimit(BruteForcePackager packager, List<ContainerItem> containerItems, int kind) {
+		return packager.newResultBuilder()
+				.withContainerItems(containerItems)
+				.withBoxItems(AbstractFlatAcceleratedPackagerTest.boxItemsWithLoadLimit(kind))
+				.withMaxContainerCount(2)
+				.withInterruptDuration(INTERRUPT_MILLIS)
+				.build();
+	}
+
+	@Test
+	void doesNotAccelerateBoxesWithLoadLimits() {
+		BruteForceAccelerator engine = engine(new FlatEngineOptions().withThreads(2).withMinBoxes(1).withTree(true));
+		BruteForcePackager unaccelerated = BruteForcePackager.newBuilder()
+				.withTreeSearchAnyBest(false)
+				.build();
+		AcceleratedBruteForcePackager accelerated = AcceleratedBruteForcePackager.newBuilder()
+				.withTreeSearchAnyBest(false)
+				.withAccelerator(engine)
+				.withAcceleratorMode(AcceleratorMode.GPU_ONLY)
+				.build();
+		try {
+			Container container = Container.newBuilder()
+					.withId("c")
+					.withEmptyWeight(1)
+					.withSize(4, 4, 4)
+					.withMaxLoadWeight(100)
+					.build();
+			List<ContainerItem> containerItems = ContainerItem.newListBuilder()
+					.withContainer(container, 2)
+					.build();
+			for (int kind = 0; kind < 4; kind++) {
+				String expected = describe(packWithLoadLimit(unaccelerated, containerItems, kind));
+				assertThat(expected).as("kind " + kind).isNotBlank();
+				assertThat(describe(packWithLoadLimit(accelerated, containerItems, kind))).as("kind " + kind).isEqualTo(expected);
+			}
+			assertThat(accelerated.getAcceleratedCount()).isZero();
+			assertThat(accelerated.getAcceleratorFallbackCount()).isZero();
+		} finally {
+			unaccelerated.close();
+			accelerated.close();
+			engine.close();
+		}
+	}
 }

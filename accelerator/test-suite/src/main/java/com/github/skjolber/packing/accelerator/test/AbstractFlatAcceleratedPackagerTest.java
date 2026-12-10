@@ -308,6 +308,60 @@ public abstract class AbstractFlatAcceleratedPackagerTest {
 		}
 	}
 
+	/** @return six boxes, two of which have a load limit of the given kind (0 to 3) */
+	static List<BoxItem> boxItemsWithLoadLimit(int kind) {
+		List<BoxItem> boxItems = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			Box.Builder builder = Box.newBuilder()
+					.withId("b" + i)
+					.withSize(2, 2, 1 + i)
+					.withWeight(1)
+					.withRotate3D();
+			if(i == 1) {
+				if(kind == 0) {
+					builder.withMaxLoadWeight(100);
+				} else if(kind == 1) {
+					builder.withMaxLoadPressure(100);
+				} else if(kind == 2) {
+					builder.withMaxLoadBoxCount(10);
+				} else {
+					builder.withMaxLoadIdenticalBoxCount(10);
+				}
+			}
+			boxItems.add(new BoxItem(builder.build(), 2));
+		}
+		return boxItems;
+	}
+
+	@Test
+	void doesNotAccelerateBoxesWithLoadLimits() {
+		BruteForceAccelerator engine = engine(2);
+		FastBruteForcePackager unaccelerated = FastBruteForcePackager.newBuilder()
+				.withTreeSearchAnyBest(false)
+				.build();
+		AcceleratedFastBruteForcePackager accelerated = AcceleratedFastBruteForcePackager.newBuilder()
+				.withTreeSearchAnyBest(false)
+				.withAccelerator(engine)
+				.withAcceleratorMode(AcceleratorMode.GPU_ONLY)
+				.build();
+		try {
+			List<ContainerItem> containerItems = ContainerItem.newListBuilder()
+					.withContainer(container(), 2)
+					.build();
+			for (int kind = 0; kind < 4; kind++) {
+				String expected = describe(pack(unaccelerated, containerItems, boxItemsWithLoadLimit(kind)));
+				assertThat(expected).as("kind " + kind).isNotEmpty();
+				assertThat(describe(pack(accelerated, containerItems, boxItemsWithLoadLimit(kind)))).as("kind " + kind).isEqualTo(expected);
+			}
+			assertThat(accelerated.getAcceleratedCount()).isZero();
+			assertThat(accelerated.getAcceleratorFallbackCount()).isZero();
+		} finally {
+			unaccelerated.close();
+			accelerated.close();
+			engine.close();
+		}
+	}
+
 	@Test
 	void doesNotAccelerateIteratorsWithDifferentContainerPriorities() throws PackagerInterruptedException {
 		BruteForceAccelerator engine = engine(2);
