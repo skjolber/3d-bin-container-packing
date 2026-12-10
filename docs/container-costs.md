@@ -51,6 +51,8 @@ The calculators of `com.github.skjolber.packing.cost` in `core` (all take the vo
 | `LinearBucketWeightContainerCostCalculator` | A minimum cost up to a minimum weight, then a fixed cost for every started weight step. A load above the maximum weight throws an `IllegalArgumentException`. |
 | `VolumeWeightBucketContainerCostCalculator` | Like the bucket calculator, with a volumetric weight floor: a load is priced at least as the weight `volume / weightToVolumeRatio`, (the volumetric weight which carriers charge for light, bulky parcels). |
 
+Each calculator can be read back, for example to hand the costs to another program: `getVolume()` of each, `getBuckets()` of the bucket calculators (the volumetric floor is already in the buckets), and `getMinimumWeight()`, `getMaximumWeight()`, `getStepCost()` and `getStepWeight()` of the linear one (its cost up to the minimum weight is `getMinimumCost() - getFixedCost()`).
+
 ```java
 ContainerCostCalculator calculator = BucketContainerCostCalculator.newBuilder()
     .withVolume(container.getMaxLoadVolume())
