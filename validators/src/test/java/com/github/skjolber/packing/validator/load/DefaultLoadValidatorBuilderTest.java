@@ -17,6 +17,7 @@ import com.github.skjolber.packing.api.validator.ValidatorResultReason;
 import com.github.skjolber.packing.api.validator.placement.LoadValidator;
 import com.github.skjolber.packing.test.assertj.PlacementsAssert;
 import com.github.skjolber.packing.validator.load.reasons.ExcessiveLoadBoxCountReason;
+import com.github.skjolber.packing.validator.load.reasons.ExcessiveLoadPressureReason;
 import com.github.skjolber.packing.validator.load.reasons.ExcessiveLoadWeightReason;
 
 /**
@@ -263,6 +264,50 @@ public class DefaultLoadValidatorBuilderTest {
 		assertThat(reasons).hasSize(2);
 		assertThat(reasons).anyMatch(r -> r instanceof ExcessiveLoadWeightReason);
 		assertThat(reasons).anyMatch(r -> r instanceof ExcessiveLoadBoxCountReason);
+	}
+
+	/**
+	 * A box with both a max load weight and a max load pressure: both are checked, neither takes precedence.
+	 * B (w=10) on A is within A's pressure limit (10/100 = 0.1 &le; 1.0) and over its weight limit (10 &gt; 5);
+	 * on A2 it is within the weight limit (10 &le; 100) and over the pressure limit (0.1 &gt; 0.05).
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 *  2  +----------+
+	 *     |    B     |  weight=10
+	 *  1  +----------+
+	 *     |  A / A2  |  A: maxLoadWeight=5, maxLoadPressure=1.0; A2: maxLoadWeight=100, maxLoadPressure=0.05
+	 *  0  +----------+
+	 * </pre>
+	 */
+	@Test
+	void testWeightAndPressure_bothChecked() {
+		Box boxA = Box.newBuilder()
+				.withId("A").withSize(10, 10, 1).withWeight(1)
+				.withMaxLoadWeight(5L).withMaxLoadPressure(1.0)
+				.withRotate2D().build();
+		Placement a = new Placement(boxA.getStackValues()[0], 0, 0, 0, 0);
+		Placement b = placement("B", 10, 10, 1, 10, 0, 0, 1);
+		a.addLoad(b, 100L, b.getWeight());
+
+		List<ValidatorResultReason> reasons = new ArrayList<>();
+		LoadValidator validator = new DefaultLoadValidatorBuilder().withPlacements(List.of(a, b)).withContainer(CONTAINER).build();
+		assertThat(validator.isValid(List.of(a, b), reasons)).isFalse();
+		assertThat(reasons).singleElement().isInstanceOf(ExcessiveLoadWeightReason.class);
+
+		Box boxA2 = Box.newBuilder()
+				.withId("A2").withSize(10, 10, 1).withWeight(1)
+				.withMaxLoadWeight(100L).withMaxLoadPressure(0.05)
+				.withRotate2D().build();
+		Placement a2 = new Placement(boxA2.getStackValues()[0], 0, 0, 0, 0);
+		Placement b2 = placement("B", 10, 10, 1, 10, 0, 0, 1);
+		a2.addLoad(b2, 100L, b2.getWeight());
+
+		reasons.clear();
+		validator = new DefaultLoadValidatorBuilder().withPlacements(List.of(a2, b2)).withContainer(CONTAINER).build();
+		assertThat(validator.isValid(List.of(a2, b2), reasons)).isFalse();
+		assertThat(reasons).singleElement().isInstanceOf(ExcessiveLoadPressureReason.class);
 	}
 
 	// -----------------------------------------------------------------------

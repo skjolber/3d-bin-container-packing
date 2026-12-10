@@ -3,13 +3,17 @@ package com.github.skjolber.packing.packer;
 import static com.github.skjolber.packing.packer.PlacementControlsTestSupport.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.github.skjolber.packing.api.BoxItem;
+import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Order;
 import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.Stack;
 import com.github.skjolber.packing.api.packager.DefaultBoxItemSource;
+import com.github.skjolber.packing.api.packager.control.point.DefaultPointControls;
 import com.github.skjolber.packing.ep.points3d.DefaultPointCalculator3D;
 import com.github.skjolber.packing.test.assertj.StackPlacementAssert;
 
@@ -148,6 +152,51 @@ class FullSupportPlacementControlsTest {
 		assertThat(result).isNotNull();
 		assertThat(result.getAbsoluteZ()).isGreaterThan(0);
 		StackPlacementAssert.assertThat(result).hasSupportedArea(result.getStackValue().getArea());
+	}
+
+	// -----------------------------------------------------------------------
+	// A subclass supplies the support index
+	// -----------------------------------------------------------------------
+
+	/**
+	 * A subclass can supply its own support index, here one which counts the support checks. Same
+	 * scenario as {@link #testGetPlacement_twoBaseBoxesFullyCoveringWide_acceptedInFirstPass()}, where
+	 * the support of WIDE is checked with the index.
+	 */
+	@Test
+	void testSupportIndexSuppliedBySubclass() {
+		DefaultPointCalculator3D calc = calculator(10, 5, 10);
+		Stack stack = new Stack();
+
+		place(calc, stack, placement("LEFT", 5, 5, 1, 0, 0, 0));
+		place(calc, stack, placement("RIGHT", 5, 5, 1, 5, 0, 0));
+
+		DefaultBoxItemSource src = source(boxItem("WIDE", 10, 5, 1));
+
+		FullSupportPlacementControls ctrl = new FullSupportPlacementControls(src, new DefaultPointControls(calc), calc, container(10, 5, 10), stack, Order.NONE,
+				placementComparator(), boxItemComparator()) {
+			@Override
+			protected StackSupportIndex createStackSupportIndex() {
+				return new CountingStackSupportIndex();
+			}
+		};
+		Placement result = ctrl.getPlacement(0, src.size());
+
+		assertThat(result).isNotNull();
+		assertThat(result.getAbsoluteZ()).isEqualTo(1);
+		assertThat(ctrl.supportIndex).isInstanceOf(CountingStackSupportIndex.class);
+		assertThat(((CountingStackSupportIndex)ctrl.supportIndex).fullSupportChecks).isPositive();
+	}
+
+	private static class CountingStackSupportIndex extends StackSupportIndex {
+
+		private int fullSupportChecks;
+
+		@Override
+		public boolean isFullSupport(List<Placement> stack, int minX, int minY, int minZ, BoxStackValue stackValue) {
+			fullSupportChecks++;
+			return super.isFullSupport(stack, minX, minY, minZ, stackValue);
+		}
 	}
 
 	// -----------------------------------------------------------------------

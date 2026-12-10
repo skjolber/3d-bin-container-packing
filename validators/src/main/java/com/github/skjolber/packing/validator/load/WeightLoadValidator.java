@@ -22,8 +22,8 @@ import com.github.skjolber.packing.validator.load.reasons.ExcessiveLoadWeightRea
  * propagation: when a box above is shared between multiple supporters, its weight
  * contribution to this placement is scaled by its share, see {@link SupportGraph#getShare(Placement, PlacementLoad)}.
  *
- * <p>If pressure is also configured on a stack value, prefer {@link MaxPressureLoadValidator}
- * as pressure takes precedence per the {@link BoxStackValue} contract.
+ * <p>If pressure is also configured on a stack value, both limits apply: {@link MaxPressureLoadValidator}
+ * checks the pressure (the default load validator runs both, see {@link DefaultLoadValidatorBuilder}).
  *
  * @see BoxStackValue#getMaxLoadWeight()
  * @see SupportGraph
