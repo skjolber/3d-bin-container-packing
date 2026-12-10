@@ -1,7 +1,7 @@
 # Changelog
 
  * 5.2.3:
-     * A box item with a count of zero places no boxes, with any order and in box item groups; before, the plain and LAFF packagers placed one of its boxes (or failed with an `ArrayIndexOutOfBoundsException`), and the packagers could reject their own result for a group with such an item (`Result does not contain complete box item group`).
+     * The result builders refuse a box item with a count of zero or less, also within a box item group, with an `IllegalStateException` (as for a container item with a count of zero); before, the plain and LAFF packagers placed one of its boxes (most often failing with an `ArrayIndexOutOfBoundsException`), and the packagers could reject their own result for a group with such an item (`Result does not contain complete box item group`).
  * 5.2.1:
      * Accelerators (experimental): new artifact `accelerator-test-suite` with the tests of the flat search, for ports of it; `accelerator-core` no longer has a jar of its tests.
      * Accelerators (experimental): the tree search of `FlatEngine` does not search a state twice when any best arrangement will do (`withStateCache(0)` switches it off), see [accelerated brute force](docs/heuristics/accelerated-brute-force.md#not-searching-a-state-twice). The packagers confirm such a winner by its count, volume and weight. A state is the free points and the boxes remaining; `withStateCachePlanes(true)` adds the placements which support the points, which is slower and the same value by construction.

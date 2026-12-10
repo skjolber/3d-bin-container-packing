@@ -37,10 +37,6 @@ public abstract class AbstractBoxItemSession extends AbstractPackagerSession imp
 		
 		List<BoxItem> boxCopies = new ArrayList<>(boxItems.size());
 		for (BoxItem item : boxItems) {
-			if(item.isEmpty()) {
-				// a box item with a count of zero has no boxes to place
-				continue;
-			}
 			BoxItem copy = item.copy();
 			copy.setLocalIndex(boxCopies.size());
 			boxCopies.add(copy);

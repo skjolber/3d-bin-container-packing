@@ -335,6 +335,23 @@ public abstract class AbstractPackagerResultBuilder<B extends AbstractPackagerRe
 				throw new IllegalStateException("Expected one or more count for every container");
 			}
 		}
+
+		if(items != null) {
+			for (BoxItem item : items) {
+				if(item.getCount() <= 0) {
+					throw new IllegalStateException("Expected one or more count for every box item, got " + item.getCount() + " for box " + item.getBox().getId());
+				}
+			}
+		}
+		if(itemGroups != null) {
+			for (BoxItemGroup group : itemGroups) {
+				for (BoxItem item : group.getItems()) {
+					if(item.getCount() <= 0) {
+						throw new IllegalStateException("Expected one or more count for every box item, got " + item.getCount() + " for box " + item.getBox().getId() + " in box item group " + group.getId());
+					}
+				}
+			}
+		}
 	}
 
 	public B withBoxItemGroups(List<BoxItemGroup> items) {
