@@ -17,8 +17,8 @@ import com.github.skjolber.packing.validator.load.reasons.NonIdenticalLoadBoxRea
 /**
  * Unit tests for {@link IdenticalBoxOnlyLoadValidator}.
  *
- * <p>Box identity is determined by {@link BoxItem} reference equality: two placements are
- * considered "identical" when their {@link Placement#getBoxItem()} returns the same instance.
+ * <p>Box identity is determined by {@link Box} reference equality: two placements are
+ * considered "identical" when their {@link Placement#getBox()} returns the same instance, whatever their box items.
  *
  * <p>Coordinate system: X = width, Y = depth, Z = height.
  */
@@ -103,7 +103,7 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 	 *  z
 	 *  |
 	 *  2  +----------+
-	 *     |    B     |  same BoxItem type as A → valid
+	 *     |    B     |  same Box as A → valid
 	 *  1  +----------+
 	 *     |    A     |  identical-only constraint
 	 *  0  +----------+
@@ -114,11 +114,63 @@ public class IdenticalBoxOnlyLoadValidatorTest {
 		BoxItem itemA = makeIdenticalOnlyBoxItem("A", 10, 10, 1, 20);
 
 		Placement a = makePlacement(itemA, 0, 0, 0);
-		Placement b = makePlacement(itemA, 0, 0, 1);  // same BoxItem instance
+		Placement b = makePlacement(itemA, 0, 0, 1);  // same Box instance
 
 		a.addLoad(b, 100L, b.getWeight());
 
 		PlacementsAssert.assertThat(List.of(a, b)).isAcceptedBy(validator);
+	}
+
+	/**
+	 * Box items of one box are identical: A has a box of the same {@link Box} on top, in another box item (as two box items,
+	 * or two box item groups, of one product).
+	 */
+	@Test
+	void testSameBoxOtherBoxItemOnTop_valid() {
+		BoxItem itemA = makeIdenticalOnlyBoxItem("A", 10, 10, 1, 20);
+		BoxItem otherItemA = new BoxItem(itemA.getBox());
+
+		Placement a = makePlacement(itemA, 0, 0, 0);
+		Placement b = makePlacement(otherItemA, 0, 0, 1);
+
+		a.addLoad(b, 100L, b.getWeight());
+
+		PlacementsAssert.assertThat(List.of(a, b)).isAcceptedBy(validator);
+	}
+
+	/**
+	 * The constraint holds for the whole stack above A: also above a box of A's box in a rotation without the constraint.
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 *  3  +----------+
+	 *     |    C     |  different type → violation for A
+	 *  2  +----------+
+	 *     |    B     |  A's box, in the rotation without the constraint
+	 *  1  +----------+
+	 *     |    A     |  A's box, in the identical-only rotation
+	 *  0  +----------+
+	 * </pre>
+	 */
+	@Test
+	void testDifferentBoxAboveRotationWithoutConstraint_invalid() {
+		Box boxA = new Box.LoadBoxBuilder()
+				.withId("A")
+				.withRotation(r -> r.withDimensions(10, 10, 1).withMaxLoadIdenticalOnly(true))
+				.withRotation(r -> r.withDimensions(10, 10, 1))
+				.withWeight(1)
+				.build();
+		BoxItem itemA = new BoxItem(boxA);
+		BoxItem itemC = makeBoxItem("C", 10, 10, 1, 5);
+
+		Placement a = new Placement(itemA, boxA.getStackValue(0), 0, 0, 0, 0);
+		Placement b = new Placement(itemA, boxA.getStackValue(1), 0, 0, 0, 1);
+		Placement c = makePlacement(itemC, 0, 0, 2);
+
+		List<ValidatorResultReason> reasons = new ArrayList<>();
+		assertThat(validator.isValid(List.of(a, b, c), reasons)).isFalse();
+		assertThat(reasons).singleElement().matches(r -> ((NonIdenticalLoadBoxReason) r).getConstrainedPlacement() == a && ((NonIdenticalLoadBoxReason) r).getOffendingPlacement() == c);
 	}
 
 	// -----------------------------------------------------------------------

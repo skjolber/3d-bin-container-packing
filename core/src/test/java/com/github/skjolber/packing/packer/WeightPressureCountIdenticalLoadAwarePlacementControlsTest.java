@@ -546,4 +546,92 @@ public class WeightPressureCountIdenticalLoadAwarePlacementControlsTest {
 		Placement placement = ctrl.getPlacement(0, boxItems.size());
 		assertNull(placement);
 	}
+
+	/**
+	 * A box which is identical-only in one rotation (lying on its first stack value) and not in the other (the second
+	 * stack value, of the same size).
+	 */
+	private static Box mixedIdenticalOnlyBox() {
+		return new Box.LoadBoxBuilder()
+				.withId("A")
+				.withRotation(r -> r.withDimensions(10, 10, 1).withMaxLoadIdenticalOnly(true))
+				.withRotation(r -> r.withDimensions(10, 10, 1))
+				.withWeight(0)
+				.build();
+	}
+
+	/**
+	 * The identical-only limit holds for the whole stack above a box: a box of the same {@link Box} resting on it, in a
+	 * rotation which is not identical-only itself, carries only that box too, as what rests on it rests on the box below.
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 *  3  +----------+   ← boxB (10×10): REJECTED — it would rest on A1 through A2
+	 *  |  |   boxB   |
+	 *  2  +----------+
+	 *  |  |    A2    |   ← boxA in the rotation without the limit
+	 *  1  +----------+
+	 *  |  |    A1    |   ← boxA in the identical-only rotation
+	 *  0  +----------+
+	 *     0          10  x
+	 * </pre>
+	 */
+	@Test
+	public void testLoadIdenticalBoxOnly_rejectsNonIdenticalHigherUp() {
+		Box boxA = mixedIdenticalOnlyBox();
+		Placement bottomPlacement = new Placement(boxA.getStackValue(0), 0, 0, 0, 0);
+		pointCalculator.add(0, bottomPlacement);
+		stack.add(bottomPlacement);
+
+		Placement middlePlacement = new Placement(boxA.getStackValue(1), stack.size(), 0, 0, 1);
+		pointCalculator.add(pointCalculator.findPoint(0, 0, 1), middlePlacement);
+		stack.add(middlePlacement);
+		bottomPlacement.addLoad(middlePlacement, 100, boxA.getWeight());
+
+		Box boxB = Box.newBuilder().withSize(10, 10, 1).withWeight(0).build();
+		boxItems.add(new BoxItem(boxB));
+		assertNull(ctrl.getPlacement(0, boxItems.size()));
+
+		// boxA itself may go on top
+		boxItems.remove(0);
+		boxItems.add(new BoxItem(boxA));
+		assertNotNull(ctrl.getPlacement(0, boxItems.size()));
+	}
+
+	/**
+	 * An identical-only box put under boxes which are already there carries what rests on them too: A1 in the
+	 * identical-only rotation cannot go under A2 (boxA in the rotation without the limit), as A2 carries boxB. In the
+	 * other rotation it can.
+	 *
+	 * <pre>
+	 *  z
+	 *  |
+	 *  3  +----------+
+	 *  |  |   boxB   |
+	 *  2  +----------+
+	 *  |  |    A2    |   ← boxA in the rotation without the limit
+	 *  1  +----------+
+	 *  |  |    A1    |   ← new boxA: REJECTED in the identical-only rotation, accepted in the other
+	 *  0  +----------+
+	 *     0          10  x
+	 * </pre>
+	 */
+	@Test
+	public void testLoadIdenticalBoxOnly_rejectsPutUnderNonIdenticalHigherUp() {
+		Box boxA = mixedIdenticalOnlyBox();
+		Box boxB = Box.newBuilder().withSize(10, 10, 1).withWeight(0).build();
+		Placement middle = new Placement(boxA.getStackValue(1), 0, 0, 0, 1);
+		Placement top = new Placement(boxB.getStackValue(0), 1, 0, 0, 2);
+		middle.addLoad(top, 100L, top.getWeight());
+		stack.add(middle);
+		stack.add(top);
+
+		WeightPressureCountIdenticalLoadAwarePlacementUtility utility = new WeightPressureCountIdenticalLoadAwarePlacementUtility(stack);
+		utility.initialize(2);
+		utility.populatePointSupportees(new DefaultPoint3D(0, 0, 0, 9, 9, 9), 1, 1);
+
+		assertEquals(-1.0, utility.calculateSupporteeLoad(boxA.getStackValue(0), 0, 0, 0, 9, 9));
+		assertEquals(0.0, utility.calculateSupporteeLoad(boxA.getStackValue(1), 0, 0, 0, 9, 9));
+	}
 }

@@ -493,7 +493,8 @@ public class Box {
 		/**
 		 * Sets the maximum number of levels of boxes that may rest on top of this box (the longest
 		 * chain of boxes carried through the support graph, not the total number of boxes), and
-		 * restricts them to the same type as this box.
+		 * restricts them to the same type as this box: this {@link Box} object (box items of one box are identical),
+		 * through the whole stack above.
 		 * Applies to all orientations unless overridden per {@link BoxStackValue}.
 		 * -1 means no limit on the levels, but still restricted to identical boxes.
 		 *

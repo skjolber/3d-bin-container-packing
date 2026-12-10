@@ -72,7 +72,7 @@ public class SupportFromGeometryTest {
 
 	@Test
 	void identicalBoxOnly() {
-		// every box is its own box item: 1 carries 2 and 3, 2 carries 3
+		// every box is a box of its own: 1 carries 2 and 3, 2 carries 3
 		PlacementsAssert.assertThat(column(box().withMaxLoadIdenticalBoxCount(-1))).isRejectedBy(new IdenticalBoxOnlyLoadValidator(),
 				NonIdenticalLoadBoxReason.class, NonIdenticalLoadBoxReason.class, NonIdenticalLoadBoxReason.class);
 	}

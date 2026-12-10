@@ -1,7 +1,9 @@
 package com.github.skjolber.packing.packer.util;
 
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxStackValue;
@@ -12,7 +14,8 @@ import com.github.skjolber.packing.api.Stack;
 /**
  * Utility for {@code WeightPressureCountIdenticalLoadAwarePlacementControls}:
  * validates weight, max-load pressure, max-load box-count, and the
- * identical-only stacking restriction.
+ * identical-only stacking restriction: a placement in an identical-only rotation carries
+ * only boxes of its own {@link Box}, through the whole stack above it.
  */
 public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends WeightPressureCountLoadAwarePlacementUtility {
 
@@ -43,6 +46,37 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a placement which is not identical-only itself rests on an identical-only placement through boxes of its
+	 * own box: then what rests on it rests on that placement too, so it may only carry its own box. The boxes on an
+	 * identical-only placement are of its box all the way up, so only the boxes of the placement's own box are followed
+	 * down, and only for a box which is identical-only in some rotations and not in others (as a box which is in all of
+	 * them, or in none, cannot be in a rotation without the limit on one with it).
+	 *
+	 * @param placement a placement which is not identical-only
+	 * @return true if the boxes resting on the placement must be of its box
+	 */
+	protected static boolean isOnIdenticalBoxOnly(Placement placement) {
+		Box box = placement.getBox();
+		if(!box.isLoadIdenticalBoxOnly()) {
+			return false;
+		}
+		return isOnIdenticalBoxOnly(placement, box, Collections.newSetFromMap(new IdentityHashMap<>()));
+	}
+
+	private static boolean isOnIdenticalBoxOnly(Placement placement, Box box, Set<Placement> visited) {
+		for (PlacementLoad load : placement.getSupporters()) {
+			Placement supporter = load.getPlacement();
+			if(supporter.getBox() != box || !visited.add(supporter)) {
+				continue;
+			}
+			if(supporter.getStackValue().isLoadIdenticalBoxOnly() || isOnIdenticalBoxOnly(supporter, box, visited)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
@@ -94,6 +128,10 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 			weight += effectiveWeight;
 		}
 
+		if (sv.isLoadIdenticalBoxOnly() && (carriedMixed || (carriedBox != null && carriedBox != sv.getBox()))) {
+			// the boxes resting on those boxes rest on the new box too
+			return -1.0;
+		}
 		if (sv.isMaxLoadWeight() && weight > sv.getMaxLoadWeight()) {
 			return -1.0;
 		}
@@ -113,7 +151,7 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 			if (!candidate.intersects2D(minX, maxX, minY, maxY)) {
 				continue;
 			}
-			if (candidate.getStackValue().isLoadIdenticalBoxOnly()) {
+			if (candidate.getStackValue().isLoadIdenticalBoxOnly() || isOnIdenticalBoxOnly(candidate)) {
 				Box candidateBox = candidate.getStackValue().getBox();
 				// the boxes resting on the new box rest on the candidate too
 				if (candidateBox != box || carriedMixed || (carriedBox != null && carriedBox != candidateBox)) {
