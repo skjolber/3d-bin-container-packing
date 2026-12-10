@@ -237,23 +237,22 @@ public class AcceleratedBruteForcePackager extends BruteForcePackager {
 	 *         more than the best result ({@link #pack} returns at once then)
 	 */
 	private FlatProblem acceleratorProblem(BruteForceAccelerator accelerator, ContainerItem containerItem, BoxItemPermutationRotationIterator iterator, IntermediatePackagerResult best, int limit) {
-		if(limit == 0 || !isAcceleratable(containerItem, iterator)) {
+		// the load limits of boxes are searched by the packager
+		if(limit == 0 || !isAcceleratable(containerItem, iterator) || hasLoadLimits(iterator)) {
 			return null;
 		}
 		int length = iterator.length();
-		Container holder = containerItem.getContainer().copy(length);
-		if(createLoadPlacementUtility(iterator, holder.getStack()) != null) {
-			return null;
-		}
-		boolean allItemsFit = limit >= length && canPackAll(iterator, holder.getMaxLoadVolume(), holder.getMaxLoadWeight());
+		// only read here, so not copied
+		Container container = containerItem.getContainer();
+		boolean allItemsFit = limit >= length && canPackAll(iterator, container.getMaxLoadVolume(), container.getMaxLoadWeight());
 		long minLoadVolume = getMinLoadVolume(best);
-		if(minLoadVolume > 0L && getMaxLoadVolume(iterator, holder, allItemsFit) < minLoadVolume) {
+		if(minLoadVolume > 0L && getMaxLoadVolume(iterator, container, allItemsFit) < minLoadVolume) {
 			return null;
 		}
 		// any arrangement of the best value will do when the search of this packager would be the any-best tree (below its minimum of boxes, or without
 		// the tree, the loop keeps its first winning order): the accelerator may then prune ties
 		boolean anyBest = treeSearchAnyBest && isTreeSearchable(containerItem, iterator, getInsertAfterCounts(iterator));
-		FlatProblem problem = FlatProblem.of(iterator, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), holder.getMaxLoadVolume(), holder.getMaxLoadWeight(), limit, anyBest, true);
+		FlatProblem problem = FlatProblem.of(iterator, container.getLoadDx(), container.getLoadDy(), container.getLoadDz(), container.getMaxLoadVolume(), container.getMaxLoadWeight(), limit, anyBest, true);
 		return accelerator.supports(problem) ? problem : null;
 	}
 

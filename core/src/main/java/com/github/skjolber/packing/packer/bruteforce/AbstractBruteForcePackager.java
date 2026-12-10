@@ -838,6 +838,19 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 	}
 
 	/**
+	 * @return true if any of the iterator's boxes has a load limit: then {@link #createLoadPlacementUtility} returns a utility
+	 */
+	protected static boolean hasLoadLimits(BoxItemPermutationRotationIterator iterator) {
+		for(int i = 0; i < iterator.length(); i++) {
+			Box box = iterator.getStackValue(i).getBox();
+			if(box.isMaxLoadWeight() || box.isMaxLoadPressure() || box.isMaxLoadBoxCount() || box.isLoadIdenticalBoxOnly()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * @return the load placement utility for the box load limits of the iterator's boxes, or null if they have none
 	 */
 	protected LoadPlacementUtility createLoadPlacementUtility(BoxItemPermutationRotationIterator iterator, Stack stack) {
