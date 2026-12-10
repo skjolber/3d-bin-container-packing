@@ -39,6 +39,36 @@ class ContainerCostCalculatorTest {
 	}
 
 	@Test
+	void describesItself() {
+		BucketContainerCostCalculator bucket = BucketContainerCostCalculator.newBuilder()
+				.withVolume(1_000)
+				.withFixedCost(250)
+				.withBucket(0, 1_000, 10_000)
+				.withBucket(1_000, 2_000, 12_500)
+				.build();
+
+		assertEquals(1_000L, bucket.getVolume());
+		assertEquals(2, bucket.getBuckets().size());
+		assertEquals(1_000L, bucket.getBuckets().get(1).getMinWeight());
+		assertEquals(2_000L, bucket.getBuckets().get(1).getMaxWeight());
+		assertEquals(12_500L, bucket.getBuckets().get(1).getCost());
+		assertThrows(UnsupportedOperationException.class, () -> bucket.getBuckets().clear());
+
+		LinearBucketWeightContainerCostCalculator linear = new LinearBucketWeightContainerCostCalculator(
+				10_000, 0, 5_000, 500, 100, 2_500, "linear", 200);
+
+		assertEquals(10_200L, linear.getMinimumCost());
+		assertEquals(200L, linear.getFixedCost());
+		assertEquals(0L, linear.getMinimumWeight());
+		assertEquals(5_000L, linear.getMaximumWeight());
+		assertEquals(500L, linear.getStepCost());
+		assertEquals(100L, linear.getStepWeight());
+		assertEquals(2_500L, linear.getVolume());
+
+		assertEquals(3_000L, new FixedContainerCostCalculator(100, 3_000, "fixed", 0).getVolume());
+	}
+
+	@Test
 	void appliesVolumetricWeightFloor() {
 		ContainerCostCalculator calculator = VolumeWeightBucketContainerCostCalculator.newBuilder()
 				.withVolume(10_000)

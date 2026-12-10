@@ -1,6 +1,8 @@
 # Changelog
 
  * 5.2.3:
+     * With full support (`withRequireFullSupport(true)`), the LAFF packagers place the first box of a level on a box below, away from the corner of the level, when it is fully supported only there; before, the container was closed (or the box item group did not fit) though the box fitted and boxes were left. The boxes of a level which is raised are found the same way.
+     * New API: the cost calculators of `com.github.skjolber.packing.cost` can be read back: `getVolume()`, `getBuckets()` of the bucket calculators, and `getMinimumWeight()`, `getMaximumWeight()`, `getStepCost()` and `getStepWeight()` of `LinearBucketWeightContainerCostCalculator`. Before, their definition could only be read by reflection, which fails on the module path (the package is exported, not opened).
      * The result builders refuse a box item with a count of zero or less, also within a box item group, with an `IllegalStateException` (as for a container item with a count of zero); before, the plain and LAFF packagers placed one of its boxes (most often failing with an `ArrayIndexOutOfBoundsException`), and the packagers could reject their own result for a group with such an item (`Result does not contain complete box item group`).
  * 5.2.1:
      * Accelerators (experimental): new artifact `accelerator-test-suite` with the tests of the flat search, for ports of it; `accelerator-core` no longer has a jar of its tests.
