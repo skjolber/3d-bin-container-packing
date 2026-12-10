@@ -761,15 +761,15 @@ public class DefaultPointCalculator3D implements PointCalculator {
 				continue;
 			}
 			
-			if(immutablePoints) {
-				long area = (placement.getAbsoluteX() - point.getMinX()) * (long)point.getDy();
-				if(area >= minAreaLimit) {
+			long area = (placement.getAbsoluteX() - point.getMinX()) * (long)point.getDy();
+			if(!isBelowLimits(area, area * point.getDz())) {
+				if(immutablePoints) {
 					SimplePoint3D clone = point.clone(placement.getAbsoluteX() - 1, point.getMaxY(), point.getMaxZ());
 					constrainXX.set(clone, i);
+				} else {
+					point.setMaxX(placement.getAbsoluteX() - 1);
+					constrainXX.set(point, i);
 				}
-			} else {
-				point.setMaxX(placement.getAbsoluteX() - 1);
-				constrainXX.set(point, i);
 			}
 			values.flag(i);
 		}
@@ -800,13 +800,14 @@ public class DefaultPointCalculator3D implements PointCalculator {
 				continue;
 			}
 			
-			if(immutablePoints) {
-				// area is same as before, so not necessary to constrain
-				SimplePoint3D clone = point.clone(point.getMaxX(), point.getMaxY(), placement.getAbsoluteZ() - 1);
-				constrainZZ.set(clone, i);
-			} else {
-				point.setMaxZ(placement.getAbsoluteZ() - 1);
-				constrainZZ.set(point, i);
+			if(!isBelowLimits(point.getArea(), point.getArea() * (placement.getAbsoluteZ() - point.getMinZ()))) {
+				if(immutablePoints) {
+					SimplePoint3D clone = point.clone(point.getMaxX(), point.getMaxY(), placement.getAbsoluteZ() - 1);
+					constrainZZ.set(clone, i);
+				} else {
+					point.setMaxZ(placement.getAbsoluteZ() - 1);
+					constrainZZ.set(point, i);
+				}
 			}
 			values.flag(i);
 		}
@@ -838,20 +839,15 @@ public class DefaultPointCalculator3D implements PointCalculator {
 				continue;
 			}
 
-			if(immutablePoints) {
-				long area = (placement.getAbsoluteY() - point.getMinY()) * (long)point.getDx();
-				if(area >= minAreaLimit) {
+			long area = (placement.getAbsoluteY() - point.getMinY()) * (long)point.getDx();
+			if(!isBelowLimits(area, area * point.getDz())) {
+				if(immutablePoints) {
 					SimplePoint3D clone = point.clone(point.getMaxX(), placement.getAbsoluteY() - 1, point.getMaxZ());
 					constrainYY.set(clone, i);
-				}
-			} else {
-				point.setMaxY(placement.getAbsoluteY() - 1);
-				/*
-				if(point.getArea() >= minAreaLimit) {
+				} else {
+					point.setMaxY(placement.getAbsoluteY() - 1);
 					constrainYY.set(point, i);
 				}
-				*/
-				constrainYY.set(point, i);
 			}
 			values.flag(i);
 		}
@@ -883,24 +879,31 @@ public class DefaultPointCalculator3D implements PointCalculator {
 		return areaAtX * p.getDz() < minVolumeLimit;
 	}
 
+	/**
+	 * Whether no remaining box can fit into a point which a placement cuts. The limits are the smallest area (x times y, of any
+	 * box in any rotation) and the smallest volume of the remaining boxes, so a point with less area, or less volume, holds no box.
+	 * Points which are cut in place and points which are copied are kept by this same rule.
+	 *
+	 * @param area the area of the point after the cut
+	 * @param volume the volume of the point after the cut
+	 * @return true if the point is below either limit
+	 */
+	private boolean isBelowLimits(long area, long volume) {
+		return area < minAreaLimit || volume < minVolumeLimit;
+	}
+
 	private boolean isConstrainedAtMaxX(SimplePoint3D p, int maxX) {
 		long areaAtMaxX = p.getAreaAtMaxX(maxX);
-		if(areaAtMaxX >= minAreaLimit) {
-			return false;
-		}
-		return areaAtMaxX * p.getDz() < minVolumeLimit;
+		return isBelowLimits(areaAtMaxX, areaAtMaxX * p.getDz());
 	}
 
 	private boolean isConstrainedAtMaxY(SimplePoint3D p, int maxY) {
 		long areaAtMaxY = p.getAreaAtMaxY(maxY);
-		if(areaAtMaxY >= minAreaLimit) {
-			return false;
-		}
-		return areaAtMaxY * p.getDz() < minVolumeLimit;
+		return isBelowLimits(areaAtMaxY, areaAtMaxY * p.getDz());
 	}
 
 	private boolean isConstrainedAtMaxZ(SimplePoint3D p, int maxZ) {
-		return p.getVolumeAtMaxZ(maxZ) < minVolumeLimit;
+		return isBelowLimits(p.getArea(), p.getVolumeAtMaxZ(maxZ));
 	}
 
 	private boolean canMoveY(SimplePoint3D p, int yy) {
@@ -1080,7 +1083,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					long cloneVolume = (long)point.getDy() * (long)point.getDz() * (placement.getAbsoluteX() - point.getMinX());
 					int cloneMaxX = placement.getAbsoluteX() - 1;
 
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -1120,7 +1123,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					long cloneVolume = (long)point.getDx() * (long)point.getDz() * (placement.getAbsoluteY() - point.getMinY());
 					int cloneMaxY = placement.getAbsoluteY() - 1;
 
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -1161,7 +1164,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					long cloneVolume = point.getArea() * (placement.getAbsoluteZ() - point.getMinZ());
 					int cloneMaxZ = placement.getAbsoluteZ() - 1;
 					
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -1341,7 +1344,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						SimplePoint3D point3d = values.get(j);
 						if(point3d.getMinX() > point.getMinX()) {
 							break;
@@ -1386,7 +1389,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						SimplePoint3D point3d = values.get(j);
 						if(point3d.getMinX() > point.getMinX()) {
 							break;
@@ -1432,7 +1435,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						SimplePoint3D point3d = values.get(j);
 						if(point3d.getMinX() > point.getMinX()) {
 							break;
