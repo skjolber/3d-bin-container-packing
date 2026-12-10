@@ -4,8 +4,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * As {@linkplain PointCalculatorVersion4ComparisonTest}, with many more seeds: the 2D point calculator must give the same free points as that of version 4, and the free points of
- * the 3D point calculator must cover the free space of version 4 (the union of the points; version 4 points below the limits in force are not required). Run with
+ * As {@linkplain PointCalculatorVersion4ComparisonTest}, with many more seeds: the free points of the 2D point calculator (until legacy/v4 uses 4.2.7, which gives the same 2D
+ * points again) and of the 3D point calculator must cover the free space of version 4 (the union of the points; version 4 points below the limits in force are not required). Run with
  * {@code mvn -P slow-tests verify}.
  * <p>
  * How often the 3D points of the two differ in the free space, in the four configurations of 1,000 seeds each (4,000 sequences of up to 300 placements, 1.3 million checks, against
@@ -28,7 +28,7 @@ public class PointCalculatorVersion4ComparisonIT {
 
 	@ParameterizedTest(name = "immutable={0}, largest box={1}")
 	@CsvSource({ "false, 8", "true, 8", "false, 0", "true, 0" })
-	public void calculator2DMatchesVersion4(boolean immutable, int largestBox) {
+	public void calculator2DCoversTheFreeSpaceOfVersion4(boolean immutable, int largestBox) {
 		for(int seed = PointCalculatorVersion4ComparisonTest.SEEDS; seed < PointCalculatorVersion4ComparisonTest.SEEDS + SEEDS; seed++) {
 			PointCalculatorVersion4ComparisonTest.compare2D(seed, immutable, largestBox);
 		}
