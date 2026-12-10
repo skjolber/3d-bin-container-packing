@@ -21,9 +21,7 @@ import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
  * Compare the point calculators with those of version 4 (module shadowed-v4 in legacy/v4, the 4.x classes with their packages moved to
  * {@code com.github.skjolber.packing.v4}): both get the same seeded random placements.
  * <p>
- * The 2D calculator had the same free points as version 4, in the same order, with the same supports, after each placement. In 5.2.3 the 2D points which are cut in place
- * became the same as the copied points, as in version 4.2.7, while this module still uses 4.2.6: until then the 2D points are compared as the 3D points are, by the free space
- * which they cover (see below). Exact 2D parity returns with 4.2.7.
+ * The 2D calculator must have the same free points as version 4, in the same order, with the same supports, after each placement.
  * <p>
  * Exact point parity with version 4 ended for the 3D calculator: it processes the points which it moves in a canonical total order (see
  * {@linkplain com.github.skjolber.packing.ep.points3d.CustomIntXComparator}), where version 4 left ties to a quicksort, in an arbitrary order. The tie order decides which of several
@@ -61,6 +59,8 @@ public class PointCalculatorVersion4ComparisonTest {
 
 	/** The coordinates and supports of a point: min x, y, z, max x, y, z, then six supports */
 	private static final int POINT_3D = CanonicalPoints3D.POINT;
+	/** min x, y, max x, y, then two supports */
+	private static final int POINT_2D = 6;
 
 	@ParameterizedTest(name = "immutable={0}, largest box={1}")
 	@CsvSource({ "false, 8", "true, 8", "false, 0", "true, 0" })
@@ -72,7 +72,7 @@ public class PointCalculatorVersion4ComparisonTest {
 
 	@ParameterizedTest(name = "immutable={0}, largest box={1}")
 	@CsvSource({ "false, 8", "true, 8", "false, 0", "true, 0" })
-	public void calculator2DCoversTheFreeSpaceOfVersion4(boolean immutable, int largestBox) {
+	public void calculator2DMatchesVersion4(boolean immutable, int largestBox) {
 		for(int seed = 0; seed < SEEDS; seed++) {
 			compare2D(seed, immutable, largestBox);
 		}
@@ -155,7 +155,7 @@ public class PointCalculatorVersion4ComparisonTest {
 
 		List<String> history = new ArrayList<>();
 		history.add("container " + dx + "x" + dy);
-		int[] points = assertCovers2D(calculator, reference, seed, history);
+		assertSame2D(calculator, reference, seed, history);
 
 		for(int step = 0; step < STEPS && !calculator.isEmpty(); step++) {
 			if(random.nextInt(10) == 0) {
@@ -163,20 +163,12 @@ public class PointCalculatorVersion4ComparisonTest {
 				calculator.setMinimumAreaLimit(area);
 				reference.setMinimumAreaLimit(area);
 				history.add("limit area " + area);
-				points = assertCovers2D(calculator, reference, seed, history);
+				assertSame2D(calculator, reference, seed, history);
 				if(calculator.isEmpty()) {
 					break;
 				}
 			}
-			// choose among the points which both calculators have, in canonical order, as in compare3D
-			int[] referencePoints = flatten2D(reference);
-			int[][] common = CanonicalPoints3D.common(CanonicalPoints3D.canonical(points), CanonicalPoints3D.canonical(referencePoints));
-			if(common.length == 0) {
-				break;
-			}
-			int[] row = common[random.nextInt(common.length)];
-			int index = CanonicalPoints3D.indexOf(points, row);
-			int referenceIndex = CanonicalPoints3D.indexOf(referencePoints, row);
+			int index = random.nextInt(calculator.size());
 			SimplePoint2D point = calculator.get(index);
 			int boxDx = 1 + random.nextInt(largest(point.getDx(), largestBox));
 			int boxDy = 1 + random.nextInt(largest(point.getDy(), largestBox));
@@ -186,12 +178,12 @@ public class PointCalculatorVersion4ComparisonTest {
 				x += random.nextInt(point.getDx() - boxDx + 1);
 				y += random.nextInt(point.getDy() - boxDy + 1);
 			}
-			history.add("point " + Arrays.toString(row) + ": box " + boxDx + "x" + boxDy + " at " + x + "," + y);
+			history.add("point " + index + ": box " + boxDx + "x" + boxDy + " at " + x + "," + y);
 
 			calculator.add(index, placement(boxDx, boxDy, 1, x, y, 0));
-			reference.add(referenceIndex, placementVersion4(boxDx, boxDy, 1, x, y, 0));
+			reference.add(index, placementVersion4(boxDx, boxDy, 1, x, y, 0));
 
-			points = assertCovers2D(calculator, reference, seed, history);
+			assertSame2D(calculator, reference, seed, history);
 		}
 	}
 
@@ -224,50 +216,21 @@ public class PointCalculatorVersion4ComparisonTest {
 		return actual;
 	}
 
-	/**
-	 * Every free point of version 4 (which is not below the area limit) must be covered by the union of the free points of this version.
-	 *
-	 * @return the points of the calculator, in its own order, as rows of {@linkplain #POINT_3D} numbers
-	 */
-	private static int[] assertCovers2D(DefaultPointCalculator2D calculator, com.github.skjolber.packing.v4.ep.points2d.DefaultPointCalculator2D reference, long seed,
+	private static void assertSame2D(DefaultPointCalculator2D calculator, com.github.skjolber.packing.v4.ep.points2d.DefaultPointCalculator2D reference, long seed,
 			List<String> history) {
-		int[] actual = flatten2D(calculator);
-		int[][] actualRows = CanonicalPoints3D.canonical(actual);
-		int[][] expectedRows = CanonicalPoints3D.canonical(flatten2D(reference));
-
-		int[] uncovered = CanonicalPoints3D.firstUncovered(CanonicalPoints3D.difference(expectedRows, actualRows), actualRows, calculator.getMinAreaLimit(), 0);
-		if(uncovered != null) {
-			List<String> missing = new ArrayList<>();
-			for(int[] part : CanonicalPoints3D.remainder(uncovered, actualRows)) {
-				missing.add(Arrays.toString(part));
-			}
-			assertThat(describe(uncovered, POINT_3D)).as(() -> "seed " + seed + ", after\n" + String.join("\n", history) + "\nlimit area " + calculator.getMinAreaLimit()
-					+ "\nparts of the free space of version 4 which are not covered: " + missing + "\nfree point of version 4:").isEmpty();
-		}
-		return actual;
-	}
-
-	/**
-	 * @return the 2D points as rows of {@linkplain #POINT_3D} numbers, with z 0 and the x and y supports of the point first
-	 */
-	private static int[] flatten2D(DefaultPointCalculator2D calculator) {
-		int[] values = new int[calculator.size() * POINT_3D];
+		int[] actual = new int[calculator.size() * POINT_2D];
 		for(int i = 0; i < calculator.size(); i++) {
 			SimplePoint2D p = calculator.get(i);
-			put(values, i * POINT_3D, p.getMinX(), p.getMinY(), 0, p.getMaxX(), p.getMaxY(), 0);
-			put(values, i * POINT_3D + 6, p.isXSupport(p.getMaxX()), p.isYSupport(p.getMaxY()));
+			put(actual, i * POINT_2D, p.getMinX(), p.getMinY(), p.getMaxX(), p.getMaxY());
+			put(actual, i * POINT_2D + 4, p.isXSupport(p.getMaxX()), p.isYSupport(p.getMaxY()));
 		}
-		return values;
-	}
-
-	private static int[] flatten2D(com.github.skjolber.packing.v4.ep.points2d.DefaultPointCalculator2D calculator) {
-		int[] values = new int[calculator.size() * POINT_3D];
-		for(int i = 0; i < calculator.size(); i++) {
-			com.github.skjolber.packing.v4.ep.points2d.SimplePoint2D p = calculator.get(i);
-			put(values, i * POINT_3D, p.getMinX(), p.getMinY(), 0, p.getMaxX(), p.getMaxY(), 0);
-			put(values, i * POINT_3D + 6, p.isXSupport(p.getMaxX()), p.isYSupport(p.getMaxY()));
+		int[] expected = new int[reference.size() * POINT_2D];
+		for(int i = 0; i < reference.size(); i++) {
+			com.github.skjolber.packing.v4.ep.points2d.SimplePoint2D p = reference.get(i);
+			put(expected, i * POINT_2D, p.getMinX(), p.getMinY(), p.getMaxX(), p.getMaxY());
+			put(expected, i * POINT_2D + 4, p.isXSupport(p.getMaxX()), p.isYSupport(p.getMaxY()));
 		}
-		return values;
+		assertSame(actual, expected, POINT_2D, seed, history);
 	}
 
 	private static void put(int[] values, int offset, int... coordinates) {
@@ -277,6 +240,15 @@ public class PointCalculatorVersion4ComparisonTest {
 	private static void put(int[] values, int offset, boolean... supports) {
 		for(int i = 0; i < supports.length; i++) {
 			values[offset + i] = supports[i] ? 1 : 0;
+		}
+	}
+
+	/**
+	 * Compare the points as numbers, which is fast, and only describe them if they differ.
+	 */
+	private static void assertSame(int[] actual, int[] expected, int pointLength, long seed, List<String> history) {
+		if(!Arrays.equals(actual, expected)) {
+			assertThat(describe(actual, pointLength)).as(() -> "seed " + seed + ", after\n" + String.join("\n", history)).isEqualTo(describe(expected, pointLength));
 		}
 	}
 

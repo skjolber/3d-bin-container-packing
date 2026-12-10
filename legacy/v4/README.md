@@ -12,14 +12,12 @@ com.github.skjolber.packing.v4.ep.points3d.DefaultPointCalculator3D reference;
 ```
 
 The module has no code of its own: the build takes the released 4.x jars from Maven Central and relocates them.
-It uses 4.2.6, which has the first fixes to the free points of 5.2.3: a point which a placement cuts is removed when it is
-then within the point just before it, and points cut in place and copied points are kept by the same rule for the minimum
-area and volume (a cut point below either limit is removed). With 4.2.5, the 3D coverage check fails where the test lowers
-the limits: 4.2.5 kept some cut points below one of the limits, which 5.x has dropped.
-
-5.2.3 also makes the 2D points which are cut in place the same as the copied points. Version 4 does so from 4.2.7: until
-this module uses 4.2.7, the 2D points are compared by the free space which they cover, as the 3D points are, and exact 2D
-parity returns with 4.2.7.
+It uses 4.2.7, which has the same fixes to the free points as 5.2.3, so that the 2D points of the two versions are identical:
+a point which a placement cuts is removed when it is then within the point just before it, points cut in place and copied
+points are kept by the same rule for the minimum area and volume (a cut point below either limit is removed), and in 2D a
+point cut in place is handled exactly as its copy (4.2.6 has the first two). With 4.2.6, the 2D points cut in place differ;
+with 4.2.5, also the 3D coverage check fails where the test lowers the limits: 4.2.5 kept some cut points below one of the
+limits, which 5.x has dropped.
 
 To upgrade an application from 4.x to 5.x, see the [migration guide](../MIGRATION-v4-TO-v5.md); this module is for tests only.
 
@@ -28,8 +26,8 @@ To upgrade an application from 4.x to 5.x, see the [migration guide](../MIGRATIO
 Tests compare 5.x with 4.x on the same input: where 5.x is meant to behave as 4.x did, 4.x is the reference.
 
 - `PointCalculatorVersion4ComparisonTest` in `points` gives both point calculators the same random placements and requires,
-  after every placement, the same free points in 2D (with 4.2.6: that the 5.x points cover the free space, see above), and in
-  3D that the union of the 5.x points covers every free point of 4.x (and `PointCalculatorVersion4ComparisonIT` many more). Exact 3D point parity ended when the moved points got a
+  after every placement, the same free points in 2D, and in 3D that the union of the 5.x points covers every free point
+  of 4.x (and `PointCalculatorVersion4ComparisonIT` many more). Exact 3D point parity ended when the moved points got a
   canonical total order (see `CustomIntXComparator`): 4.x left the order of equal keys to a quicksort. The free space is
   identical, but may be tiled into different maximal points; a 4.x point can be covered by several 5.x points, not by one.
   4.x points below the minimum area or volume limit in force are exempt, as no remaining box fits into them (4.2.5 kept some
@@ -63,7 +61,7 @@ resolving to another version). To try another 4.x build, for example a snapshot 
 `mvn install` on the 4.x branch, edit the versions temporarily:
 
 ```sh
-sed -i 's|<version>4.2.6</version>|<version>4.2.7-SNAPSHOT</version>|' legacy/v4/pom.xml
+sed -i 's|<version>4.2.7</version>|<version>4.2.8-SNAPSHOT</version>|' legacy/v4/pom.xml
 ./mvnw -B -ntp -Dmaven.build.cache.enabled=false -pl points -am test
 ```
 
