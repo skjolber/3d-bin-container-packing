@@ -3,6 +3,7 @@ package com.github.skjolber.packing.points3d;
 import static com.github.skjolber.packing.points3d.assertj.SimplePoint3DAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
@@ -19,6 +20,9 @@ import com.github.skjolber.packing.api.point.Point;
 import com.github.skjolber.packing.ep.points3d.DefaultPoint3D;
 import com.github.skjolber.packing.ep.points3d.DefaultPointCalculator3D;
 import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
+import com.github.skjolber.packing.test.ascii.ContainerAsciiArt;
+import com.github.skjolber.packing.test.ascii.Figure;
+import com.github.skjolber.packing.test.ascii.FigureRecorder;
 
 public class DefaultPointCalculator3DTest {
 
@@ -1557,5 +1561,98 @@ public class DefaultPointCalculator3DTest {
 		for (int i = 0; i < ep.size(); i++) {
 			assertThat(ep.get(i).getIndex()).isEqualTo(i);
 		}
+	}
+
+	/**
+	 * A point which a placement cuts in place (the points are not copied, as in the plain and largest area fit first packagers) is removed if it
+	 * is now within a point before it, also the point just before it. The points are sorted by x, so that is where a point which is cut down to
+	 * (or within) its neighbour usually is.
+	 * <p>
+	 * Box A (x 2..6, y 6..7, z 0..3) leaves point 1 in front of it (0,0,0 - 8,5,4) and point 2 on top of it (0,0,4 - 8,12,4). Box B (x 0..1,
+	 * y 6..7, z 1..4) is beside A and reaches the top of the container, so it cuts point 2 to y 0..5: 0,0,4 - 8,5,4, which is within point 1.
+	 * When the points are copied, the cut copy is removed, so both get the same free points. The figures show the container from the side, after
+	 * A and after B, with the free points at their minimum corners.
+	 */
+	@Test
+	public void testPointCutWithinThePreviousPointIsRemoved() {
+		DefaultPointCalculator3D inPlace = new DefaultPointCalculator3D(false, 16);
+		DefaultPointCalculator3D copying = new DefaultPointCalculator3D(true, 16);
+		inPlace.clearToSize(9, 13, 5);
+		copying.clearToSize(9, 13, 5);
+
+		inPlace.add(0, createStackPlacement(2, 6, 0, 6, 7, 3));
+		copying.add(0, createStackPlacement(2, 6, 0, 6, 7, 3));
+
+		// <figure>
+		// z
+		// 4 .....................................................
+		//   .2                                                  .
+		// 3 .                       ┌───────┐                   .
+		//   .                       │       │                   .
+		//   .                       │       │                   .
+		//   .                       │       │                   .
+		//   .                       │   A   │                   .
+		//   .                       │       │                   .
+		//   .                       │       │                   .
+		//   .0,1,4                  │       │3                  .
+		// 0 ........................└───────┘....................
+		//   0                       6       7                   12   y
+		// </figure>
+		FigureRecorder.record(sideView(inPlace));
+
+		assertThat(inPlace.get(1)).isMin(0, 0, 0);
+		assertThat(inPlace.get(1)).isMax(8, 5, 4);
+		assertThat(inPlace.get(2)).isMin(0, 0, 4);
+		assertThat(inPlace.get(2)).isMax(8, 12, 4);
+
+		inPlace.add(0, createStackPlacement(0, 6, 1, 1, 7, 4));
+		copying.add(0, createStackPlacement(0, 6, 1, 1, 7, 4));
+
+		// <figure>
+		// z
+		// 4 ........................┌───────┐....................
+		//   .5                      │   B   │                   .
+		// 3 .                       ├───────┤                   .
+		//   .                       │       │                   .
+		//   .                       │       │                   .
+		//   .                       │       │                   .
+		//   .                       │   A   │                   .
+		//   .                       │       │                   .
+		// 1 .                       │       │                   .
+		//   .0,1,2,6                │       │3,4                .
+		// 0 ........................└───────┘....................
+		//   0                       6       7                   12   y
+		// </figure>
+		FigureRecorder.record(sideView(inPlace));
+
+		assertThat(describe(inPlace)).noneMatch(p -> p.startsWith("0,0,4 - 8,5,4 "));
+		assertThat(describe(inPlace)).isEqualTo(describe(copying));
+	}
+
+	/**
+	 * @return the view from the side (y and z) of the 9 x 13 x 5 container, with the boxes and the free points
+	 */
+	private static Figure sideView(DefaultPointCalculator3D ep) {
+		return ContainerAsciiArt.newBuilder()
+				.withPlacements(ep.getPlacements(), 9, 13, 5)
+				.withPoints(ep.getAll())
+				.withInclusiveCoordinates(true)
+				.withContainerOutline(true)
+				.build()
+				.side();
+	}
+
+	/**
+	 * @return one line per point: the coordinates, then S or - for whether the whole xy, xz and yz planes of the point are supported
+	 */
+	private static List<String> describe(DefaultPointCalculator3D ep) {
+		List<String> points = new ArrayList<>();
+		for (int i = 0; i < ep.size(); i++) {
+			SimplePoint3D p = ep.get(i);
+			points.add(p.getMinX() + "," + p.getMinY() + "," + p.getMinZ() + " - " + p.getMaxX() + "," + p.getMaxY() + "," + p.getMaxZ() + " "
+					+ (p.isSupportedXYPlane(p.getMaxX(), p.getMaxY()) ? "S" : "-") + (p.isSupportedXZPlane(p.getMaxX(), p.getMaxZ()) ? "S" : "-")
+					+ (p.isSupportedYZPlane(p.getMaxY(), p.getMaxZ()) ? "S" : "-"));
+		}
+		return points;
 	}
 }

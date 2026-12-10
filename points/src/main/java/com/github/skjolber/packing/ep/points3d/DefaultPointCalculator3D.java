@@ -1396,7 +1396,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						SimplePoint3D point3d = values.get(j);
 						if(point3d.getMinX() > point.getMinX()) {
 							break;
@@ -1437,7 +1437,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						SimplePoint3D point3d = values.get(j);
 						if(point3d.getMinX() > point.getMinX()) {
 							break;
@@ -1479,7 +1479,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						SimplePoint3D point3d = values.get(j);
 						if(point3d.getMinX() > point.getMinX()) {
 							break;
