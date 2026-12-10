@@ -125,11 +125,27 @@ public class ContainerItem {
 		this(container, count, null);
 	}
 
+	/**
+	 * @param costCalculator cost calculator for one use of the container, or null
+	 * @throws IllegalArgumentException if the cost calculator has no cost for some load weight up to the container's max load weight
+	 */
 	public ContainerItem(Container container, int count, ContainerCostCalculator costCalculator) {
+		checkCostCalculator(container, costCalculator);
 		this.container = container;
 		this.count = count;
 		this.resetCount = count;
 		this.costCalculator = costCalculator;
+	}
+
+	/**
+	 * Check that a cost calculator has a cost for every load which the container can carry: its maximum weight at least the container's
+	 * max load weight.
+	 */
+	private static void checkCostCalculator(Container container, ContainerCostCalculator costCalculator) {
+		if(costCalculator != null && costCalculator.getMaximumWeight() < container.getMaxLoadWeight()) {
+			throw new IllegalArgumentException("Container " + container.getId() + " has a max load weight of " + container.getMaxLoadWeight()
+					+ ", but its cost calculator " + costCalculator.getId() + " has costs only up to weight " + costCalculator.getMaximumWeight());
+		}
 	}
 
 	public ContainerItem(ContainerItem containerItem) {
@@ -139,8 +155,13 @@ public class ContainerItem {
 	/**
 	 * @param containerItem the container item to copy
 	 * @param container the container of the copy
+	 * @throws IllegalArgumentException if the container is another one, and the cost calculator has no cost for some load weight up to
+	 *                                  its max load weight
 	 */
 	public ContainerItem(ContainerItem containerItem, Container container) {
+		if(container != containerItem.container) {
+			checkCostCalculator(container, containerItem.costCalculator);
+		}
 		this.container = container;
 		this.count = containerItem.count;
 		this.resetCount = containerItem.resetCount;
@@ -244,7 +265,12 @@ public class ContainerItem {
 		return costCalculator;
 	}
 
+	/**
+	 * @param costCalculator cost calculator for one use of the container, or null
+	 * @throws IllegalArgumentException if the cost calculator has no cost for some load weight up to the container's max load weight
+	 */
 	public void setCostCalculator(ContainerCostCalculator costCalculator) {
+		checkCostCalculator(container, costCalculator);
 		this.costCalculator = costCalculator;
 	}
 

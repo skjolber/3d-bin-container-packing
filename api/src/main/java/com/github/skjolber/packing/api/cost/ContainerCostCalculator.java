@@ -22,8 +22,19 @@ public interface ContainerCostCalculator {
 	/**
 	 * @param weight load weight
 	 * @return total cost for the container
+	 * @throws IllegalArgumentException if the calculator has no cost for the weight: a negative weight, or a weight above
+	 *                                  {@link #getMaximumWeight()} (for example above the last weight of a rate card)
 	 */
 	long calculateCost(long weight);
+
+	/**
+	 * The largest load weight which has a cost: {@link #calculateCost(long)} returns a cost for every weight from zero to this,
+	 * inclusive. The cost-aware container packing strategies do not use a container for a heavier load, as if the container could not
+	 * hold it.
+	 *
+	 * @return the largest load weight which has a cost, or {@link Long#MAX_VALUE} if every weight has a cost
+	 */
+	long getMaximumWeight();
 
 	/**
 	 * A lower bound on {@link #calculateCost(long)} for any supported load weight.

@@ -199,6 +199,8 @@ Use `withMaxLoadIdenticalBoxCount(count)` to only allow boxes of the same type o
 detect the constraints and enforce them. When several limits are set, each of them is checked: no limit
 takes precedence over another. The pressure is the weight passed down through a contact divided by the
 area of the contact, so a box resting on a small part of the top presses harder than one covering all of it.
+A limit is zero or more, or -1 for no limit (the default): the builders refuse other negative values, and a
+pressure which is not a number, when they build, with an `IllegalStateException`.
 
 ## Box insertion order
 The placements of each container are in [insertion order](docs/insertion-order.md): the order in which the boxes can be loaded. 
