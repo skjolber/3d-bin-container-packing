@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -1640,6 +1641,172 @@ public class DefaultPointCalculator3DTest {
 				.withContainerOutline(true)
 				.build()
 				.side();
+	}
+
+	/**
+	 * A point which is cut is kept only if a remaining box can fit in it, whether it is cut in place or copied: the limits are the smallest
+	 * area (x times y) and the smallest volume of the remaining boxes, so a point with less area, or less volume, is removed.
+	 * <p>
+	 * Box A (x 0..2, y 0..1, z 0..1) is in the corner. Box B (x 1..2, y 2..3, z 0..1) stands on the floor against the back of A, but not at the
+	 * left wall, so it cuts the point behind A (0,2,0 - 9,9,9) to x 0..0: 0,2,0 - 0,9,9, with the area 8 (less than 9) and the volume 80.
+	 * The figure shows the container from above, after B, with the free points at their minimum corners.
+	 */
+	@ParameterizedTest
+	@ValueSource(booleans = { true, false })
+	public void testCutPointBelowTheAreaLimitIsRemoved(boolean copy) {
+		DefaultPointCalculator3D ep = new DefaultPointCalculator3D(copy, 16);
+		ep.clearToSize(10, 10, 10);
+		ep.add(0, createStackPlacement(0, 0, 0, 2, 1, 1));
+		ep.setMinimumAreaAndVolumeLimit(9, 27);
+
+		ep.add(indexOf(ep, "0,2,0 - 9,9,9"), createStackPlacement(1, 2, 0, 2, 3, 1));
+
+		// <figure>
+		// y
+		// 9 .........................................
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .1                                      .
+		// 3 .   ┌───────┐                           .
+		//   .   │       │                           .
+		//   .   │   B   │                           .
+		//   .   │       │                           .
+		// 2 ┌───┴───────┤                           .
+		//   │           │                           .
+		//   │     A     │                           .
+		//   │           │2                          .
+		// 0 └───────────┘............................
+		//   0   1       2                           9   x
+		// </figure>
+		FigureRecorder.record(topView(ep));
+
+		assertThat(describe(ep)).noneMatch(p -> p.startsWith("0,2,0 - 0,9,9 "));
+	}
+
+	/**
+	 * As {@linkplain #testCutPointBelowTheAreaLimitIsRemoved(boolean)}, but box B (x 1..3) reaches past the back of A, so it is not supported
+	 * there, and the point behind A is cut as a floating placement cuts it: to 0,2,0 - 0,9,9, with the area 8 and the volume 80, which is less
+	 * than the volume limit 100. Points which are copied were kept unless they were below both limits.
+	 */
+	@ParameterizedTest
+	@ValueSource(booleans = { true, false })
+	public void testCutPointBelowTheVolumeLimitIsRemoved(boolean copy) {
+		DefaultPointCalculator3D ep = new DefaultPointCalculator3D(copy, 16);
+		ep.clearToSize(10, 10, 10);
+		ep.add(0, createStackPlacement(0, 0, 0, 2, 1, 1));
+		ep.setMinimumAreaAndVolumeLimit(4, 100);
+
+		ep.add(indexOf(ep, "0,2,0 - 9,9,9"), createStackPlacement(1, 2, 0, 3, 3, 1));
+
+		// <figure>
+		// y
+		// 9 .........................................
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .                                       .
+		//   .1                                      .
+		// 3 .   ┌───────────┐                       .
+		//   .   │           │                       .
+		//   .   │     B     │                       .
+		//   .   │           │                       .
+		// 2 ┌───┴───────┬───┘                       .
+		//   │           │                           .
+		//   │     A     │                           .
+		//   │           │2   3                      .
+		// 0 └───────────┘............................
+		//   0   1       2   3                       9   x
+		// </figure>
+		FigureRecorder.record(topView(ep));
+
+		assertThat(describe(ep)).noneMatch(p -> p.startsWith("0,2,0 - 0,9,9 "));
+	}
+
+	/**
+	 * Random placements, at the corner of a free point or floating inside it, with random minimum area and volume limits: the points cut in
+	 * place and the points copied are the same after every placement.
+	 */
+	@Test
+	public void testPointsCutInPlaceAndCopiedAreTheSame() {
+		for (long seed = 0; seed < 300; seed++) {
+			Random random = new Random(seed);
+			DefaultPointCalculator3D inPlace = new DefaultPointCalculator3D(false, 64);
+			DefaultPointCalculator3D copying = new DefaultPointCalculator3D(true, 64);
+			int dx = 5 + random.nextInt(20);
+			int dy = 5 + random.nextInt(20);
+			int dz = 5 + random.nextInt(20);
+			inPlace.clearToSize(dx, dy, dz);
+			copying.clearToSize(dx, dy, dz);
+			List<String> history = new ArrayList<>();
+			for (int step = 0; step < 60 && !inPlace.isEmpty(); step++) {
+				if(random.nextInt(10) == 0) {
+					long area = random.nextInt(4);
+					long volume = random.nextInt(8);
+					inPlace.setMinimumAreaAndVolumeLimit(area, volume);
+					copying.setMinimumAreaAndVolumeLimit(area, volume);
+					history.add("limits area " + area + " volume " + volume);
+					if(inPlace.isEmpty()) {
+						break;
+					}
+				}
+				int index = random.nextInt(inPlace.size());
+				SimplePoint3D point = inPlace.get(index);
+				int boxDx = 1 + random.nextInt(Math.min(point.getDx(), 6));
+				int boxDy = 1 + random.nextInt(Math.min(point.getDy(), 6));
+				int boxDz = 1 + random.nextInt(Math.min(point.getDz(), 6));
+				int x = point.getMinX();
+				int y = point.getMinY();
+				int z = point.getMinZ();
+				if(random.nextInt(3) == 0) {
+					// floating: not at the corner of the point
+					x += random.nextInt(point.getDx() - boxDx + 1);
+					y += random.nextInt(point.getDy() - boxDy + 1);
+					z += random.nextInt(point.getDz() - boxDz + 1);
+				}
+				history.add("point " + index + ": box " + boxDx + "x" + boxDy + "x" + boxDz + " at " + x + "," + y + "," + z);
+				inPlace.add(index, createStackPlacement(x, y, z, x + boxDx - 1, y + boxDy - 1, z + boxDz - 1));
+				copying.add(index, createStackPlacement(x, y, z, x + boxDx - 1, y + boxDy - 1, z + boxDz - 1));
+
+				assertThat(describe(inPlace)).as("seed " + seed + ", container " + dx + "x" + dy + "x" + dz + ", after " + history).isEqualTo(describe(copying));
+			}
+		}
+	}
+
+	/**
+	 * @return the view from above (x and y) of the 10 x 10 x 10 container, with the boxes and the free points
+	 */
+	private static Figure topView(DefaultPointCalculator3D ep) {
+		return ContainerAsciiArt.newBuilder()
+				.withPlacements(ep.getPlacements(), 10, 10, 10)
+				.withPoints(ep.getAll())
+				.withInclusiveCoordinates(true)
+				.withContainerOutline(true)
+				.build()
+				.top();
+	}
+
+	private static int indexOf(DefaultPointCalculator3D ep, String coordinates) {
+		List<String> points = describe(ep);
+		for (int i = 0; i < points.size(); i++) {
+			if(points.get(i).startsWith(coordinates + " ")) {
+				return i;
+			}
+		}
+		throw new IllegalArgumentException("No point " + coordinates + " in " + points);
 	}
 
 	/**

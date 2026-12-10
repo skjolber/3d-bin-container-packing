@@ -913,15 +913,15 @@ public class DefaultPointCalculator3D implements PointCalculator {
 				continue;
 			}
 			
-			if(immutablePoints) {
-				long area = (placementX - point.getMinX()) * (long)point.getDy();
-				if(area >= minAreaLimit) {
+			long area = (placementX - point.getMinX()) * (long)point.getDy();
+			if(!isBelowLimits(area, area * point.getDz())) {
+				if(immutablePoints) {
 					SimplePoint3D copy = point.copy(placementX - 1, point.getMaxY(), point.getMaxZ());
 					constrainXX.set(copy, i);
+				} else {
+					point.setMaxX(placementX - 1);
+					constrainXX.set(point, i);
 				}
-			} else {
-				point.setMaxX(placementX - 1);
-				constrainXX.set(point, i);
 			}
 			values.flag(i);
 		}
@@ -954,13 +954,14 @@ public class DefaultPointCalculator3D implements PointCalculator {
 				continue;
 			}
 			
-			if(immutablePoints) {
-				// area is same as before, so not necessary to constrain
-				SimplePoint3D copy = point.copy(point.getMaxX(), point.getMaxY(), placementZ - 1);
-				constrainZZ.set(copy, i);
-			} else {
-				point.setMaxZ(placementZ - 1);
-				constrainZZ.set(point, i);
+			if(!isBelowLimits(point.getArea(), point.getArea() * (placementZ - point.getMinZ()))) {
+				if(immutablePoints) {
+					SimplePoint3D copy = point.copy(point.getMaxX(), point.getMaxY(), placementZ - 1);
+					constrainZZ.set(copy, i);
+				} else {
+					point.setMaxZ(placementZ - 1);
+					constrainZZ.set(point, i);
+				}
 			}
 			values.flag(i);
 		}
@@ -994,20 +995,15 @@ public class DefaultPointCalculator3D implements PointCalculator {
 				continue;
 			}
 
-			if(immutablePoints) {
-				long area = (placementY - point.getMinY()) * (long)point.getDx();
-				if(area >= minAreaLimit) {
+			long area = (placementY - point.getMinY()) * (long)point.getDx();
+			if(!isBelowLimits(area, area * point.getDz())) {
+				if(immutablePoints) {
 					SimplePoint3D copy = point.copy(point.getMaxX(), placementY - 1, point.getMaxZ());
 					constrainYY.set(copy, i);
-				}
-			} else {
-				point.setMaxY(placementY - 1);
-				/*
-				if(point.getArea() >= minAreaLimit) {
+				} else {
+					point.setMaxY(placementY - 1);
 					constrainYY.set(point, i);
 				}
-				*/
-				constrainYY.set(point, i);
 			}
 			values.flag(i);
 		}
@@ -1039,24 +1035,31 @@ public class DefaultPointCalculator3D implements PointCalculator {
 		return areaAtX * p.getDz() < minVolumeLimit;
 	}
 
+	/**
+	 * Whether no remaining box can fit into a point which a placement cuts. The limits are the smallest area (x times y, of any
+	 * box in any rotation) and the smallest volume of the remaining boxes, so a point with less area, or less volume, holds no box.
+	 * Points which are cut in place and points which are copied are kept by this same rule.
+	 *
+	 * @param area the area of the point after the cut
+	 * @param volume the volume of the point after the cut
+	 * @return true if the point is below either limit
+	 */
+	private boolean isBelowLimits(long area, long volume) {
+		return area < minAreaLimit || volume < minVolumeLimit;
+	}
+
 	private boolean isConstrainedAtMaxX(SimplePoint3D p, int maxX) {
 		long areaAtMaxX = p.getAreaAtMaxX(maxX);
-		if(areaAtMaxX >= minAreaLimit) {
-			return false;
-		}
-		return areaAtMaxX * p.getDz() < minVolumeLimit;
+		return isBelowLimits(areaAtMaxX, areaAtMaxX * p.getDz());
 	}
 
 	private boolean isConstrainedAtMaxY(SimplePoint3D p, int maxY) {
 		long areaAtMaxY = p.getAreaAtMaxY(maxY);
-		if(areaAtMaxY >= minAreaLimit) {
-			return false;
-		}
-		return areaAtMaxY * p.getDz() < minVolumeLimit;
+		return isBelowLimits(areaAtMaxY, areaAtMaxY * p.getDz());
 	}
 
 	private boolean isConstrainedAtMaxZ(SimplePoint3D p, int maxZ) {
-		return p.getVolumeAtMaxZ(maxZ) < minVolumeLimit;
+		return isBelowLimits(p.getArea(), p.getVolumeAtMaxZ(maxZ));
 	}
 
 	private boolean canMoveY(SimplePoint3D p, int yy) {

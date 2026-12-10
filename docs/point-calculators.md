@@ -23,3 +23,12 @@ and restore the state before it with `redo()` or `pop()` (`PointCalculator3DStac
 
 The interface provides default methods which delegate to ordinary `add(..)`, so existing custom calculators
 remain compatible. They can override the methods to skip free-space calculation under the same contract.
+
+## Minimum area and volume
+
+`setMinimumAreaAndVolumeLimit(area, volume)` gives the calculator the smallest area (x times y, of any box in any rotation)
+and the smallest volume of the boxes which remain to be placed. A free point with less area, or less volume, can hold
+none of them, and is removed: when the limits are set, and when a placement cuts a free point. The packagers update the
+limits as boxes are placed. The 3D calculator applies the rule in the same way whether it cuts its points in place (the
+plain and largest area fit first packagers) or copies them (the brute force packagers, and groups), and the two give the
+same free points for the same placements. The 2D calculator has the area limit only.
