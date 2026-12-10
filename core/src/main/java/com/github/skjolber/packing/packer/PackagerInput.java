@@ -64,7 +64,12 @@ public class PackagerInput {
 		if(hasBoxItems()) {
 			return new PackagerInput(AbstractPackagerSession.copyBoxItems(boxItems), null, containerItemCopies, maxContainerCount, order, insertionOrder);
 		}
-		return new PackagerInput(null, AbstractPackagerSession.copyBoxItemGroups(boxItemGroups), containerItemCopies, maxContainerCount, order, insertionOrder);
+		List<BoxItemGroup> boxItemGroupCopies = AbstractPackagerSession.copyBoxItemGroups(boxItemGroups);
+		for(BoxItemGroup boxItemGroup : boxItemGroupCopies) {
+			// a box item with a count of zero has no boxes to place (the group keeps its position)
+			boxItemGroup.removeEmpty();
+		}
+		return new PackagerInput(null, boxItemGroupCopies, containerItemCopies, maxContainerCount, order, insertionOrder);
 	}
 
 	/** @return true if packing box items, false if packing box item groups */
