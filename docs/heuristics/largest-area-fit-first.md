@@ -18,6 +18,8 @@ The first placement of a level uses its own placement controls: by default the b
 first, at the lowest z. The other placements of the level use the defaults of the [plain packager](plain.md#ranking):
 the box with the highest volume, then the highest weight, at the position with the lowest area, then the lowest z.
 Calculated and required support (`withCalculateSupport(..)`, `withRequireFullSupport(..)`) apply to both, see [support](../support.md).
+With full support, a box which is not fully supported at the corner of a new level is placed on the corner of a box below,
+inside the level (as the plain packager does when no free point holds a box fully supported).
 
 ## Variants
 
@@ -35,6 +37,6 @@ With full support, the LAFF packagers have a known gap for groups, see [FEATURES
 
 ## Tests and benchmarks
 
- * `LargestAreaFitFirstPackagerTest`, `FastLargestAreaFitFirstPackagerTest`, `RaisedLevelTest` (the raised level) and the `LargestAreaFitFirstPackager*ConstraintTest` classes in `core`.
+ * `LargestAreaFitFirstPackagerTest`, `FastLargestAreaFitFirstPackagerTest`, `RaisedLevelTest` (the raised level), `FullSupportLevelTest` (full support at the start of a level) and the `LargestAreaFitFirstPackager*ConstraintTest` classes in `core`.
  * `LargestAreaFitFirstVersion4ComparisonTest` (and `LargestAreaFitFirstVersion4ComparisonIT`) in `core`: comparison with 4.x.
  * `TychoBenchmark` and the `constraint` benchmarks in the `jmh` module, and [jmh/PERFORMANCE.md](../../jmh/PERFORMANCE.md).

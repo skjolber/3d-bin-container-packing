@@ -746,9 +746,6 @@ public abstract class AbstractLargestAreaFitFirstPackager extends AbstractContro
 	}
 	
 	/**
-	 * @return the index of the point at the placement's position which can hold it, or -1 if none
-	 */
-	/**
 	 * Set the free points of a level: the space from the level offset up to a height, less the container's obstacles.
 	 *
 	 * @param maxZ the top of the level
@@ -823,17 +820,29 @@ public abstract class AbstractLargestAreaFitFirstPackager extends AbstractContro
 		return maxVolume;
 	}
 
+	/**
+	 * Find the point which holds a placement, after the points were set again (for a new level, or a raised level): the
+	 * point at the placement's position, or else a point which contains the placement. With full support, a placement can
+	 * be inside a point, at the corner of a box below (see {@link com.github.skjolber.packing.packer.FullSupportPlacementControls}).
+	 *
+	 * @return the index of the point which holds the placement, or -1 if none
+	 */
 	protected static int findPointIndex(PointCalculator pointCalculator, Placement placement) {
 		int index = placement.getPointIndex();
 		if(index >= 0 && index < pointCalculator.size() && isPointOf(pointCalculator.get(index), placement)) {
 			return index;
 		}
+		int containing = -1;
 		for (int i = 0; i < pointCalculator.size(); i++) {
-			if(isPointOf(pointCalculator.get(i), placement)) {
+			Point point = pointCalculator.get(i);
+			if(isPointOf(point, placement)) {
 				return i;
 			}
+			if(containing == -1 && point.fits3D(placement)) {
+				containing = i;
+			}
 		}
-		return -1;
+		return containing;
 	}
 
 	private static boolean isPointOf(Point point, Placement placement) {
