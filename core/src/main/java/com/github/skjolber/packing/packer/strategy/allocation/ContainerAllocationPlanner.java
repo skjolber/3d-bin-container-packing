@@ -319,7 +319,7 @@ public final class ContainerAllocationPlanner {
 			if(objective != Objective.LOWEST_COST) {
 				return new Allocation(new int[] {capacity.containerIndex}, 0);
 			}
-			if(!capacity.costCalculator.hasCost(unit.weight)) {
+			if(unit.weight > capacity.costCalculator.getMaximumWeight()) {
 				continue;
 			}
 			long cost = capacity.costCalculator.calculateCost(unit.weight);
@@ -362,7 +362,7 @@ public final class ContainerAllocationPlanner {
 			if(objective != Objective.LOWEST_COST) {
 				return new Allocation(new int[] {capacity.containerIndex}, 0);
 			}
-			if(!capacity.costCalculator.hasCost(weight)) {
+			if(weight > capacity.costCalculator.getMaximumWeight()) {
 				continue;
 			}
 			long cost = capacity.costCalculator.calculateCost(weight);
@@ -719,7 +719,7 @@ public final class ContainerAllocationPlanner {
 			for(int i = 0; i < openedCount; i++) {
 				Capacity capacity = capacities[openedTypes[i]];
 				long weight = capacity.weight - openedRemainingWeights[i];
-				if(!capacity.costCalculator.hasCost(weight)) {
+				if(weight > capacity.costCalculator.getMaximumWeight()) {
 					// not an allocation: the container has no cost for its load
 					return;
 				}

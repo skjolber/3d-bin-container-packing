@@ -70,6 +70,14 @@ public class FixedContainerCostCalculator implements ContainerCostCalculator {
 	}
 
 	/**
+	 * @return {@link Long#MAX_VALUE}: every load weight has the same cost
+	 */
+	@Override
+	public long getMaximumWeight() {
+		return Long.MAX_VALUE;
+	}
+
+	/**
 	 * @return the volume which the cost per volume is calculated for
 	 */
 	public long getVolume() {

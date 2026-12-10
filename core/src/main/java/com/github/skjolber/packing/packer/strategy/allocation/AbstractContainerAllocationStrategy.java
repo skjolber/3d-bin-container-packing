@@ -70,7 +70,7 @@ abstract class AbstractContainerAllocationStrategy implements ContainerPackingSt
 				result = session.attempt(containerIndex, null, session.getMaxContainerCount() == 1);
 				if(result != null && !result.isEmpty()) {
 					ContainerCostCalculator calculator = session.getContainerItem(containerIndex).getCostCalculator();
-					if(calculator != null && !calculator.hasCost(result.getStack().getWeight())) {
+					if(calculator != null && result.getStack().getWeight() > calculator.getMaximumWeight()) {
 						// as if the container could not hold the load
 						result = null;
 					}

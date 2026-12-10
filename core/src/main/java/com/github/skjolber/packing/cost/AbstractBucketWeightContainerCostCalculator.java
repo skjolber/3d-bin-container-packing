@@ -103,8 +103,12 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 		return minimumWeight;
 	}
 
+	/**
+	 * @return the largest load weight which has a cost: one less than the end of the last bucket, which is exclusive
+	 */
+	@Override
 	public long getMaximumWeight() {
-		return maximumWeight;
+		return maximumWeight - 1;
 	}
 
 	/**

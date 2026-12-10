@@ -39,9 +39,9 @@ Either every container item has a calculator or none: the default strategy facto
 `ContainerCostCalculator` (`com.github.skjolber.packing.api.cost`) prices one use of one container.
 
  * `calculateCost(weight)` is the cost of a container loaded with the given weight: the total weight of the boxes in it, without the container's own weight (`Container.getLoadWeight()`). Costs are whole numbers in units of your choice, and must not be negative. For a weight which the calculator has no cost for, for example above the last weight of a rate card, it throws an `IllegalArgumentException`.
- * `hasCost(weight)` tells whether the calculator has a cost for the weight; by default, whether `calculateCost(weight)` returns without that exception.
+ * `getMaximumWeight()` is the largest load weight which has a cost: `calculateCost(..)` has a cost for every weight from zero to it, inclusive (`Long.MAX_VALUE` if every weight has one). For the bucket calculators it is one less than the end of the last bucket, which is exclusive.
  * `getMinimumCost()` is a lower bound on `calculateCost(..)` for any load the calculator supports. The strategies which search for a minimum use it as a bound, so it must not exceed the actual cost.
- * `getMaximumCost()`, `getFixedCost()`, `getCostPerVolume(weight)`, `getCostPerWeight(weight)` and `getId()` are for the caller: the built-in strategies only call `calculateCost(..)`, `hasCost(..)` and `getMinimumCost()`.
+ * `getMaximumCost()`, `getFixedCost()`, `getCostPerVolume(weight)`, `getCostPerWeight(weight)` and `getId()` are for the caller: the built-in strategies only call `calculateCost(..)`, `getMaximumWeight()` and `getMinimumCost()`.
 
 The calculators of `com.github.skjolber.packing.cost` in `core` (all take the volume of the container, for the per-volume ratios, an optional id and a fixed cost which is added to every price):
 

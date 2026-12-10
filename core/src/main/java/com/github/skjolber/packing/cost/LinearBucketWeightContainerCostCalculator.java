@@ -84,6 +84,7 @@ public class LinearBucketWeightContainerCostCalculator implements ContainerCostC
 	/**
 	 * @return the largest weight which has a cost
 	 */
+	@Override
 	public long getMaximumWeight() {
 		return maximumWeight;
 	}

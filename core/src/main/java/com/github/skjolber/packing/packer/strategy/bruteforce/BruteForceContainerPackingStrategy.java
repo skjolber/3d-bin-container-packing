@@ -111,7 +111,7 @@ public class BruteForceContainerPackingStrategy implements ContainerPackingStrat
 				continue;
 			}
 			ContainerCostCalculator calculator = branch.getContainerItem(containerIndex).getCostCalculator();
-			if(calculator != null && !calculator.hasCost(result.getStack().getWeight())) {
+			if(calculator != null && result.getStack().getWeight() > calculator.getMaximumWeight()) {
 				// as if the container could not hold the load
 				continue;
 			}
