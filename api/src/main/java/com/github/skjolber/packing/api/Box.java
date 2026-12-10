@@ -456,7 +456,8 @@ public class Box {
 		}
 
 		/**
-		 * Sets the same maximum load weight for all orientations.
+		 * Sets the same maximum load weight for all orientations: the total weight resting on the box, through all levels above.
+		 * If {@link #withMaxLoadPressure(double)} is also set, both limits are checked.
 		 *
 		 * @param weight max weight that may rest on top, in the same unit as {@link #withWeight(int)}; -1 means no limit
 		 * @throws IllegalArgumentException if the weight is negative, other than -1 (no limit)
@@ -470,8 +471,10 @@ public class Box {
 		/**
 		 * Sets the load limit as a pressure value (weight / area), matching the
 		 * convention used by {@link Box#getMinimumPressure()} and {@link Box#getMaximumPressure()}.
-		 * Each orientation's weight limit is derived as: pressure × (dx × dy),
-		 * so a box lying flat on a large face supports more weight than standing on a narrow face.
+		 * The pressure is checked at each contact with a box resting on top: the weight passed down through
+		 * the contact (by the box above, with its share of the load on it) divided by the area of the contact.
+		 * So a box resting on a small part of the top presses harder than the same box covering all of it.
+		 * If {@link #withMaxLoadWeight(long)} is also set, both limits are checked.
 		 * -1 means no limit.
 		 *
 		 * @param pressure max load pressure in weight-unit / area-unit
