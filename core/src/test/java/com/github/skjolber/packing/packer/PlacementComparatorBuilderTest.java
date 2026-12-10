@@ -281,6 +281,42 @@ class PlacementComparatorBuilderTest {
 		assertThat(cmp.compare(ps(10, 10, 1, 30), ps(10, 10, 1, 90))).isPositive();
 	}
 
+	/**
+	 * Support ratios are compared exactly, also when they are closer than a double can tell apart. With fine units, for
+	 * example 1/10000 inch (see {@link LargeUnitsSupportTest}), boxes of about one square inch have such areas:
+	 *
+	 * <pre>
+	 *  A: 10007 × 10009 (area 100160063), supportedArea = 55548199  ← preferred
+	 *  B: 12007 ×  7993 (area  95971951), supportedArea = 53225496, twice the height
+	 *
+	 *  ratio A − ratio B = 1 / (100160063 × 95971951) ≈ 1e-16
+	 *  as doubles both are 0.5545942897420102: a tie, so the next dimension (volume) would pick B
+	 *
+	 *  Expected: compare(A, B) &gt; 0
+	 * </pre>
+	 */
+	@Test
+	void higherSupportIsBetter_ratiosCloserThanDoublePrecision() {
+		Placement a = ps(10007, 10009, 1, 55548199);
+		Placement b = ps(12007, 7993, 2, 53225496);
+
+		// the placement stability ranking: support, then volume
+		PlacementComparator stability = DefaultPlacementComparatorFactory.newFactory()
+				.higherSupportIsBetter()
+				.higherVolumeIsBetter()
+				.higherWeightIsBetter()
+				.lowerZIsBetter()
+				.build();
+		assertThat(stability.compare(a, b)).isPositive();
+
+		PlacementComparator support = DefaultPlacementComparatorFactory.newFactory().higherSupportIsBetter().build();
+		assertThat(support.compare(a, b)).isPositive();
+		assertThat(support.compare(b, a)).isNegative();
+
+		PlacementComparator lower = DefaultPlacementComparatorFactory.newFactory().lowerSupportIsBetter().build();
+		assertThat(lower.compare(b, a)).isPositive();
+	}
+
 	// =========================================================================
 	// Constraint — max-load weight
 	// =========================================================================
