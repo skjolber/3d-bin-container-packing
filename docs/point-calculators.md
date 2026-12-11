@@ -32,4 +32,4 @@ none of them, and is removed: when the limits are set, and when a placement cuts
 limits as boxes are placed. The 3D calculator applies the rule in the same way whether it cuts its points in place (the
 plain and largest area fit first packagers) or copies them (the brute force packagers, and groups), and the two give the
 same free points for the same placements. The 2D calculator has the area limit only; there too, the points cut in place and
-the copied points are the same (a point cut in place is handled exactly as its copy would be).
+the copied points are the same (a point cut in place is removed where its copy would be).
