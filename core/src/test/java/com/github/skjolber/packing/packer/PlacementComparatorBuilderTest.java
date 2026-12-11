@@ -281,6 +281,76 @@ class PlacementComparatorBuilderTest {
 		assertThat(cmp.compare(ps(10, 10, 1, 30), ps(10, 10, 1, 90))).isPositive();
 	}
 
+	/**
+	 * Support ratios are compared exactly, also when they are closer than a double can tell apart. With fine units, for
+	 * example 1/10000 inch (see {@link LargeUnitsSupportTest}), boxes of about one square inch have such areas:
+	 *
+	 * <pre>
+	 *  A: 10007 × 10009 (area 100160063), supportedArea = 55548199  ← preferred
+	 *  B: 12007 ×  7993 (area  95971951), supportedArea = 53225496, twice the height
+	 *
+	 *  ratio A − ratio B = 1 / (100160063 × 95971951) ≈ 1e-16
+	 *  as doubles both are 0.5545942897420102: a tie, so the next dimension (volume) would pick B
+	 *
+	 *  Expected: compare(A, B) &gt; 0
+	 * </pre>
+	 */
+	@Test
+	void higherSupportIsBetter_ratiosCloserThanDoublePrecision() {
+		Placement a = ps(10007, 10009, 1, 55548199);
+		Placement b = ps(12007, 7993, 2, 53225496);
+
+		// the placement stability ranking: support, then volume
+		PlacementComparator stability = DefaultPlacementComparatorFactory.newFactory()
+				.higherSupportIsBetter()
+				.higherVolumeIsBetter()
+				.higherWeightIsBetter()
+				.lowerZIsBetter()
+				.build();
+		assertThat(stability.compare(a, b)).isPositive();
+
+		PlacementComparator support = DefaultPlacementComparatorFactory.newFactory().higherSupportIsBetter().build();
+		assertThat(support.compare(a, b)).isPositive();
+		assertThat(support.compare(b, a)).isNegative();
+
+		PlacementComparator lower = DefaultPlacementComparatorFactory.newFactory().lowerSupportIsBetter().build();
+		assertThat(lower.compare(b, a)).isPositive();
+	}
+
+	/**
+	 * The cross products of the support ratios are compared as 128-bit numbers: by their high 64 bits, then by their low 64 bits
+	 * as unsigned numbers. Both parts decide here; A has the higher ratio in both cases.
+	 *
+	 * <pre>
+	 *  equal high halves, low halves on either side of 2^63 (a signed compare of the low halves gets it wrong):
+	 *  A: 65536 × 65536 (area 2^32), supportedArea = 2^31 + 1    supportedA × areaB = 2^63 + 2^32
+	 *  B: 65536 × 65536 (area 2^32), supportedArea = 2^31 − 1    supportedB × areaA = 2^63 − 2^32
+	 *
+	 *  different high halves, the low halves the other way round (the low halves alone get it wrong):
+	 *  A: 2^20 × 2^20 (area 2^40), supportedArea = 2^39 + 1      supportedA × areaB = 2^80 + 2^41
+	 *  B: 2^21 × 2^20 (area 2^41), supportedArea = 2^40 − 1      supportedB × areaA = 2^80 − 2^40
+	 *
+	 *  Expected: compare(A, B) &gt; 0
+	 * </pre>
+	 */
+	@Test
+	void higherSupportIsBetter_crossProductsBeyond64Bits() {
+		PlacementComparator support = DefaultPlacementComparatorFactory.newFactory().higherSupportIsBetter().build();
+		PlacementComparator lower = DefaultPlacementComparatorFactory.newFactory().lowerSupportIsBetter().build();
+
+		Placement lowHalvesA = ps(1 << 16, 1 << 16, 1, (1L << 31) + 1);
+		Placement lowHalvesB = ps(1 << 16, 1 << 16, 1, (1L << 31) - 1);
+		assertThat(support.compare(lowHalvesA, lowHalvesB)).isPositive();
+		assertThat(support.compare(lowHalvesB, lowHalvesA)).isNegative();
+		assertThat(lower.compare(lowHalvesB, lowHalvesA)).isPositive();
+
+		Placement highHalvesA = ps(1 << 20, 1 << 20, 1, (1L << 39) + 1);
+		Placement highHalvesB = ps(1 << 21, 1 << 20, 1, (1L << 40) - 1);
+		assertThat(support.compare(highHalvesA, highHalvesB)).isPositive();
+		assertThat(support.compare(highHalvesB, highHalvesA)).isNegative();
+		assertThat(lower.compare(highHalvesB, highHalvesA)).isPositive();
+	}
+
 	// =========================================================================
 	// Constraint — max-load weight
 	// =========================================================================
