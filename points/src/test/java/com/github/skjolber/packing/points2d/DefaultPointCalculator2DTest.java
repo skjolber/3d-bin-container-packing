@@ -2027,6 +2027,37 @@ public class DefaultPointCalculator2DTest {
 	}
 
 	/**
+	 * The copying variant adds the copies of the points which a placement cuts after the moved points, so that there can be more new points
+	 * than points before the placement: here 17 new points from 14 (the last placement), more than the 16 which the list of new points
+	 * held, which then threw an {@link ArrayIndexOutOfBoundsException}. The points cut in place and the copied points stay the same.
+	 */
+	@Test
+	public void testMoreNewPointsThanPointsBeforeThePlacement() {
+		// point index, box dx and dy, then x and y
+		int[][] placements = {
+				{0, 3, 3, 8, 0},
+				{0, 3, 2, 5, 0},
+				{3, 3, 2, 11, 5},
+				{6, 4, 4, 15, 13},
+				{6, 4, 3, 11, 0},
+				{6, 3, 4, 14, 4},
+				{11, 1, 4, 19, 5},
+				{9, 2, 3, 0, 10}
+		};
+		DefaultPointCalculator2D inPlace = new DefaultPointCalculator2D(false, 16);
+		DefaultPointCalculator2D copying = new DefaultPointCalculator2D(true, 16);
+		inPlace.clearToSize(20, 17, 1);
+		copying.clearToSize(20, 17, 1);
+		for (int i = 0; i < placements.length; i++) {
+			int[] p = placements[i];
+			inPlace.add(p[0], createStackPlacement(p[3], p[4], p[3] + p[1] - 1, p[4] + p[2] - 1));
+			copying.add(p[0], createStackPlacement(p[3], p[4], p[3] + p[1] - 1, p[4] + p[2] - 1));
+
+			assertThat(describeWithSupports(copying)).as("after placement " + i).isEqualTo(describeWithSupports(inPlace));
+		}
+	}
+
+	/**
 	 * Random placements, at the corner of a free point or floating inside it, with random minimum area limits: the points cut in place and
 	 * the points copied are the same after every placement, with the same supports, in the same order.
 	 */

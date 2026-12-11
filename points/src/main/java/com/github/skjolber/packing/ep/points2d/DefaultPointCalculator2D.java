@@ -519,6 +519,8 @@ public class DefaultPointCalculator2D implements PointCalculator {
 	}
 
 	private void constrainMaxXWithClone(Placement placement, int pointIndex, int endIndex) {
+		// the copies come after the moved points: room for one per point
+		addXX.ensureAdditionalCapacity(endIndex - pointIndex);
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
 				continue;
@@ -541,6 +543,8 @@ public class DefaultPointCalculator2D implements PointCalculator {
 	}
 
 	private void constrainMaxYWithClone(Placement placement, int pointIndex, int endIndex) {
+		// the copies come after the moved points: room for one per point
+		addXX.ensureAdditionalCapacity(endIndex - pointIndex);
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
 				continue;
