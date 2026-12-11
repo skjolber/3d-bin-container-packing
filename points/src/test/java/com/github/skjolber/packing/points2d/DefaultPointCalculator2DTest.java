@@ -21,6 +21,8 @@ import com.github.skjolber.packing.ep.points2d.DefaultXYSupportPoint2D;
 import com.github.skjolber.packing.ep.points2d.DefaultPointCalculator2D;
 import com.github.skjolber.packing.ep.points2d.Point2D;
 import com.github.skjolber.packing.ep.points2d.SimplePoint2D;
+import com.github.skjolber.packing.ep.points2d.XSupportPoint2D;
+import com.github.skjolber.packing.ep.points2d.YSupportPoint2D;
 import com.github.skjolber.packing.points.ValidatingPointCalculator2D;
 
 public class DefaultPointCalculator2DTest {
@@ -2071,14 +2073,15 @@ public class DefaultPointCalculator2DTest {
 	}
 
 	/**
-	 * @return one line per point: the coordinates, then S or - for whether the point has x support at its max x, and y support at its max y
+	 * @return one line per point: the coordinates, then the x support and the y support, each as the range which it covers (or - for none)
 	 */
 	private static List<String> describeWithSupports(DefaultPointCalculator2D ep) {
 		List<String> points = new ArrayList<>();
 		for (int i = 0; i < ep.size(); i++) {
 			SimplePoint2D p = ep.get(i);
-			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY() + " " + (p.isXSupport(p.getMaxX()) ? "S" : "-")
-					+ (p.isYSupport(p.getMaxY()) ? "S" : "-"));
+			String xSupport = p instanceof XSupportPoint2D x ? x.getSupportedMinX() + ".." + x.getSupportedMaxX() : "-";
+			String ySupport = p instanceof YSupportPoint2D y ? y.getSupportedMinY() + ".." + y.getSupportedMaxY() : "-";
+			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY() + " x " + xSupport + " y " + ySupport);
 		}
 		return points;
 	}
