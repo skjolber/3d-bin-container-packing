@@ -1950,14 +1950,15 @@ public class DefaultPointCalculator2DTest {
 	}
 
 	/**
-	 * @return one line per point: the coordinates, then S or - for whether the point has x support at its max x, and y support at its max y
+	 * @return one line per point: the coordinates, then the x support and the y support, each as the range which it covers (or - for none)
 	 */
 	private static List<String> describeWithSupports(DefaultPointCalculator2D ep) {
 		List<String> points = new ArrayList<>();
 		for (int i = 0; i < ep.size(); i++) {
-			SimplePoint2D p = ep.get(i);
-			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY() + " " + (p.isXSupport(p.getMaxX()) ? "S" : "-")
-					+ (p.isYSupport(p.getMaxY()) ? "S" : "-"));
+			DefaultPoint2D p = (DefaultPoint2D)ep.get(i);
+			String xSupport = p.hasXSupport() ? p.getSupportedMinX() + ".." + p.getSupportedMaxX() : "-";
+			String ySupport = p.hasYSupport() ? p.getSupportedMinY() + ".." + p.getSupportedMaxY() : "-";
+			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY() + " x " + xSupport + " y " + ySupport);
 		}
 		return points;
 	}
