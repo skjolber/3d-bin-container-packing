@@ -59,8 +59,9 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 			
 			PointSource points = pointControls.getPoints(boxItem);
 
-			for (BoxStackValue stackValue : box.getStackValues()) {
-				for (Point point3d : points) {
+			// each point, then each rotation at it, as the load aware controls do
+			for (Point point3d : points) {
+				for (BoxStackValue stackValue : box.getStackValues()) {
 					if(stackValue.getArea() > point3d.getArea()) {
 						continue;
 					}
@@ -136,8 +137,9 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 			
 			PointSource points = pointControls.getPoints(boxItem);
 
-			for (BoxStackValue stackValue : box.getStackValues()) {
-				for (Point point3d : points) {
+			// each point, then each rotation at it, as the load aware controls do
+			for (Point point3d : points) {
+				for (BoxStackValue stackValue : box.getStackValues()) {
 					if(!point3d.fits3D(stackValue)) {
 						continue;
 					}

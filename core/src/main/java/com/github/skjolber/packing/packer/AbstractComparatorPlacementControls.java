@@ -200,6 +200,28 @@ public abstract class AbstractComparatorPlacementControls extends AbstractPlacem
 	private int boundsMaxDy;
 	private int boundsMaxDz;
 
+	/** The stack values which {@link #filterStackValues(PointSource, BoxStackValue[])} kept, reused between boxes. */
+	protected BoxStackValue[] fittingStackValues = new BoxStackValue[6];
+
+	/**
+	 * Keep the stack values which can fit any of the points (see {@link #canFitAny(PointSource, BoxStackValue)}), in their
+	 * order, at the start of {@link #fittingStackValues}.
+	 *
+	 * @return the number of stack values kept
+	 */
+	protected int filterStackValues(PointSource points, BoxStackValue[] stackValues) {
+		if(fittingStackValues.length < stackValues.length) {
+			fittingStackValues = new BoxStackValue[stackValues.length];
+		}
+		int count = 0;
+		for (BoxStackValue stackValue : stackValues) {
+			if(canFitAny(points, stackValue)) {
+				fittingStackValues[count++] = stackValue;
+			}
+		}
+		return count;
+	}
+
 	/**
 	 * Forget cached point bounds; call at the start of each placement search, since points change between searches.
 	 */

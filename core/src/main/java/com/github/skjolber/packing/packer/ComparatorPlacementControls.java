@@ -47,28 +47,31 @@ public class ComparatorPlacementControls extends AbstractComparatorPlacementCont
 			
 			PointSource points = pointControls.getPoints(boxItem);
 
-			for (BoxStackValue stackValue : box.getStackValues()) {
-				if(!canFitAny(points, stackValue)) {
-					continue;
-				}
+			// each point, then each rotation at it, as the load aware controls do: positions which tie are decided the
+			// same way with and without load limits
+			int count = filterStackValues(points, box.getStackValues());
+			if(count > 0) {
 				for (Point point3d : points) {
-					if(stackValue.getArea() > point3d.getArea()) {
-						continue;
+					for (int k = 0; k < count; k++) {
+						BoxStackValue stackValue = fittingStackValues[k];
+						if(stackValue.getArea() > point3d.getArea()) {
+							continue;
+						}
+
+						if(!point3d.fits3D(stackValue)) {
+							continue;
+						}
+
+						Placement placementResult = createPlacement(point3d, boxItem, stackValue);
+						if(placementResult == null) {
+							continue;
+						}
+
+						result = selectPlacement(result, placementResult);
 					}
-					
-					if(!point3d.fits3D(stackValue)) {
-						continue;
-					}
-					
-					Placement placementResult = createPlacement(point3d, boxItem, stackValue);
-					if(placementResult == null) {
-						continue;
-					}
-					
-					result = selectPlacement(result, placementResult);
-				} 
+				}
 			}
-			
+
 			if(order == Order.CHRONOLOGICAL) {
 				// even if null
 				break;
