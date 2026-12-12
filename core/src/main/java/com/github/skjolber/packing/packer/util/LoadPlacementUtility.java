@@ -1,7 +1,9 @@
 package com.github.skjolber.packing.packer.util;
 
 import java.util.List;
+import java.util.function.Predicate;
 
+import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.PlacementLoad;
@@ -104,4 +106,26 @@ public interface LoadPlacementUtility {
 	 * @return the best valid inner-candidate {@link Placement}, or {@code null}
 	 */
 	Placement findPlacementAtPointSupporters(Point point3d, BoxStackValue stackValue, PlacementComparator comparator);
+
+	/**
+	 * As {@link #findPlacementAtPointSupporters(Point, BoxStackValue, PlacementComparator)}, for a box item, among the placements which
+	 * {@code accept} accepts: for example the placements which can be inserted after the boxes already placed, so that a better position
+	 * which cannot be inserted does not hide one which can. The box item is set on the placements before they are compared. The default
+	 * implementation checks the best placement only.
+	 *
+	 * @param boxItem the box item, set on the placements
+	 * @param accept which placements may be returned, or null for all
+	 * @return the best accepted placement, or {@code null}
+	 */
+	default Placement findPlacementAtPointSupporters(Point point3d, BoxItem boxItem, BoxStackValue stackValue, PlacementComparator comparator, Predicate<Placement> accept) {
+		Placement placement = findPlacementAtPointSupporters(point3d, stackValue, comparator);
+		if(placement == null) {
+			return null;
+		}
+		placement.setBoxItem(boxItem);
+		if(accept != null && !accept.test(placement)) {
+			return null;
+		}
+		return placement;
+	}
 }

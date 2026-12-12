@@ -1,6 +1,7 @@
 package com.github.skjolber.packing.packer;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 
 import com.github.skjolber.packing.api.Box;
@@ -31,6 +32,8 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 
 	// the point (for the current box) for which supporters and supportees are populated, if any
 	protected Point populatedPoint;
+
+	private final Predicate<Placement> insertable = this::isInsertable;
 
 	/** Utility encapsulating variant load-constraint logic and shared mutable state. */
 	protected final LoadPlacementUtility util;
@@ -211,11 +214,11 @@ public abstract class AbstractLoadWeightComparatorPlacementControls extends Abst
 						continue;
 					}
 
-					Placement placement = util.findPlacementAtPointSupporters(point3d, stackValue, placementComparator);
+					// each position is a candidate like those of the first pass: with the box item, and only if it can be inserted
+					Placement placement = util.findPlacementAtPointSupporters(point3d, boxItem, stackValue, placementComparator, checkInsertable ? insertable : null);
 					if (placement == null) {
 						continue;
 					}
-					placement.setBoxItem(boxItem);
 					result = selectPlacement(result, placement);
 				}
 			}

@@ -3,8 +3,10 @@ package com.github.skjolber.packing.packer.util;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import com.github.skjolber.packing.api.Box;
+import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.PlacementLoad;
@@ -928,6 +930,11 @@ public abstract class AbstractLoadWeightPlacementUtility implements LoadPlacemen
 	 *         {@code null} if no candidate produces a valid fully-supported result
 	 */
 	public Placement findPlacementAtPointSupporters(Point point3d, BoxStackValue stackValue, PlacementComparator comparator) {
+		return findPlacementAtPointSupporters(point3d, null, stackValue, comparator, null);
+	}
+
+	@Override
+	public Placement findPlacementAtPointSupporters(Point point3d, BoxItem boxItem, BoxStackValue stackValue, PlacementComparator comparator, Predicate<Placement> accept) {
 		int z = point3d.getMinZ() - 1;
 		// the last start which keeps the box within the point
 		int limitX = point3d.getMaxX() - stackValue.getDx() + 1;
@@ -948,7 +955,12 @@ public abstract class AbstractLoadWeightPlacementUtility implements LoadPlacemen
 			if (p == null) {
 				continue;
 			}
+			p.setBoxItem(boxItem);
 			if (best != null && comparator.compare(best, p) >= 0) {
+				recyclablePlacement = p;
+				continue;
+			}
+			if (accept != null && !accept.test(p)) {
 				recyclablePlacement = p;
 				continue;
 			}
