@@ -12,7 +12,7 @@ com.github.skjolber.packing.v4.ep.points3d.DefaultPointCalculator3D reference;
 ```
 
 The module has no code of its own: the build takes the released 4.x jars from Maven Central and relocates them.
-It uses 4.2.7, which has the same fixes to the free points as 5.2.3, so that the 2D points of the two versions are identical:
+It uses 4.2.7, which has the same fixes to the free points as 5.3.0, so that the 2D points of the two versions are identical:
 a point which a placement cuts is removed when it is then within the point just before it, points cut in place and copied
 points are kept by the same rule for the minimum area and volume (a cut point below either limit is removed), and in 2D a
 point cut in place is handled exactly as its copy (4.2.6 has the first two). With 4.2.6, the 2D points cut in place differ;
