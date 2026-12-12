@@ -31,10 +31,15 @@ public interface ContainerCostCalculator {
 	 * The largest load weight which has a cost: {@link #calculateCost(long)} returns a cost for every weight from zero to this,
 	 * inclusive. The cost-aware container packing strategies do not use a container for a heavier load, as if the container could not
 	 * hold it.
+	 * <p>
+	 * The default is {@link Long#MAX_VALUE}, a cost for every weight, as a calculator written before this method assumes. Override it
+	 * when the calculator has costs only up to some weight, for example the last weight of a rate card.
 	 *
 	 * @return the largest load weight which has a cost, or {@link Long#MAX_VALUE} if every weight has a cost
 	 */
-	long getMaximumWeight();
+	default long getMaximumWeight() {
+		return Long.MAX_VALUE;
+	}
 
 	/**
 	 * A lower bound on {@link #calculateCost(long)} for any supported load weight.

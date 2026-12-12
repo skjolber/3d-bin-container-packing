@@ -1,13 +1,13 @@
 # Changelog
 
- * 5.2.3:
+ * 5.3.0:
      * The LAFF packagers no longer throw a `RuntimeException` for a box item group which is heavier than the max load weight of a container with `Order.CHRONOLOGICAL`.
      * With full support, the LAFF packagers place the first box of a level on a box below, away from the corner of the level, when it is fully supported only there, instead of closing the container.
      * New API: the cost calculators of `com.github.skjolber.packing.cost` can be read back (`getVolume()`, `getBuckets()`, and the getters of `LinearBucketWeightContainerCostCalculator`).
      * The result builders refuse a box item with a count of zero or less, also within a box item group, with an `IllegalStateException`.
      * Accelerators (experimental): `AcceleratedBruteForcePackager` and `AcceleratedFastBruteForcePackager` check the boxes for load limits without copying the container.
      * The placement comparators which rank by support compare the supported share of the area exactly, not as a double.
-     * Container costs: a container item refuses a cost calculator without a cost for every load the container can carry, as given by the new `ContainerCostCalculator.getMaximumWeight()` (inclusive), which custom calculators must implement ([container costs](docs/container-costs.md#calculators)).
+     * Container costs: a container item refuses a cost calculator without a cost for every load the container can carry, as given by the new `ContainerCostCalculator.getMaximumWeight()` (inclusive, `Long.MAX_VALUE` unless a calculator overrides it) ([container costs](docs/container-costs.md#calculators)).
      * Documentation: the javadoc of `withMaxLoadWeight(..)` and `withMaxLoadPressure(..)` says that both limits are checked when both are set, and the pressure at each contact with a box on top.
      * New API: `FullSupportPlacementControls.createStackSupportIndex()` lets a subclass supply the index which support is checked with.
      * The `Box` and stack value builders refuse a negative max load weight, pressure or box count (other than -1, no limit), and a max load pressure which is not a number, with an `IllegalStateException`.

@@ -39,7 +39,7 @@ Either every container item has a calculator or none: the default strategy facto
 `ContainerCostCalculator` (`com.github.skjolber.packing.api.cost`) prices one use of one container.
 
  * `calculateCost(weight)` is the cost of a container loaded with the given weight: the total weight of the boxes in it, without the container's own weight (`Container.getLoadWeight()`). Costs are whole numbers in units of your choice, and must not be negative. For a weight which the calculator has no cost for, for example above the last weight of a rate card, it throws an `IllegalArgumentException`.
- * `getMaximumWeight()` is the largest load weight which has a cost: `calculateCost(..)` has a cost for every weight from zero to it, inclusive. A container item checks it when it gets the calculator (below).
+ * `getMaximumWeight()` is the largest load weight which has a cost: `calculateCost(..)` has a cost for every weight from zero to it, inclusive. The default is `Long.MAX_VALUE`, a cost for every weight. A container item checks it when it gets the calculator (below).
  * `getMinimumCost()` is a lower bound on `calculateCost(..)` for any load the calculator supports. The strategies which search for a minimum use it as a bound, so it must not exceed the actual cost.
  * `getMaximumCost()`, `getFixedCost()`, `getCostPerVolume(weight)`, `getCostPerWeight(weight)` and `getId()` are for the caller: the built-in strategies only call `calculateCost(..)` and `getMinimumCost()`.
 
@@ -63,7 +63,7 @@ ContainerCostCalculator calculator = BucketContainerCostCalculator.newBuilder()
     .build();                         // calculateCost(500) is 10 250
 ```
 
-A calculator must have a cost for every load which its container can carry: a container item which gets a calculator (`new ContainerItem(container, count, calculator)`, `withContainer(container, count, calculator)` of the container item builder, `setCostCalculator(..)`) throws an `IllegalArgumentException` if the calculator's `getMaximumWeight()` is below the container's max load weight. Set the max load weight of the container within the rate card: below 2 000 for the calculator above. Implement `ContainerCostCalculator` yourself for any other rate card. Copies of a container item share its calculator, and packaging operations run concurrently, so use a stateless one.
+A calculator must have a cost for every load which its container can carry: a container item which gets a calculator (`new ContainerItem(container, count, calculator)`, `withContainer(container, count, calculator)` of the container item builder, `setCostCalculator(..)`) throws an `IllegalArgumentException` if the calculator's `getMaximumWeight()` is below the container's max load weight. Set the max load weight of the container within the rate card: below 2 000 for the calculator above. Implement `ContainerCostCalculator` yourself for any other rate card, and override `getMaximumWeight()` when it has costs only up to some weight. Copies of a container item share its calculator, and packaging operations run concurrently, so use a stateless one.
 
 ## What costs change
 
