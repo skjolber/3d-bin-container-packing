@@ -13,6 +13,10 @@ area, then the lowest z. Support only takes part in the ranking when it is calcu
 better supported positions rank first, and with `withRequireFullSupport(true)` boxes are only placed where they have full
 support (see [support](../support.md)).
 
+Of positions which rank the same, the first one found is placed: the free points are tried in turn, with every rotation of the box
+at each point before the next point. The order is the same with and without load limits, so a load limit which never binds does not
+change where boxes are placed (and the same as in 4.x).
+
 Each part can be replaced:
 
  * the box item comparator and the placement ranking, with `withPlacementControlsBuilderFactory(..)` on the builder (see [packager controls](../packager-controls.md));

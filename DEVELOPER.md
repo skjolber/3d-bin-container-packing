@@ -448,8 +448,10 @@ public Placement getPlacement(int offset, int length) {
         // Candidate points come from the point controls, so that their filter has an effect
         PointSource points = pointControls.getPoints(boxItem);
 
-        for (BoxStackValue stackValue : boxItem.getBox().getStackValues()) { // each orientation
-            for (Point point : points) {
+        // Each point, then each orientation at it, as the built-in controls do (with and without load limits): of positions
+        // which rank the same, the first one found is kept, so the order of the loops decides ties.
+        for (Point point : points) {
+            for (BoxStackValue stackValue : boxItem.getBox().getStackValues()) { // each orientation
                 if(!point.fits3D(stackValue)) {
                     continue;
                 }
