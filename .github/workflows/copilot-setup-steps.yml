@@ -51,7 +51,3 @@ jobs:
     - run: |
         cd visualizer/viewer
         npm ci
-    - uses: microsoft/apm-action@v1
-      with:
-        # a version of its own choice has stopped reading apm.yml before; raise it together with apm.lock.yaml
-        apm-version: 0.37.0
