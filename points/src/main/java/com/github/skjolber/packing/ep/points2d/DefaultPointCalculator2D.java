@@ -1,5 +1,6 @@
 package com.github.skjolber.packing.ep.points2d;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -44,6 +45,10 @@ public class DefaultPointCalculator2D implements PointCalculator {
 
 	protected final IntArrayList moveToYY = new IntArrayList();
 	protected final IntArrayList moveToXX = new IntArrayList();
+
+	// points cut in place: by index, the add in which the point was cut (see prepareCut())
+	protected int[] cutRound = new int[16];
+	protected int round;
 
 	protected Placement containerPlacement;
 
@@ -525,6 +530,8 @@ public class DefaultPointCalculator2D implements PointCalculator {
 	}
 
 	private void constrainMaxXWithCopy(Placement placement, int pointIndex, int endIndex) {
+		// the copies come after the moved points: room for one per point
+		addXX.ensureAdditionalCapacity(endIndex - pointIndex);
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
 				continue;
@@ -547,6 +554,8 @@ public class DefaultPointCalculator2D implements PointCalculator {
 	}
 
 	private void constrainMaxYWithCopy(Placement placement, int pointIndex, int endIndex) {
+		// the copies come after the moved points: room for one per point
+		addXX.ensureAdditionalCapacity(endIndex - pointIndex);
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
 				continue;
@@ -567,7 +576,13 @@ public class DefaultPointCalculator2D implements PointCalculator {
 		}
 	}
 
+	/**
+	 * Cut the points beside the placement in place. A cut point is removed when another point contains it, as its copy is (see
+	 * {@linkplain #constrainMaxXWithCopy(Placement, int, int)} and {@linkplain #removeEclipsed(int)}).
+	 */
 	private void constrainMaxX(Placement placement, int pointIndex, int endIndex) {
+		int round = prepareCut();
+		int limitX = placement.getAbsoluteX() - 1;
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
 				continue;
@@ -576,16 +591,24 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			SimplePoint2D point = values.get(i);
 			if(point.getMinX() < placement.getAbsoluteX() && withinY(point.getMinY(), placement)) {
 				if(point.getMaxX() >= placement.getAbsoluteX()) {
-					point.setMaxX(placement.getAbsoluteX() - 1);
-					if(point.getArea() < minAreaLimit) {
+					point.setMaxX(limitX);
+					if(point.getArea() < minAreaLimit || isEclipsedAtMaxX(i, point, limitX, round)) {
 						values.flag(i);
+					} else {
+						cutRound[i] = round;
 					}
 				}
 			}
 		}
 	}
 
+	/**
+	 * Cut the points in front of the placement in place. A cut point is removed when another point contains it, as its copy is (see
+	 * {@linkplain #constrainMaxYWithCopy(Placement, int, int)} and {@linkplain #removeEclipsed(int)}).
+	 */
 	private void constrainMaxY(Placement placement, int pointIndex, int endIndex) {
+		int round = prepareCut();
+		int limitY = placement.getAbsoluteY() - 1;
 		for (int i = pointIndex; i < endIndex; i++) {
 			if(values.isFlag(i)) {
 				continue;
@@ -594,13 +617,89 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			SimplePoint2D point = values.get(i);
 			if(point.getMinY() < placement.getAbsoluteY() && withinX(point.getMinX(), placement)) {
 				if(point.getMaxY() >= placement.getAbsoluteY()) {
-					point.setMaxY(placement.getAbsoluteY() - 1);
-					if(point.getArea() < minAreaLimit) {
+					point.setMaxY(limitY);
+					if(point.getArea() < minAreaLimit || isEclipsedAtMaxY(i, point, limitY, round)) {
 						values.flag(i);
+					} else {
+						cutRound[i] = round;
 					}
 				}
 			}
 		}
+	}
+
+	/**
+	 * Whether a point which is not cut contains a point cut to the max x. Only a point which ends at the same x can: a point which ends further
+	 * to the right would be cut too, or overlap the placement or the support below it. Such a point is before the cut point, or right after it,
+	 * with the same minimum.
+	 */
+	private boolean isEclipsedAtMaxX(int index, SimplePoint2D point, int maxX, int round) {
+		Point2DFlagList values = this.values;
+		int[] cutRound = this.cutRound;
+		for (int j = 0; j < index; j++) {
+			SimplePoint2D other = values.get(j);
+			if(other.getMinX() > point.getMinX()) {
+				break;
+			}
+			if(other.getMaxX() == maxX && !values.isFlag(j) && cutRound[j] != round && other.eclipses(point)) {
+				return true;
+			}
+		}
+		for (int j = index + 1; j < values.size(); j++) {
+			SimplePoint2D other = values.get(j);
+			if(other.getMinX() != point.getMinX() || other.getMinY() != point.getMinY()) {
+				break;
+			}
+			// not cut yet, and with this max x it will not be
+			if(other.getMaxX() == maxX && !values.isFlag(j) && other.eclipses(point)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * As {@linkplain #isEclipsedAtMaxX(int, SimplePoint2D, int, int)}, for a point cut to the max y.
+	 */
+	private boolean isEclipsedAtMaxY(int index, SimplePoint2D point, int maxY, int round) {
+		Point2DFlagList values = this.values;
+		int[] cutRound = this.cutRound;
+		for (int j = 0; j < index; j++) {
+			SimplePoint2D other = values.get(j);
+			if(other.getMinX() > point.getMinX()) {
+				break;
+			}
+			if(other.getMaxY() == maxY && !values.isFlag(j) && cutRound[j] != round && other.eclipses(point)) {
+				return true;
+			}
+		}
+		for (int j = index + 1; j < values.size(); j++) {
+			SimplePoint2D other = values.get(j);
+			if(other.getMinX() != point.getMinX() || other.getMinY() != point.getMinY()) {
+				break;
+			}
+			// not cut yet, and with this max y it will not be
+			if(other.getMaxY() == maxY && !values.isFlag(j) && other.eclipses(point)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Start cutting points in place.
+	 *
+	 * @return the round, which marks the points cut in this add
+	 */
+	private int prepareCut() {
+		if(cutRound.length < values.size()) {
+			cutRound = new int[values.size() + 32];
+		}
+		if(++round == 0) {
+			Arrays.fill(cutRound, 0);
+			round = 1;
+		}
+		return round;
 	}
 
 	private boolean isEclipsedAt(int minX, int minY, int maxX, int maxY, int searchFrom) {
@@ -748,7 +847,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					SimplePoint2D copy = point.copy(limitX, point.getMaxY());
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -785,7 +884,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					SimplePoint2D copy = point.copy(point.getMaxX(), limitY);
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -864,7 +963,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -891,10 +990,13 @@ public class DefaultPointCalculator2D implements PointCalculator {
 								if(point3d.eclipses(point)) {
 									values.flag(i);
 
-									break;
+									continue limitLoop;
 								}
 							}
 						}
+					}
+					if(isEclipsedBySuccessorAtMaxX(i, point, placement.getAbsoluteX() - 1)) {
+						values.flag(i);
 					}
 				} else {
 					values.flag(i);
@@ -915,7 +1017,7 @@ public class DefaultPointCalculator2D implements PointCalculator {
 					}
 
 					// is the point now eclipsed by current points?
-					for (int j = 0; j < i - 1; j++) {
+					for (int j = 0; j < i; j++) {
 						if(values.isFlag(j)) {
 							continue;
 						}
@@ -942,10 +1044,13 @@ public class DefaultPointCalculator2D implements PointCalculator {
 								if(point3d.eclipses(point)) {
 									values.flag(i);
 
-									break;
+									continue limitLoop;
 								}
 							}
 						}
+					}
+					if(isEclipsedBySuccessorAtMaxY(i, point, placement.getAbsoluteY() - 1)) {
+						values.flag(i);
 					}
 
 				} else {
@@ -1021,21 +1126,77 @@ public class DefaultPointCalculator2D implements PointCalculator {
 			//    *---------------|--------------
 			//             
 
+			// as in the copying variant, a copy is compared with the earlier copies in its direction (the other new points, the moved
+			// points and the points cut in one direction, cannot contain it)
 			if(!isConstrainedAtMaxX(point, placement.getAbsoluteX() - 1)) {
 				SimplePoint2D copy = point.copy(placement.getAbsoluteX() - 1, point.getMaxY());
-				addXX.add(copy);
+				if(!isEclipsed(copy, addXX, startAddXX)) {
+					addXX.add(copy);
 
-				splitXX = true;
+					splitXX = true;
+				}
 			}
 			if(!isConstrainedAtMaxY(point, placement.getAbsoluteY() - 1)) {
 				SimplePoint2D copy = point.copy(point.getMaxX(), placement.getAbsoluteY() - 1);
-				addYY.add(copy);
+				if(!isEclipsed(copy, addYY, startAddYY)) {
+					addYY.add(copy);
 
-				splitYY = true;
+					splitYY = true;
+				}
 			}
 
 			values.flag(i);
 		}
+	}
+
+	/**
+	 * @return true if one of the points from the start index contains the point
+	 */
+	private static boolean isEclipsed(SimplePoint2D point, Point2DList points, int start) {
+		long area = point.getArea();
+		for (int j = start; j < points.size(); j++) {
+			SimplePoint2D other = points.get(j);
+			if(other.getArea() >= area && other.eclipses(point)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a point right after a point cut to the max x, with the same minimum, contains it. The points before it are compared already, and
+	 * a point after it which is cut does not count, as the copy of a point is only compared with the points before it; such a point does
+	 * not end at the max x yet.
+	 */
+	private boolean isEclipsedBySuccessorAtMaxX(int index, SimplePoint2D point, int maxX) {
+		Point2DFlagList values = this.values;
+		for (int j = index + 1; j < values.size(); j++) {
+			SimplePoint2D other = values.get(j);
+			if(other.getMinX() != point.getMinX() || other.getMinY() != point.getMinY()) {
+				return false;
+			}
+			if(other.getMaxX() == maxX && !values.isFlag(j) && other.eclipses(point)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * As {@linkplain #isEclipsedBySuccessorAtMaxX(int, SimplePoint2D, int)}, for a point cut to the max y.
+	 */
+	private boolean isEclipsedBySuccessorAtMaxY(int index, SimplePoint2D point, int maxY) {
+		Point2DFlagList values = this.values;
+		for (int j = index + 1; j < values.size(); j++) {
+			SimplePoint2D other = values.get(j);
+			if(other.getMinX() != point.getMinX() || other.getMinY() != point.getMinY()) {
+				return false;
+			}
+			if(other.getMaxY() == maxY && !values.isFlag(j) && other.eclipses(point)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private boolean isConstrainedAtMaxX(Point2D p, int maxX) {

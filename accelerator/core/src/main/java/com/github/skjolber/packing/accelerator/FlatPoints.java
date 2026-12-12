@@ -156,20 +156,22 @@ public final class FlatPoints {
 		return !(volumeAtZ(s, p, zz) < minVolume);
 	}
 
+	/**
+	 * Whether no remaining box can fit into a point which a placement cuts: its area or its volume is less than the limits (the smallest area
+	 * and the smallest volume of the remaining boxes). The same rule as the point calculator.
+	 */
+	private static boolean isBelowLimits(long area, long volume, long minArea, long minVolume) {
+		return area < minArea || volume < minVolume;
+	}
+
 	private static boolean isConstrainedAtMaxX(int[] s, int p, int maxX, long minArea, long minVolume) {
 		long areaAtMaxX = areaAtMaxX(s, p, maxX);
-		if(areaAtMaxX >= minArea) {
-			return false;
-		}
-		return areaAtMaxX * dz(s, p) < minVolume;
+		return isBelowLimits(areaAtMaxX, areaAtMaxX * dz(s, p), minArea, minVolume);
 	}
 
 	private static boolean isConstrainedAtMaxY(int[] s, int p, int maxY, long minArea, long minVolume) {
 		long areaAtMaxY = areaAtMaxY(s, p, maxY);
-		if(areaAtMaxY >= minArea) {
-			return false;
-		}
-		return areaAtMaxY * dz(s, p) < minVolume;
+		return isBelowLimits(areaAtMaxY, areaAtMaxY * dz(s, p), minArea, minVolume);
 	}
 
 	/** @return true if the candidate is contained by a point of the output which is not after it in x */
@@ -506,7 +508,7 @@ public final class FlatPoints {
 				int p = values + i * POINT_INTS;
 				if(s[flags + i] == 0 && placementY <= s[p + MIN_Y] && s[p + MIN_Y] <= placementEndY && placementZ <= s[p + MIN_Z] && s[p + MIN_Z] <= placementEndZ && placementX <= s[p + MAX_X]) {
 					long area = (placementX - s[p + MIN_X]) * (long)dy(s, p);
-					if(area >= minArea) {
+					if(!isBelowLimits(area, area * dz(s, p), minArea, minVolume)) {
 						s[copyX + i] = placementX - 1;
 					}
 					s[flags + i] = 1;
@@ -519,7 +521,7 @@ public final class FlatPoints {
 				if(s[flags + i] == 0 && s[p + MIN_Y] < placementY && placementY <= s[p + MAX_Y] && placementZ <= s[p + MIN_Z] && s[p + MIN_Z] <= placementEndZ && placementX <= s[p + MIN_X]
 						&& s[p + MIN_X] <= placementEndX) {
 					long area = (placementY - s[p + MIN_Y]) * (long)dx(s, p);
-					if(area >= minArea) {
+					if(!isBelowLimits(area, area * dz(s, p), minArea, minVolume)) {
 						s[copyY + i] = placementY - 1;
 					}
 					s[flags + i] = 1;
@@ -531,7 +533,9 @@ public final class FlatPoints {
 				int p = values + i * POINT_INTS;
 				if(s[flags + i] == 0 && s[p + MIN_Z] < placementZ && placementZ <= s[p + MAX_Z] && placementY <= s[p + MIN_Y] && s[p + MIN_Y] <= placementEndY && placementX <= s[p + MIN_X]
 						&& s[p + MIN_X] <= placementEndX) {
-					s[copyZ + i] = placementZ - 1;
+					if(!isBelowLimits(area(s, p), area(s, p) * (placementZ - s[p + MIN_Z]), minArea, minVolume)) {
+						s[copyZ + i] = placementZ - 1;
+					}
 					s[flags + i] = 1;
 				}
 			}
@@ -554,7 +558,7 @@ public final class FlatPoints {
 					}
 					if(s[p + MIN_Z] < placementZ) {
 						int copyMaxZ = placementZ - 1;
-						if(!(volumeAtMaxZ(s, p, copyMaxZ) < minVolume)) {
+						if(!isBelowLimits(area(s, p), volumeAtMaxZ(s, p, copyMaxZ), minArea, minVolume)) {
 							s[copyZ + i] = copyMaxZ;
 						}
 					}
