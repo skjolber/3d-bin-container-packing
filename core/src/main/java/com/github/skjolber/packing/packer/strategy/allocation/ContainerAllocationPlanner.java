@@ -21,6 +21,17 @@ import com.github.skjolber.packing.api.packager.strategy.PackagerSession;
  */
 public final class ContainerAllocationPlanner {
 
+	/**
+	 * The most steps of the search of {@link #canAllocate(PackagerSession, PackagerInterruptSupplier)}. The search is exponential in the
+	 * number of boxes (or groups): an order which fills the containers almost exactly may keep it busy for minutes or more, whereas the
+	 * searches of the random orders of the tests take a few hundred steps at most. The check only lets a packager give up early, so when the
+	 * budget is spent, the allocation is taken as possible, and the packager packs as without the check.
+	 */
+	static final long FEASIBLE_SEARCH_BUDGET = 100_000;
+
+	/** The result of a search for a feasible allocation which spent its budget: no allocation was found, and none was ruled out. */
+	private static final Allocation UNDECIDED = new Allocation(new int[0], 0);
+
 	enum Objective {
 		FEASIBLE,
 		FEWEST_CONTAINERS,
@@ -124,17 +135,21 @@ public final class ContainerAllocationPlanner {
 	private final int[] capacityIndexesByCostPerVolume;
 	private final int[] capacityIndexesByCostPerWeight;
 
+	private final long budget;
+
 	private Allocation best;
 	private long openedMinimumCost;
 	private long openedRemainingVolume;
 	private long openedRemainingWeight;
 	private int openedCount;
-	private int visits;
+	private long visits;
+	private boolean exhausted;
 
 	private ContainerAllocationPlanner(Objective objective, PackagerInterruptSupplier interrupt,
 			List<Unit> units, List<Capacity> capacities, int maxCount) {
 		this.objective = objective;
 		this.interrupt = interrupt;
+		this.budget = objective == Objective.FEASIBLE ? FEASIBLE_SEARCH_BUDGET : Long.MAX_VALUE;
 		this.units = units;
 		this.capacities = capacities.toArray(Capacity[]::new);
 		this.maxCount = maxCount;
@@ -159,6 +174,7 @@ public final class ContainerAllocationPlanner {
 		this.capacityIndexesByCostPerWeight = capacityIndexesByCostPer(this.capacities, false);
 	}
 
+	/** With {@link Objective#FEASIBLE}, the search has a budget, see {@link #FEASIBLE_SEARCH_BUDGET}; with the others, only the interrupt bounds it. */
 	static Allocation plan(PackagerSession session, Objective objective, boolean[] excluded,
 			PackagerInterruptSupplier interrupt) throws PackagerInterruptedException {
 		ContainerInventory calculator = session.getContainerInventory();
@@ -186,7 +202,8 @@ public final class ContainerAllocationPlanner {
 	/**
 	 * Returns true for sessions which do not expose their remaining items. This
 	 * keeps the check usable by custom sessions while production sessions receive
-	 * the full allocation test.
+	 * the full allocation test. Also returns true when the search takes more than
+	 * 100,000 steps: false means that no allocation exists.
 	 */
 	public static boolean canAllocate(PackagerSession session, PackagerInterruptSupplier interrupt)
 			throws PackagerInterruptedException {
@@ -291,6 +308,9 @@ public final class ContainerAllocationPlanner {
 		ContainerAllocationPlanner planner = new ContainerAllocationPlanner(objective, interrupt, units,
 				capacities, maxCount);
 		planner.search(0);
+		if(planner.best == null && planner.exhausted) {
+			return UNDECIDED;
+		}
 		return planner.best;
 	}
 
@@ -437,6 +457,10 @@ public final class ContainerAllocationPlanner {
 	}
 
 	private void search(int unitIndex) throws PackagerInterruptedException {
+		if(visits >= budget) {
+			exhausted = true;
+			return;
+		}
 		if((visits++ & 0x3ff) == 0 && interrupt.getAsBoolean()) {
 			throw new PackagerInterruptedException();
 		}
@@ -496,7 +520,7 @@ public final class ContainerAllocationPlanner {
 			openedRemainingWeights[i] = remainingWeight;
 			openedRemainingVolume += unit.volume;
 			openedRemainingWeight += unit.weight;
-			if(best != null && objective == Objective.FEASIBLE) {
+			if(exhausted || best != null && objective == Objective.FEASIBLE) {
 				return;
 			}
 		}
@@ -531,7 +555,7 @@ public final class ContainerAllocationPlanner {
 			openedRemainingWeight -= capacity.weight - unit.weight;
 			openedCount--;
 			available[i]++;
-			if(best != null && objective == Objective.FEASIBLE) {
+			if(exhausted || best != null && objective == Objective.FEASIBLE) {
 				return;
 			}
 		}
