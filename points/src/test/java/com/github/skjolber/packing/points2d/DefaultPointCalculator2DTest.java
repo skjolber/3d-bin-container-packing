@@ -1,6 +1,9 @@
 package com.github.skjolber.packing.points2d;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 
 import static com.github.skjolber.packing.points2d.assertj.SimplePoint2DAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,6 +22,8 @@ import com.github.skjolber.packing.ep.points2d.DefaultPointCalculator2D;
 import com.github.skjolber.packing.ep.points2d.Point2D;
 import com.github.skjolber.packing.ep.points2d.SimplePoint2D;
 import com.github.skjolber.packing.points.ValidatingPointCalculator2D;
+import com.github.skjolber.packing.test.ascii.ContainerAsciiArt;
+import com.github.skjolber.packing.test.ascii.FigureRecorder;
 
 public class DefaultPointCalculator2DTest {
 
@@ -1828,5 +1833,176 @@ public class DefaultPointCalculator2DTest {
 		assertThat(ep.getAll()).hasSize(1);
 		assertThat(ep.get(0)).isMin(7, 0);
 		assertIndexes(ep);
+	}
+
+	/**
+	 * A point which a placement cuts in place (the points are not copied, as in the fast largest area fit first packager) is removed if it is
+	 * now within a point before it, also the point just before it. The points are sorted by x, so that is where a point which is cut down to
+	 * (or within) its neighbour usually is.
+	 * <p>
+	 * Box A (x 1..2, y 0..2) leaves the point 0,0 - 0,8 left of it and, right after it, the point 0,3 - 11,8 above it. Box B (x 1..2, y 3..6) on
+	 * top of A cuts that point to x 0..0: 0,3 - 0,8, which is within the point before it. When the points are copied, the cut copy is removed, so
+	 * both get the same free points. The figure shows the boxes and the free points at their minimum corners, after B.
+	 */
+	@Test
+	public void testPointCutWithinThePreviousPointIsRemoved() {
+		DefaultPointCalculator2D inPlace = new DefaultPointCalculator2D(false, 16);
+		DefaultPointCalculator2D copying = new DefaultPointCalculator2D(true, 16);
+		inPlace.clearToSize(12, 9, 1);
+		copying.clearToSize(12, 9, 1);
+
+		inPlace.add(0, createStackPlacement(1, 0, 2, 2));
+		copying.add(0, createStackPlacement(1, 0, 2, 2));
+
+		assertThat(describe(inPlace)).containsExactly("0,0 - 0,8", "0,3 - 11,8", "3,0 - 11,8");
+
+		inPlace.add(1, createStackPlacement(1, 3, 2, 6));
+		copying.add(1, createStackPlacement(1, 3, 2, 6));
+
+		// <figure>
+		// y
+		// 8 .........................................................................
+		//   .                                                                       .
+		//   .                                                                       .
+		//   .                                                                       .
+		//   .                                                                       .
+		//   .1                                                                      .
+		// 6 .     ┌───────────┐                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │     B     │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		// 3 .     ├───────────┤                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │     A     │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .     │           │                                                     .
+		//   .0    │           │2                                                    .
+		// 0 ......└───────────┘......................................................
+		//   0     1           2                                                     11   x
+		// </figure>
+		FigureRecorder.record(ContainerAsciiArt.newBuilder()
+				.withPlacements(inPlace.getPlacements(), 12, 9, 1)
+				.withPoints(inPlace.getAll())
+				.withInclusiveCoordinates(true)
+				.withContainerOutline(true)
+				.build()
+				.top());
+
+		assertThat(describe(inPlace)).doesNotContain("0,3 - 0,8");
+		assertThat(describe(inPlace)).isEqualTo(describe(copying));
+	}
+
+	/**
+	 * The copying variant adds the copies of the points which a placement cuts after the moved points, so that there can be more new points
+	 * than points before the placement: here 17 new points from 14 (the last placement), more than the 16 which the list of new points
+	 * held, which then threw an {@link ArrayIndexOutOfBoundsException}. The points cut in place and the copied points stay the same.
+	 */
+	@Test
+	public void testMoreNewPointsThanPointsBeforeThePlacement() {
+		// point index, box dx and dy, then x and y
+		int[][] placements = {
+				{0, 3, 3, 8, 0},
+				{0, 3, 2, 5, 0},
+				{3, 3, 2, 11, 5},
+				{6, 4, 4, 15, 13},
+				{6, 4, 3, 11, 0},
+				{6, 3, 4, 14, 4},
+				{11, 1, 4, 19, 5},
+				{9, 2, 3, 0, 10}
+		};
+		DefaultPointCalculator2D inPlace = new DefaultPointCalculator2D(false, 16);
+		DefaultPointCalculator2D copying = new DefaultPointCalculator2D(true, 16);
+		inPlace.clearToSize(20, 17, 1);
+		copying.clearToSize(20, 17, 1);
+		for (int i = 0; i < placements.length; i++) {
+			int[] p = placements[i];
+			inPlace.add(p[0], createStackPlacement(p[3], p[4], p[3] + p[1] - 1, p[4] + p[2] - 1));
+			copying.add(p[0], createStackPlacement(p[3], p[4], p[3] + p[1] - 1, p[4] + p[2] - 1));
+
+			assertThat(describeWithSupports(copying)).as("after placement " + i).isEqualTo(describeWithSupports(inPlace));
+		}
+	}
+
+	/**
+	 * Random placements, at the corner of a free point or floating inside it, with random minimum area limits: the points cut in place and
+	 * the points copied are the same after every placement, with the same supports, in the same order.
+	 */
+	@Test
+	public void testPointsCutInPlaceAndCopiedAreTheSame() {
+		for (long seed = 0; seed < 500; seed++) {
+			Random random = new Random(seed);
+			DefaultPointCalculator2D inPlace = new DefaultPointCalculator2D(false, 64);
+			DefaultPointCalculator2D copying = new DefaultPointCalculator2D(true, 64);
+			int dx = 5 + random.nextInt(20);
+			int dy = 5 + random.nextInt(20);
+			inPlace.clearToSize(dx, dy, 1);
+			copying.clearToSize(dx, dy, 1);
+			List<String> history = new ArrayList<>();
+			for (int step = 0; step < 60 && !inPlace.isEmpty(); step++) {
+				if(random.nextInt(10) == 0) {
+					long area = random.nextInt(4);
+					inPlace.setMinimumAreaLimit(area);
+					copying.setMinimumAreaLimit(area);
+					history.add("limit area " + area);
+					if(inPlace.isEmpty()) {
+						break;
+					}
+				}
+				int index = random.nextInt(inPlace.size());
+				SimplePoint2D point = inPlace.get(index);
+				int boxDx = 1 + random.nextInt(Math.min(point.getDx(), 6));
+				int boxDy = 1 + random.nextInt(Math.min(point.getDy(), 6));
+				int x = point.getMinX();
+				int y = point.getMinY();
+				if(random.nextInt(3) == 0) {
+					// floating: not at the corner of the point
+					x += random.nextInt(point.getDx() - boxDx + 1);
+					y += random.nextInt(point.getDy() - boxDy + 1);
+				}
+				history.add("point " + index + ": box " + boxDx + "x" + boxDy + " at " + x + "," + y);
+				inPlace.add(index, createStackPlacement(x, y, x + boxDx - 1, y + boxDy - 1));
+				copying.add(index, createStackPlacement(x, y, x + boxDx - 1, y + boxDy - 1));
+
+				assertThat(describeWithSupports(inPlace)).as("seed " + seed + ", container " + dx + "x" + dy + ", after " + history)
+						.isEqualTo(describeWithSupports(copying));
+			}
+		}
+	}
+
+	/**
+	 * @return one line per point: the coordinates, then the x support and the y support, each as the range which it covers (or - for none)
+	 */
+	private static List<String> describeWithSupports(DefaultPointCalculator2D ep) {
+		List<String> points = new ArrayList<>();
+		for (int i = 0; i < ep.size(); i++) {
+			DefaultPoint2D p = (DefaultPoint2D)ep.get(i);
+			String xSupport = p.hasXSupport() ? p.getSupportedMinX() + ".." + p.getSupportedMaxX() : "-";
+			String ySupport = p.hasYSupport() ? p.getSupportedMinY() + ".." + p.getSupportedMaxY() : "-";
+			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY() + " x " + xSupport + " y " + ySupport);
+		}
+		return points;
+	}
+
+	/**
+	 * @return one line per point: the coordinates
+	 */
+	private static List<String> describe(DefaultPointCalculator2D ep) {
+		List<String> points = new ArrayList<>();
+		for (int i = 0; i < ep.size(); i++) {
+			SimplePoint2D p = ep.get(i);
+			points.add(p.getMinX() + "," + p.getMinY() + " - " + p.getMaxX() + "," + p.getMaxY());
+		}
+		return points;
 	}
 }
