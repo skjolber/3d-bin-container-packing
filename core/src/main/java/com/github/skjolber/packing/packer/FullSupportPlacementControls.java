@@ -20,13 +20,19 @@ import com.github.skjolber.packing.api.point.PointSource;
 
 public class FullSupportPlacementControls extends AbstractComparatorPlacementControls {
 
+	protected final StackSupportIndex supportIndex = createStackSupportIndex();
+
+	// the positions of the current point and rotation whose support is checked, see isFullySupportedAt(..)
+	private int[] checkedX = new int[16];
+	private int[] checkedY = new int[16];
+	private boolean[] checkedSupport = new boolean[16];
+	private int checkedPositions;
+
 	public FullSupportPlacementControls(BoxItemSource boxItems, PointControls pointControls,
 			PointCalculator pointCalculator, Container container, Stack stack, Order order,
 			PlacementComparator placementComparator, BoxItemComparator boxItemComparator) {
 		super(boxItems, pointControls, pointCalculator, container, stack, order, placementComparator, boxItemComparator);
 	}
-
-	protected final StackSupportIndex supportIndex = createStackSupportIndex();
 
 	/**
 	 * Create the index which the support of candidates is checked with. Called once, during construction: override to supply
@@ -62,8 +68,9 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 			
 			PointSource points = pointControls.getPoints(boxItem);
 
-			for (BoxStackValue stackValue : box.getStackValues()) {
-				for (Point point3d : points) {
+			// each point, then each rotation at it, as the load aware controls do
+			for (Point point3d : points) {
+				for (BoxStackValue stackValue : box.getStackValues()) {
 					if(stackValue.getArea() > point3d.getArea()) {
 						continue;
 					}
@@ -146,12 +153,13 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 			
 			PointSource points = pointControls.getPoints(boxItem);
 
-			for (BoxStackValue stackValue : box.getStackValues()) {
-				for (Point point3d : points) {
-					if(point3d.getMinZ() == 0) {
-						// on the floor: always fully supported at the point origin
-						continue;
-					}
+			// each point, then each rotation at it, as the load aware controls do
+			for (Point point3d : points) {
+				if(point3d.getMinZ() == 0) {
+					// on the floor: always fully supported at the point origin
+					continue;
+				}
+				for (BoxStackValue stackValue : box.getStackValues()) {
 					if(!point3d.fits3D(stackValue)) {
 						continue;
 					}
@@ -214,12 +222,6 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 		}
 		return result;
 	}
-
-	// the positions of the current point and rotation whose support is checked, see isFullySupportedAt(..)
-	private int[] checkedX = new int[16];
-	private int[] checkedY = new int[16];
-	private boolean[] checkedSupport = new boolean[16];
-	private int checkedPositions;
 
 	/**
 	 * Whether the box is fully supported at the position, for a position of the current point and rotation: the support of a

@@ -224,8 +224,9 @@ public class FullSupportFallbackReferenceTest {
 
 				PointSource points = pointControls.getPoints(boxItem);
 
-				for (BoxStackValue stackValue : box.getStackValues()) {
-					for (Point point3d : points) {
+				// each point, then each rotation at it, as the controls of the library do
+				for (Point point3d : points) {
+					for (BoxStackValue stackValue : box.getStackValues()) {
 						if(!point3d.fits3D(stackValue)) {
 							continue;
 						}
