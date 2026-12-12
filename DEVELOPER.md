@@ -69,7 +69,7 @@ PackagerResult result = packager.newResultBuilder()
     .withBoxItems(boxItems)
     .build();
 
-// A box which carries boxes of its own type only, up to two levels high. A load constraint of the box.
+// A box with only boxes of its own type touching its top, and at most two levels of boxes on top. A load constraint of the box.
 Box tray = Box.newBuilder()
     .withId("tray")
     .withSize(1, 1, 1)

@@ -120,9 +120,10 @@ public class BoxStackValue {
 		}
 
 		/**
-		 * Sets max levels of boxes allowed on top (the longest carried chain, not the total count),
-		 * and restricts them to be of the same type.
-		 * -1 means no limit on the levels, but still restricted to identical boxes.
+		 * Sets max levels of boxes allowed on top (the longest carried chain, not the total count, of boxes of any type,
+		 * as {@link #withMaxLoadBoxCount(int)}), and restricts the boxes touching the top to be of the same type: the same
+		 * {@link Box} (box items of one box are identical). Boxes higher up are not restricted by this stack value.
+		 * -1 means no limit on the levels, but still restricted to identical boxes on top.
 		 */
 		public T withMaxLoadIdenticalBoxCount(int count) {
 			this.maxLoadBoxCount = count;
@@ -131,7 +132,8 @@ public class BoxStackValue {
 		}
 
 		/**
-		 * Sets whether only identical boxes can be stacked on top.
+		 * Sets whether only identical boxes can be stacked on top: no box of another type (another {@link Box}; box items of
+		 * one box are identical) touches the top. Boxes higher up are not restricted by this stack value.
 		 * 
 		 * @param identicalOnly true if only identical boxes
 		 * @return this
@@ -295,8 +297,9 @@ public class BoxStackValue {
 	}
 
 	/**
-	 * Whether only boxes of the same type as this one may be stacked on top.
-	 * If true, any attempt to stack a different box type will violate the constraint.
+	 * Whether only boxes of the same type as this one may be stacked on top: no box of another type (another {@link Box}
+	 * than {@link #getBox()}; box items of one box are identical) touches the top. Boxes higher up are not restricted by it.
+	 * If true, any attempt to stack a different box type directly on it will violate the constraint.
 	 * If false, any box type can be stacked, up to the {@link #getMaxLoadBoxCount()} limit.
 	 * 
 	 * @return true if identical only

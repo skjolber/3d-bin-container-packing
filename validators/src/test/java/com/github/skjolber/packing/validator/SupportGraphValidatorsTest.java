@@ -50,22 +50,23 @@ public class SupportGraphValidatorsTest {
 	}
 
 	/**
-	 * A box reached through two paths is reported once (per constrained box).
+	 * A box of another type is reported for each identical-only box whose top it touches, and not for the identical-only box
+	 * below them, which it does not touch.
 	 *
 	 * <pre>
 	 *  z |
 	 *  3     +----------+
-	 *        |  other   |        ← not identical to X: one reason
+	 *        |  other   |        ← not identical to X: one reason for left, one for right
 	 *  2 +---+------+---+------+
-	 *    |    X     |    X     |
+	 *    |  X left  |  X right |
 	 *  1 +---+------+---+------+
-	 *        |  X (identical only)
+	 *        |  X (identical only), not touched by other
 	 *  0     +----------+
 	 *    0   5     10  15     20  x
 	 * </pre>
 	 */
 	@Test
-	void nonIdenticalBoxReachedThroughTwoPathsIsReportedOnce() {
+	void nonIdenticalBoxIsReportedForTheBoxesItTouches() {
 		BoxItem identical = new BoxItem(Box.newBuilder().withId("X").withSize(10, 10, 1).withWeight(1).withMaxLoadIdenticalBoxCount(-1).build());
 		BoxItem other = new BoxItem(Box.newBuilder().withId("other").withSize(10, 10, 1).withWeight(1).build());
 
@@ -77,10 +78,9 @@ public class SupportGraphValidatorsTest {
 		List<ValidatorResultReason> reasons = new ArrayList<>();
 		new IdenticalBoxOnlyLoadValidator().isValid(List.of(bottom, left, right, top), reasons);
 
-		// left and right are identical-only too, and carry the other box directly
-		assertThat(reasons).hasSize(3);
+		assertThat(reasons).hasSize(2);
 		assertThat(reasons).allMatch(reason -> reason instanceof NonIdenticalLoadBoxReason r && r.getOffendingPlacement() == top);
-		assertThat(reasons).filteredOn(reason -> ((NonIdenticalLoadBoxReason)reason).getConstrainedPlacement() == bottom).hasSize(1);
+		assertThat(reasons).extracting(reason -> ((NonIdenticalLoadBoxReason)reason).getConstrainedPlacement()).containsExactlyInAnyOrder(left, right);
 	}
 
 	/** Bricks of 2x1x1 of the same box item; odd rows are shifted by half a brick. */

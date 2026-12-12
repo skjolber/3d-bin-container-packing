@@ -195,8 +195,11 @@ Box box = Box.newBuilder()
     .build();
 ```
 
-Use `withMaxLoadIdenticalBoxCount(count)` to only allow boxes of the same type on top. The packagers
-detect the constraints and enforce them. When several limits are set, each of them is checked: no limit
+Use `withMaxLoadIdenticalBoxCount(count)` to only allow boxes of the same type on top: no box of another
+type (another `Box`; box items of one box are identical) touches the top of the box. Boxes higher up are not
+restricted by it (but a box of the same type on it, from `Box.Builder`, has the limit too). The count limits the
+levels of boxes on top, of any type, as `withMaxLoadBoxCount(count)`. The packagers detect the constraints
+and enforce them. When several limits are set, each of them is checked: no limit
 takes precedence over another. The pressure is the weight passed down through a contact divided by the
 area of the contact, so a box resting on a small part of the top presses harder than one covering all of it.
 A limit is zero or more, or -1 for no limit (the default): the builders refuse other negative values, and a
