@@ -36,7 +36,8 @@ import com.github.skjolber.packing.validator.stability.reasons.InsufficientSuppo
  * <li>Keeping boxes out of a part of the container is done with the obstacles of the container item. An obstacle which runs from the
  * floor to the roof is a column which no box can be placed in or over.
  * <li>A box which carries boxes of its own type only is a load constraint of the box: {@code withMaxLoadIdenticalBoxCount(count)}. The
- * boxes on top must be identical, and there are at most {@code count} levels of them (through all the boxes above; -1 for no limit).
+ * boxes touching its top must be identical (and as they have the limit too, so must the boxes on them), and there are at most
+ * {@code count} levels of boxes on top (through all the boxes above; -1 for no limit).
  * <li>A box which must be on the floor is a rule for which points are available to the box: point controls of the container item,
  * here for the box with a given id.
  * </ul>
@@ -375,10 +376,11 @@ class PlacementRulesExampleTest {
 				place(crate, 0, 0, 0), place(trays, 2, 0, 0), place(trays, 2, 0, 1), place(trays, 2, 0, 2), place(trays, 2, 0, 3), place(cup, 0, 0, 5));
 		PackagerResultAssert.assertThat(tower).isRejectedBy(validation(container, false, crate, trays, cup), ExcessiveLoadBoxCountReason.class);
 
-		// the cup on the second tray, in place of the third tray: it rests on trays which carry trays only
+		// the cup on the second tray, in place of the third tray: it touches the top of a tray (the first tray, below, is not
+		// touched by the cup, so only the second tray is reported)
 		PackagerResult cupOnTray = layout(container,
 				place(crate, 0, 0, 0), place(trays, 2, 0, 0), place(trays, 2, 0, 1), place(cup, 2, 0, 2), place(trays, 0, 0, 5), place(trays, 1, 0, 5));
-		PackagerResultAssert.assertThat(cupOnTray).isRejectedBy(validation(container, false, crate, trays, cup), NonIdenticalLoadBoxReason.class, NonIdenticalLoadBoxReason.class);
+		PackagerResultAssert.assertThat(cupOnTray).isRejectedBy(validation(container, false, crate, trays, cup), NonIdenticalLoadBoxReason.class);
 	}
 
 	/**
@@ -675,7 +677,7 @@ class PlacementRulesExampleTest {
 	}
 
 	/**
-	 * @param maxLoadIdenticalBoxCount the most levels of identical boxes on top of the tray, or -1 for no limit
+	 * @param maxLoadIdenticalBoxCount the most levels of boxes on top of the tray, or -1 for no limit
 	 * @return a tray, which carries identical boxes only
 	 */
 	private static Box tray(int maxLoadIdenticalBoxCount) {

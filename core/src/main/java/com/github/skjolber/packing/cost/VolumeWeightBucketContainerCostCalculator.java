@@ -18,6 +18,7 @@ public class VolumeWeightBucketContainerCostCalculator extends AbstractBucketWei
 		private long volume = -1L;
 		private String id;
 		private long fixedCost;
+		private long maximumWeight = Long.MAX_VALUE;
 
 		public Builder withFixedCost(long fixedCost) {
 			this.fixedCost = fixedCost;
@@ -41,6 +42,15 @@ public class VolumeWeightBucketContainerCostCalculator extends AbstractBucketWei
 
 		public Builder withVolume(long volume) {
 			this.volume = volume;
+			return this;
+		}
+
+		/**
+		 * @param maximumWeight the largest load weight which has a cost (inclusive); without it, one less than the end of the last bucket
+		 * @return this builder
+		 */
+		public Builder withMaximumWeight(long maximumWeight) {
+			this.maximumWeight = maximumWeight;
 			return this;
 		}
 
@@ -68,10 +78,11 @@ public class VolumeWeightBucketContainerCostCalculator extends AbstractBucketWei
 			Bucket last = buckets.get(buckets.size() - 1);
 
 			if(minimumVolumeWeight <= first.getMinWeight()) {
-				return new VolumeWeightBucketContainerCostCalculator(buckets, volume, id, fixedCost);
+				return new VolumeWeightBucketContainerCostCalculator(buckets, volume, id, fixedCost, maximumWeight);
 			}
 			if(minimumVolumeWeight >= last.getMaxWeight()) {
-				return new FixedContainerCostCalculator(last.getCost(), volume, id, fixedCost);
+				// every load is priced as the last bucket, up to its end
+				return new FixedContainerCostCalculator(last.getCost(), volume, id, fixedCost, Math.min(maximumWeight, last.getMaxWeight() - 1));
 			}
 
 			int index = 0;
@@ -86,11 +97,15 @@ public class VolumeWeightBucketContainerCostCalculator extends AbstractBucketWei
 				correctedBuckets.add(buckets.get(i));
 			}
 
-			return new VolumeWeightBucketContainerCostCalculator(correctedBuckets, volume, id, fixedCost);
+			return new VolumeWeightBucketContainerCostCalculator(correctedBuckets, volume, id, fixedCost, maximumWeight);
 		}
 	}
 
 	protected VolumeWeightBucketContainerCostCalculator(List<Bucket> buckets, long volume, String id, long fixedCost) {
 		super(buckets, volume, id, fixedCost);
+	}
+
+	protected VolumeWeightBucketContainerCostCalculator(List<Bucket> buckets, long volume, String id, long fixedCost, long maximumWeight) {
+		super(buckets, volume, id, fixedCost, maximumWeight);
 	}
 }

@@ -222,4 +222,53 @@ public class BoxTest {
 		assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(2, 2, 0).withWeight(1).build());
 		assertNotNull(Box.newBuilder().withSize(1, 1, 1).withWeight(1).build());
 	}
+
+	/**
+	 * A load limit is zero or more, or -1 for no limit: the builders refuse other negative values (and a pressure which
+	 * is not a number) when they build, naming the value.
+	 */
+	@Test
+	void builderRefusesNegativeLoadLimits() {
+		IllegalStateException e = assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadPressure(-0.5).build());
+		assertTrue(e.getMessage(), e.getMessage().contains("-0.5"));
+		assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadPressure(Double.NaN).build());
+		assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadPressure(Double.NEGATIVE_INFINITY).build());
+
+		e = assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadWeight(-5).build());
+		assertTrue(e.getMessage(), e.getMessage().contains("-5"));
+
+		e = assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadBoxCount(-2).build());
+		assertTrue(e.getMessage(), e.getMessage().contains("-2"));
+		assertThrows(IllegalStateException.class, () -> Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadIdenticalBoxCount(-2).build());
+
+		// no limit, and zero (nothing on top)
+		Box unlimited = Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadPressure(-1).withMaxLoadWeight(-1).withMaxLoadIdenticalBoxCount(-1).build();
+		assertFalse(unlimited.isMaxLoadPressure());
+		assertFalse(unlimited.isMaxLoadWeight());
+		assertFalse(unlimited.isMaxLoadBoxCount());
+		assertTrue(unlimited.isLoadIdenticalBoxOnly());
+		Box zero = Box.newBuilder().withSize(1, 1, 1).withWeight(1).withMaxLoadPressure(0).withMaxLoadWeight(0).withMaxLoadBoxCount(0).build();
+		assertTrue(zero.isMaxLoadPressure());
+		assertTrue(zero.isMaxLoadWeight());
+		assertTrue(zero.isMaxLoadBoxCount());
+	}
+
+	@Test
+	void stackValueBuilderRefusesNegativeLoadLimits() {
+		IllegalStateException e = assertThrows(IllegalStateException.class, () -> new BoxStackValue.Builder().withDimensions(1, 1, 1).withMaxLoadPressure(-0.5).build());
+		assertTrue(e.getMessage(), e.getMessage().contains("-0.5"));
+		assertThrows(IllegalStateException.class, () -> new BoxStackValue.Builder().withDimensions(1, 1, 1).withMaxLoadWeight(-5).build());
+		assertThrows(IllegalStateException.class, () -> new BoxStackValue.Builder().withDimensions(1, 1, 1).withMaxLoadBoxCount(-2).build());
+
+		// the stack values which the load box builder builds
+		Box.LoadBoxBuilder builder = new Box.LoadBoxBuilder().withWeight(1);
+		assertThrows(IllegalStateException.class, () -> builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadPressure(-0.5)));
+		assertThrows(IllegalStateException.class, () -> builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadPressure(Double.NaN)));
+		assertThrows(IllegalStateException.class, () -> builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadWeight(-5)));
+		assertThrows(IllegalStateException.class, () -> builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadBoxCount(-2)));
+		assertThrows(IllegalStateException.class, () -> builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadIdenticalBoxCount(-2)));
+
+		Box box = builder.withRotation(r -> r.withDimensions(1, 1, 1).withMaxLoadPressure(-1).withMaxLoadWeight(-1).withMaxLoadBoxCount(-1)).build();
+		assertFalse(box.isMaxLoad());
+	}
 }

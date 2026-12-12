@@ -21,8 +21,9 @@ import com.github.skjolber.packing.test.assertj.PackagerResultAssert;
  * {@code withMaxLoadIdenticalBoxCount(N)} on a box enforces two rules:
  * <ol>
  *   <li>Only boxes of the <em>same type</em> (same {@link Box} object) may
- *       be placed directly on top of it.</li>
- *   <li>The chain of same-type boxes above it may be at most {@code N} deep.</li>
+ *       touch its top (be placed directly on it). As they have the limit too,
+ *       so may only boxes of their type, and so on up.</li>
+ *   <li>The chain of boxes above it may be at most {@code N} deep.</li>
  * </ol>
  */
 public class PlainPackagerIdenticalBoxConstraintTest extends AbstractPackagerConstraintTest {

@@ -12,6 +12,12 @@ com.github.skjolber.packing.v4.ep.points3d.DefaultPointCalculator3D reference;
 ```
 
 The module has no code of its own: the build takes the released 4.x jars from Maven Central and relocates them.
+It uses 4.2.7, which has the same fixes to the free points as 5.2.3, so that the 2D points of the two versions are identical:
+a point which a placement cuts is removed when it is then within the point just before it, points cut in place and copied
+points are kept by the same rule for the minimum area and volume (a cut point below either limit is removed), and in 2D a
+point cut in place is handled exactly as its copy (4.2.6 has the first two). With 4.2.6, the 2D points cut in place differ;
+with 4.2.5, also the 3D coverage check fails where the test lowers the limits: 4.2.5 kept some cut points below one of the
+limits, which 5.x has dropped.
 
 To upgrade an application from 4.x to 5.x, see the [migration guide](../MIGRATION-v4-TO-v5.md); this module is for tests only.
 
@@ -24,8 +30,8 @@ Tests compare 5.x with 4.x on the same input: where 5.x is meant to behave as 4.
   of 4.x (and `PointCalculatorVersion4ComparisonIT` many more). Exact 3D point parity ended when the moved points got a
   canonical total order (see `CustomIntXComparator`): 4.x left the order of equal keys to a quicksort. The free space is
   identical, but may be tiled into different maximal points; a 4.x point can be covered by several 5.x points, not by one.
-  4.x points below the minimum area or volume limit in force are exempt, as no remaining box fits into them (4.x keeps some,
-  and 5.x may have dropped them: in 4,000 random sequences, 28 checks in 2 sequences, always below the limits).
+  4.x points below the minimum area or volume limit in force are exempt, as no remaining box fits into them (4.2.5 kept some
+  which 5.x dropped: in 4,000 random sequences, 28 checks in 2 sequences, always below the limits).
 - The brute force differential tests in `core` (package `packer.bruteforce.reference`) use the 4.x brute force search for a
   single container and its permutation and rotation iterator as the reference, through `Version4Reference`: the 5.x
   iterators must enumerate the same states, and the 5.x searches must find packings as good. `ReferenceGoldenMasterTest`
@@ -55,7 +61,7 @@ resolving to another version). To try another 4.x build, for example a snapshot 
 `mvn install` on the 4.x branch, edit the versions temporarily:
 
 ```sh
-sed -i 's|<version>4.2.5</version>|<version>4.2.5-SNAPSHOT</version>|' legacy/v4/pom.xml
+sed -i 's|<version>4.2.7</version>|<version>4.2.8-SNAPSHOT</version>|' legacy/v4/pom.xml
 ./mvnw -B -ntp -Dmaven.build.cache.enabled=false -pl points -am test
 ```
 

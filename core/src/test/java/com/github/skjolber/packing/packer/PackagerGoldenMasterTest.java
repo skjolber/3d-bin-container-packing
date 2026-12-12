@@ -84,7 +84,9 @@ public class PackagerGoldenMasterTest {
 	// weight and weight/pressure/count: re-recorded after recording boxes placed under boxes already there;
 	// all three: re-recorded when such boxes relieve the boxes below, as they are inserted first;
 	// all five: re-recorded when the load aware controls tried the rotations of a box outside and the points inside, as the
-	// other controls do, so that positions which tie are decided as without load limits)
+	// other controls do, so that positions which tie are decided as without load limits;
+	// plain and identical: re-recorded when that met the comparison of a point cut in place with the point just before it
+	// (below): seed 4 of plain and seed 1 of identical changed)
 	private static final long[] EXPECTED_PLAIN_LOAD_WEIGHT = {
 		-4282889131815524274L, -7593054383952631157L, 4808994045747826659L, 6330087534530794951L,
 		3306955663679692938L, 7475620767755938904L, 3067614420663008315L, -3040217094312516235L,
@@ -92,11 +94,12 @@ public class PackagerGoldenMasterTest {
 	};
 	private static final long[] EXPECTED_PLAIN_LOAD = {
 		-5135789173906255004L, 4540197402176115762L, -7755048539381512345L, 6330087534530794951L,
-		-2901085158396134754L, -1259437146061663058L, 3067614420663008315L, -5888320648292507378L,
+		1397301793211757902L, -1259437146061663058L, 3067614420663008315L, -5888320648292507378L,
 		1042620184816567544L, -3623455606717894161L, 2L, 1846996637522181389L,
 	};
+	// re-recorded when a free point which a placement cuts in place was also compared with the point just before it (seed 1 changed)
 	private static final long[] EXPECTED_PLAIN_LOAD_IDENTICAL = {
-		-5270661235118862813L, -3723677816721678509L, 8237927469926740951L, 6330087534530794951L,
+		-5270661235118862813L, 7339705909470485829L, 8237927469926740951L, 6330087534530794951L,
 		7200344719187717956L, 7475620767755938904L, -2022422831570499111L, 1527012625848595517L,
 		8650261768278845418L, 7488864105630536868L, 2L, 1838105719511303484L,
 	};

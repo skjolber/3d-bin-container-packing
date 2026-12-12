@@ -8,8 +8,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  * the 3D point calculator must cover the free space of version 4 (the union of the points; version 4 points below the limits in force are not required). Run with
  * {@code mvn -P slow-tests verify}.
  * <p>
- * How often the 3D points of the two differ in the free space, in the four configurations of 1,000 seeds each (4,000 sequences of up to 300 placements, 1.3 million checks, when this
- * was written): a free point of version 4 is not within a single point of this version in 51 checks (in 4 sequences). In 23 of those the union of the points of this version covers it
+ * How often the 3D points of the two differ in the free space, in the four configurations of 1,000 seeds each (4,000 sequences of up to 300 placements, 1.3 million checks, against
+ * 4.2.5 when this was written): a free point of version 4 is not within a single point of this version in 51 checks (in 4 sequences). In 23 of those the union of the points of this version covers it
  * (a different tiling of the same free space; 5 of the 23 with the limits met). In the other 28 checks (2 sequences, both mutable, i.e. {@code immutable=false}) part of the point
  * is in no point of this version, an uncovered cell is free, and the point is always below the limits in force, so no remaining box fits into it. None of the points of version 4
  * which meet the limits is lost.
