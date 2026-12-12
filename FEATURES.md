@@ -147,8 +147,10 @@ and container costs in [docs/container-costs.md](docs/container-costs.md).
 - Point and placement controls for packager-specific candidate-point and
   placement decisions.
 - Optional load constraints: supported weight (the total weight resting on a
-  box, through all levels above it), pressure, supported box count, and
-  identical-box-only stacking.
+  box, through all levels above it), pressure (at each contact with a box on
+  top), supported box count, and identical-box-only stacking (no box of another
+  `Box` touching the top). Each limit which is set is checked; none takes
+  precedence over another.
 - Insertion order: the placements of each container are in an order in which the
   boxes can be loaded, after the boxes they rest on and the boxes in their path
   from the container's opening (any, top, or a door at one end).
@@ -180,7 +182,7 @@ the packager. It covers, among other checks:
 - insertion order, groups inserted together, extraction order and container
   priority;
 - containment, box intersection and obstacles left empty;
-- weight, pressure, supported-count, and identical-supporter constraints;
+- weight, pressure, supported-count, and identical-box-only constraints;
 - stability and centre-of-gravity rules;
 - manifest rules;
 - interruption and diagnostic failure reasons.

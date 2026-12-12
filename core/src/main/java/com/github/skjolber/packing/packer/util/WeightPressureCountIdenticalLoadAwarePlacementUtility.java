@@ -6,43 +6,18 @@ import java.util.Map;
 import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Placement;
-import com.github.skjolber.packing.api.PlacementLoad;
 import com.github.skjolber.packing.api.Stack;
 
 /**
  * Utility for {@code WeightPressureCountIdenticalLoadAwarePlacementControls}:
  * validates weight, max-load pressure, max-load box-count, and the
- * identical-only stacking restriction.
+ * identical-only stacking restriction: no box of another {@link Box} touches the top of a
+ * placement in an identical-only rotation. Boxes higher up are not restricted by it.
  */
 public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends WeightPressureCountLoadAwarePlacementUtility {
 
-	/** The box of all boxes resting on the current candidate (placed under boxes already there), or null if none. */
-	protected Box carriedBox;
-	/** Whether the boxes resting on the current candidate are not all the same box. */
-	protected boolean carriedMixed;
-
 	public WeightPressureCountIdenticalLoadAwarePlacementUtility(Stack stack) {
 		super(stack);
-	}
-
-	/**
-	 * Add the boxes of {@code placement} and everything resting on it to {@link #carriedBox}.
-	 *
-	 * @return false if they are not all the same box
-	 */
-	private boolean collectCarriedBoxes(Placement placement) {
-		Box box = placement.getBox();
-		if(carriedBox == null) {
-			carriedBox = box;
-		} else if(carriedBox != box) {
-			return false;
-		}
-		for (PlacementLoad load : placement.getSupportees()) {
-			if(!collectCarriedBoxes(load.getPlacement())) {
-				return false;
-			}
-		}
-		return true;
 	}
 
 	@Override
@@ -52,8 +27,6 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 		resetReliefWeights();
 		supporteeHeight = 0;
 		Map<Placement, Integer> heights = null;
-		carriedBox = null;
-		carriedMixed = false;
 
 		for (int k = 0; k < pointSupportees.size(); k++) {
 			Placement candidate = pointSupportees.get(k);
@@ -77,6 +50,7 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 					return -1.0;
 				}
 			}
+			// the candidate would touch the top of the new box
 			if (sv.isLoadIdenticalBoxOnly()) {
 				if (candidate.getBox() != sv.getBox()) {
 					return -1.0;
@@ -88,9 +62,6 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 				heights = new IdentityHashMap<>();
 			}
 			supporteeHeight = Math.max(supporteeHeight, getStackHeight(candidate, heights));
-			if(!collectCarriedBoxes(candidate)) {
-				carriedMixed = true;
-			}
 			weight += effectiveWeight;
 		}
 
@@ -113,12 +84,9 @@ public class WeightPressureCountIdenticalLoadAwarePlacementUtility extends Weigh
 			if (!candidate.intersects2D(minX, maxX, minY, maxY)) {
 				continue;
 			}
-			if (candidate.getStackValue().isLoadIdenticalBoxOnly()) {
-				Box candidateBox = candidate.getStackValue().getBox();
-				// the boxes resting on the new box rest on the candidate too
-				if (candidateBox != box || carriedMixed || (carriedBox != null && carriedBox != candidateBox)) {
-					return false;
-				}
+			// the new box would touch the top of the candidate (the boxes resting on the new box do not)
+			if (candidate.getStackValue().isLoadIdenticalBoxOnly() && candidate.getBox() != box) {
+				return false;
 			}
 			if (!isWithinMaxLoadBoxCount(candidate, 1 + supporteeHeight)) {
 				return false;

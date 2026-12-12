@@ -229,6 +229,129 @@ public class PlainPackagerCombinedConstraintTest extends AbstractPackagerConstra
 	}
 
 	// -----------------------------------------------------------------------
+	// C-3b  Weight binds with pressure both active — pressure does not take precedence
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Both maxLoadWeight and maxLoadPressure are set, and the weight limit refuses a load which the
+	 * pressure limit allows: top (w=10) on bot is 10 &gt; maxLoadWeight=5, while its pressure is
+	 * 10/10 = 1 &le; maxLoadPressure=2. Both limits are checked, so top goes to a second container;
+	 * with the pressure limit alone, top is stacked on bot in one container.
+	 */
+	@Test
+	void weightBindsWhenPressureWouldAllow() {
+		Container c = container(2, 5, 2);
+		try (PlainPackager packager = PlainPackager.newBuilder().build()) {
+			Box bot = Box.newBuilder().withId("bot")
+					.withSize(2, 5, 1).withWeight(10)
+					.withMaxLoadWeight(5).withMaxLoadPressure(2.0)
+					.build();
+			Box top = Box.newBuilder().withId("top")
+					.withSize(2, 5, 1).withWeight(10).build();
+
+			PackagerResult result = packager.newResultBuilder()
+					.withContainerItem(new ContainerItem(c, 2))
+					.withMaxContainerCount(2)
+					.withBoxItems(List.of(new BoxItem(bot, 1), new BoxItem(top, 1)))
+					.build();
+			// <figure>
+			// container 1 of 2: container
+			//             /---------------|   y   z                         y                         z
+			//            /               /|       1 +---------------+       5 +---------------+       1 +---------------------------------------+
+			//           /               / | /       |               |         |               |         |                                       |
+			//          /               /  |/        |      bot      |         |               |         |                  bot                  |
+			//         /               /   | 5       |               |         |               |         |                                       |
+			//        /               /   /        0 +---------------+         |               |       0 +---------------------------------------+
+			//   z   /               /   /           0               2   x     |               |         0                                       5   y
+			//      /               /   /                                      |               |
+			//   | /               /   /                                       |               |
+			//   |/               /   /                                        |               |
+			// 1 |---------------|   /                                         |               |
+			//   |               |  /                                          |      bot      |
+			//   |      bot      | /                                           |               |
+			//   |               |/                                            |               |
+			// 0 |---------------|-- x                                         |               |
+			//   0               2                                             |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                               0 +---------------+
+			//                                                                 0               2   x
+			//
+			// container 2 of 2: container
+			//             /---------------|   y   z                         y                         z
+			//            /               /|       1 +---------------+       5 +---------------+       1 +---------------------------------------+
+			//           /               / | /       |               |         |               |         |                                       |
+			//          /               /  |/        |      top      |         |               |         |                  top                  |
+			//         /               /   | 5       |               |         |               |         |                                       |
+			//        /               /   /        0 +---------------+         |               |       0 +---------------------------------------+
+			//   z   /               /   /           0               2   x     |               |         0                                       5   y
+			//      /               /   /                                      |               |
+			//   | /               /   /                                       |               |
+			//   |/               /   /                                        |               |
+			// 1 |---------------|   /                                         |               |
+			//   |               |  /                                          |      top      |
+			//   |      top      | /                                           |               |
+			//   |               |/                                            |               |
+			// 0 |---------------|-- x                                         |               |
+			//   0               2                                             |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                                 |               |
+			//                                                               0 +---------------+
+			//                                                                 0               2   x
+			// </figure>
+			figure(result);
+
+			PackagerResultAssert.assertThat(result).isSuccess().hasContainerCount(2);
+
+			Box pressureOnly = Box.newBuilder().withId("bot")
+					.withSize(2, 5, 1).withWeight(10)
+					.withMaxLoadPressure(2.0)
+					.build();
+
+			PackagerResult pressureOnlyResult = packager.newResultBuilder()
+					.withContainerItem(new ContainerItem(c, 2))
+					.withMaxContainerCount(2)
+					.withBoxItems(List.of(new BoxItem(pressureOnly, 1), new BoxItem(top, 1)))
+					.build();
+			// <figure>
+			//             /---------------|       z                         y                         z
+			//            /               /|       2 +---------------+       5 +---------------+       2 +---------------------------------------+
+			//           /               / |         |               |         |               |         |                                       |
+			//          /               /  |         |      top      |         |               |         |                  top                  |
+			//         /               /   |   y     |               |         |               |         |                                       |
+			//        /               /   /|       1 +---------------+         |               |       1 +---------------------------------------+
+			//   z   /               /   / | /       |               |         |               |         |                                       |
+			//      /               /   /  |/        |      bot      |         |               |         |                  bot                  |
+			//   | /               /   /   | 5       |               |         |               |         |                                       |
+			//   |/               /   /   /        0 +---------------+         |               |       0 +---------------------------------------+
+			// 2 |---------------|   /   /           0               2   x     |               |         0                                       5   y
+			//   |               |  /   /                                      |      top      |
+			//   |      top      | /   /                                       |               |
+			//   |               |/   /                                        |               |
+			// 1 |---------------|   /                                         |               |
+			//   |               |  /                                          |               |
+			//   |      bot      | /                                           |               |
+			//   |               |/                                            |               |
+			// 0 |---------------|-- x                                         |               |
+			//   0               2                                             |               |
+			//                                                                 |               |
+			//                                                               0 +---------------+
+			//                                                                 0               2   x
+			// </figure>
+			figure(pressureOnlyResult);
+
+			PackagerResultAssert.assertThat(pressureOnlyResult).isSuccess().hasContainerCount(1);
+			PackagerResultAssert.assertThat(pressureOnlyResult).hasStackSize(0, 2);
+		}
+	}
+
+	// -----------------------------------------------------------------------
 	// C-4  Identical-only + box count — fourth box rejected by depth
 	// -----------------------------------------------------------------------
 

@@ -550,20 +550,19 @@ static inline bool canMoveZ(__global const int *s, int p, int zz, long minVolume
 	return !(volumeAtZ(s, p, zz) < minVolume);
 }
 
+// no remaining box fits into a cut point with less area or less volume than the limits: as FlatPoints and the point calculator
+static inline bool isBelowLimits(long a, long v, long minArea, long minVolume) {
+	return a < minArea || v < minVolume;
+}
+
 static inline bool isConstrainedAtMaxX(__global const int *s, int p, int maxX, long minArea, long minVolume) {
 	long a = areaAtMaxX(s, p, maxX);
-	if (a >= minArea) {
-		return false;
-	}
-	return a * dz(s, p) < minVolume;
+	return isBelowLimits(a, a * dz(s, p), minArea, minVolume);
 }
 
 static inline bool isConstrainedAtMaxY(__global const int *s, int p, int maxY, long minArea, long minVolume) {
 	long a = areaAtMaxY(s, p, maxY);
-	if (a >= minArea) {
-		return false;
-	}
-	return a * dz(s, p) < minVolume;
+	return isBelowLimits(a, a * dz(s, p), minArea, minVolume);
 }
 
 static bool isEclipsed(__global const int *s, int out, int count, int candidate) {
@@ -888,7 +887,7 @@ static int addPoint(__global const int *l, __global int *s, int base, int level,
 			int p = values + i * POINT_INTS;
 			if (s[flags + i] == 0 && placementY <= s[p + MIN_Y] && s[p + MIN_Y] <= placementEndY && placementZ <= s[p + MIN_Z] && s[p + MIN_Z] <= placementEndZ && placementX <= s[p + MAX_X]) {
 				long a = (placementX - s[p + MIN_X]) * (long)dy(s, p);
-				if (a >= minArea) {
+				if (!isBelowLimits(a, a * dz(s, p), minArea, minVolume)) {
 					s[copyX + i] = placementX - 1;
 				}
 				s[flags + i] = 1;
@@ -901,7 +900,7 @@ static int addPoint(__global const int *l, __global int *s, int base, int level,
 			if (s[flags + i] == 0 && s[p + MIN_Y] < placementY && placementY <= s[p + MAX_Y] && placementZ <= s[p + MIN_Z] && s[p + MIN_Z] <= placementEndZ && placementX <= s[p + MIN_X]
 					&& s[p + MIN_X] <= placementEndX) {
 				long a = (placementY - s[p + MIN_Y]) * (long)dx(s, p);
-				if (a >= minArea) {
+				if (!isBelowLimits(a, a * dz(s, p), minArea, minVolume)) {
 					s[copyY + i] = placementY - 1;
 				}
 				s[flags + i] = 1;
@@ -913,7 +912,9 @@ static int addPoint(__global const int *l, __global int *s, int base, int level,
 			int p = values + i * POINT_INTS;
 			if (s[flags + i] == 0 && s[p + MIN_Z] < placementZ && placementZ <= s[p + MAX_Z] && placementY <= s[p + MIN_Y] && s[p + MIN_Y] <= placementEndY && placementX <= s[p + MIN_X]
 					&& s[p + MIN_X] <= placementEndX) {
-				s[copyZ + i] = placementZ - 1;
+				if (!isBelowLimits(area(s, p), area(s, p) * (placementZ - s[p + MIN_Z]), minArea, minVolume)) {
+					s[copyZ + i] = placementZ - 1;
+				}
 				s[flags + i] = 1;
 			}
 		}
@@ -936,7 +937,7 @@ static int addPoint(__global const int *l, __global int *s, int base, int level,
 				}
 				if (s[p + MIN_Z] < placementZ) {
 					int copyMaxZ = placementZ - 1;
-					if (!(volumeAtMaxZ(s, p, copyMaxZ) < minVolume)) {
+					if (!isBelowLimits(area(s, p), volumeAtMaxZ(s, p, copyMaxZ), minArea, minVolume)) {
 						s[copyZ + i] = copyMaxZ;
 					}
 				}

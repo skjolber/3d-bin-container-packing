@@ -52,7 +52,10 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 	}
 
 	protected final long minimumWeight;
+	/** the end of the last bucket, exclusive */
 	protected final long maximumWeight;
+	/** the largest load weight which has a cost (inclusive): the lower of the maximum weight given and the end of the last bucket, less one */
+	protected final long maximumLoadWeight;
 
 	protected final long minimumCost;
 	protected final long maximumCost;
@@ -63,6 +66,13 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 	protected final long fixedCost;
 
 	protected AbstractBucketWeightContainerCostCalculator(List<Bucket> buckets, long volume, String id, long fixedCost) {
+		this(buckets, volume, id, fixedCost, Long.MAX_VALUE);
+	}
+
+	/**
+	 * @param maximumWeight the largest load weight which has a cost (inclusive), at most the end of the last bucket less one
+	 */
+	protected AbstractBucketWeightContainerCostCalculator(List<Bucket> buckets, long volume, String id, long fixedCost, long maximumWeight) {
 		if(buckets == null || buckets.isEmpty()) {
 			throw new IllegalArgumentException("Expected one or more buckets");
 		}
@@ -71,6 +81,9 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 		}
 		if(fixedCost < 0) {
 			throw new IllegalArgumentException("Fixed cost must be non-negative");
+		}
+		if(maximumWeight < 0) {
+			throw new IllegalArgumentException("Maximum weight must be non-negative");
 		}
 
 		List<Bucket> copy = new ArrayList<>(buckets);
@@ -82,9 +95,16 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 			}
 		}
 
+		long maximumLoadWeight = Math.min(maximumWeight, copy.get(copy.size() - 1).maxWeight - 1);
+
+		// the buckets which a load can reach: a load below the first bucket costs as the first bucket
 		long minCost = Long.MAX_VALUE;
 		long maxCost = Long.MIN_VALUE;
-		for(Bucket bucket : copy) {
+		for(int i = 0; i < copy.size(); i++) {
+			Bucket bucket = copy.get(i);
+			if(i > 0 && bucket.minWeight > maximumLoadWeight) {
+				break;
+			}
 			minCost = Math.min(minCost, bucket.cost);
 			maxCost = Math.max(maxCost, bucket.cost);
 		}
@@ -92,6 +112,7 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 		this.buckets = Collections.unmodifiableList(copy);
 		this.minimumWeight = copy.get(0).minWeight;
 		this.maximumWeight = copy.get(copy.size() - 1).maxWeight;
+		this.maximumLoadWeight = maximumLoadWeight;
 		this.minimumCost = Math.addExact(minCost, fixedCost);
 		this.maximumCost = Math.addExact(maxCost, fixedCost);
 		this.fixedCost = fixedCost;
@@ -103,8 +124,13 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 		return minimumWeight;
 	}
 
+	/**
+	 * @return the largest load weight which has a cost: the maximum weight given, or one less than the end of the last bucket (which is
+	 *         exclusive) if that is lower
+	 */
+	@Override
 	public long getMaximumWeight() {
-		return maximumWeight;
+		return maximumLoadWeight;
 	}
 
 	/**
@@ -152,8 +178,8 @@ public abstract class AbstractBucketWeightContainerCostCalculator implements Con
 
 	@Override
 	public long calculateCost(long weight) {
-		if(weight < 0 || weight >= maximumWeight) {
-			throw new IllegalArgumentException("Weight " + weight + " is outside supported range 0-" + maximumWeight + " for calculator id=" + id);
+		if(weight < 0 || weight > maximumLoadWeight) {
+			throw new IllegalArgumentException("Weight " + weight + " is outside supported range 0-" + maximumLoadWeight + " for calculator id=" + id);
 		}
 		if(weight < minimumWeight) {
 			return Math.addExact(buckets.get(0).cost, fixedCost);

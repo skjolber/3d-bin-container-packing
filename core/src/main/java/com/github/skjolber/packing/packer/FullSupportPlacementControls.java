@@ -26,7 +26,18 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 		super(boxItems, pointControls, pointCalculator, container, stack, order, placementComparator, boxItemComparator);
 	}
 
-	protected final StackSupportIndex supportIndex = new StackSupportIndex();
+	protected final StackSupportIndex supportIndex = createStackSupportIndex();
+
+	/**
+	 * Create the index which the support of candidates is checked with. Called once, during construction: override to supply
+	 * another index, for example one which counts or caches. As it runs before the constructor of a subclass, it must not read
+	 * the fields of the subclass.
+	 *
+	 * @return the support index
+	 */
+	protected StackSupportIndex createStackSupportIndex() {
+		return new StackSupportIndex();
+	}
 
 	public Placement getPlacement(int offset, int length) {
 		Placement result = null;
