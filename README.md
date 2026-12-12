@@ -3,7 +3,9 @@
 
 # 3d-bin-container-packing
 
-This library does 3D rectangular bin packing; it attempts to match a set of 3D items to one or more in a set of 3D containers. The result can be constrained to a maximum number of containers.
+This library does 3D rectangular bin packing; it attempts to match a set of 3D items to one or more in a set of 3D containers. The result can be constrained to a maximum number of containers. 
+
+Try the [live visualizer demo](https://skjolber.github.io/3d-bin-container-packing/demo/) for a quick overview.
 
 Projects using this library will benefit from:
 
@@ -18,8 +20,7 @@ with
     
 Bugs, feature suggestions and help requests can be filed with the [issue-tracker].
 
-See [FEATURES.md](FEATURES.md) for a capability overview, including which packager supports which
-feature (generated from the conformance tests), known limitations and non-goals.
+See [FEATURES.md](FEATURES.md) for a capability overview, including which packager supports which feature (generated from the conformance tests), known limitations and non-goals.
 
 ## Obtain
 The project is implemented in Java and built using [Maven]. The project is available on the central Maven repository.
