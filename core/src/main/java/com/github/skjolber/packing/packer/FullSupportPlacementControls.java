@@ -1,5 +1,7 @@
 package com.github.skjolber.packing.packer;
 
+import java.util.List;
+
 import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
@@ -17,13 +19,13 @@ import com.github.skjolber.packing.api.point.PointSource;
 
 public class FullSupportPlacementControls extends AbstractComparatorPlacementControls {
 
+	protected final StackSupportIndex supportIndex = createStackSupportIndex();
+
 	public FullSupportPlacementControls(BoxItemSource boxItems, PointControls pointControls,
 			PointCalculator pointCalculator, Container container, Stack stack, Order order,
 			PlacementComparator placementComparator, BoxItemComparator boxItemComparator) {
 		super(boxItems, pointControls, pointCalculator, container, stack, order, placementComparator, boxItemComparator);
 	}
-
-	protected final StackSupportIndex supportIndex = createStackSupportIndex();
 
 	/**
 	 * Create the index which the support of candidates is checked with. Called once, during construction: override to supply
@@ -113,11 +115,18 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 		return getFullySupportedPlacement(offset, length);
 	}
 
+	/**
+	 * Try the positions within each point where the box rests on a single placement below: the corner of that placement, moved
+	 * into the point. A candidate is compared first, and its support is checked only if it would be selected, as in the first
+	 * pass. Two placements below never give the same position (both would have to be under it), so no support is checked
+	 * twice for a point and rotation.
+	 */
 	protected Placement getFullySupportedPlacement(int offset, int length) {
 		
 		Placement result = null;
 		// try placing boxes within points
 		// pick the points where an underlying placement exists.
+		List<Placement> placements = stack.getPlacements();
 		
 		for (int i = offset; i < offset + length; i++) {
 			BoxItem boxItem = boxItems.get(i);
@@ -139,6 +148,10 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 
 			// each point, then each rotation at it, as the load aware controls do
 			for (Point point3d : points) {
+				if(point3d.getMinZ() == 0) {
+					// on the floor: always fully supported at the point origin
+					continue;
+				}
 				for (BoxStackValue stackValue : box.getStackValues()) {
 					if(!point3d.fits3D(stackValue)) {
 						continue;
@@ -155,16 +168,10 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 					int minMaxX = point3d.getMinX() + stackValue.getDx() - 1;
 					int minMaxY = point3d.getMinY() + stackValue.getDy() - 1;
 
-					if(z < 0) {
-						// on the floor: always fully supported at the point origin
-						continue;
-					}
-					
-					for (Placement candidate : stack.getPlacements()) {
-						if (candidate.getAbsoluteEndZ() != z) {
-							continue;
-						}
-						
+					// the placements with their top at z, in stack order
+					for (int k = supportIndex.getFirstWithEndZ(placements, z); k < supportIndex.size() && supportIndex.getEndZ(k) == z; k++) {
+						Placement candidate = supportIndex.getPlacement(k);
+
 						if(candidate.getAbsoluteX() > minX || candidate.getAbsoluteEndX() < minMaxX) {
 							continue;
 						}
@@ -182,12 +189,15 @@ public class FullSupportPlacementControls extends AbstractComparatorPlacementCon
 							y = point3d.getMinY();
 						}
 						
-						if(!supportIndex.isFullSupport(stack.getPlacements(), x, y, point3d.getMinZ(), stackValue) ) {
+						Placement placement = createPlacement(boxItem, stackValue, point3d.getIndex(), x, y, point3d.getMinZ());
+						if(result != null && placementComparator.compare(result, placement) >= 0) {
+							recyclePlacement(placement);
 							continue;
 						}
-						
-						Placement placement = createPlacement(boxItem, stackValue, point3d.getIndex(), x, y, point3d.getMinZ());
-						
+						if(!supportIndex.isFullSupport(placements, x, y, point3d.getMinZ(), stackValue)) {
+							recyclePlacement(placement);
+							continue;
+						}
 						result = selectPlacement(result, placement);
 					}
 				} 
