@@ -468,7 +468,7 @@ deployments:
   owners:
   - ./skills/maven
   active_owner: ./skills/maven
-  content_hash: sha256:8e035797d093bb611e6b58c174ed56a30789c884ebba96b89d0a4a1216587b6d
+  content_hash: sha256:77e8e06348759d5175b33330469433514a6cf9a1e52f594c5ae94c5a6bba2462
 - kind: project-relative
   target: copilot
   value: .agents/skills/review-and-refactor
