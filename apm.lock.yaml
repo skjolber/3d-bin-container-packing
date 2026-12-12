@@ -12,10 +12,10 @@ dependencies:
   - .agents/skills/maven
   - .agents/skills/maven/SKILL.md
   deployed_file_hashes:
-    .agents/skills/maven/SKILL.md: sha256:8e035797d093bb611e6b58c174ed56a30789c884ebba96b89d0a4a1216587b6d
+    .agents/skills/maven/SKILL.md: sha256:77e8e06348759d5175b33330469433514a6cf9a1e52f594c5ae94c5a6bba2462
   source: local
   local_path: ./skills/maven
-  content_hash: sha256:fe05ca52d480fd6dda7f2ad15ed83bbb380357c723f6c74789629643c6d1c1d8
+  content_hash: sha256:e6b9852c8eec1e753fefa0aed80da21a7a8b38d01b84bfd2f2b7c0c4536566b8
 - repo_url: bluuewhale/auto-optimize
   name: auto-optimize
   host: github.com
