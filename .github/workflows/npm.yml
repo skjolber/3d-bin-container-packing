@@ -8,6 +8,8 @@ on:
     branches: [ '**' ]
     paths:
       - 'visualizer/viewer/**'
+      - 'visualizer/instructions/**'
+      - '.github/workflows/npm.yml'
 
 jobs:
   build:
@@ -30,4 +32,14 @@ jobs:
           npm test -- --watchAll=false
       - run: |
           cd visualizer/viewer
+          npm run build
+      # the packing instructions: its tests read files of the viewer
+      - run: |
+          cd visualizer/instructions
+          npm ci
+      - run: |
+          cd visualizer/instructions
+          npm test -- --watchAll=false
+      - run: |
+          cd visualizer/instructions
           npm run build

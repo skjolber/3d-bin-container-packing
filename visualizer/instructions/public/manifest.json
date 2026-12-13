@@ -1,0 +1,8 @@
+{
+  "short_name": "Packing instructions",
+  "name": "3D Bin Container Packing Instructions",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff"
+}

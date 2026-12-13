@@ -25,12 +25,9 @@ Interactive 3D front-end for visualising packing results. Renders packed contain
 - `src/utils.ts`: load calculations
 - `src/colorModes.ts`: colour modes (box item, group, support, load, extraction order, container priority), without three.js imports
 - `src/orientation.ts`: which side of a box is up, as a person is told (the opposite of `sidesDown` of a box in the JSON: the labels of the surfaces of its rotation), without three.js imports
-- `src/instructions.ts`: packing instructions as data: the steps of a result per container, the products and their codes, how difficult each step is for a person and why (`getInstructions`), which steps get a picture of their own and which are shown together (`getBlocks`), and pages and panel grids; without three.js imports
-- `src/InstructionsView.js`: the packing instructions on screen, at `?view=instructions` (with `&scenario=id`, `&panels=n`, `&step=n`): the product list, pages of pictures, one step alone (double click a box) and the page navigation
-- `src/instructionsScene.ts`: the three.js side of that view: one canvas drawn once per picture, product pictures and vendor names on the boxes, the boxes around a step moved apart with arrows, picking; no unit tests
-- `src/pictureFit.ts`: where a figure goes in a picture with text in a corner; without three.js imports
 - `src/ResultSummaryView.js`: result summary, validation and colour mode panel
 - `src/setupProxy.js`: serves `public/assets/containers.json` without caching
+- `src/model.ts` and `src/orientation.ts` are copied to `visualizer/instructions/src` (a test there fails when they differ): after changing one, copy it
 
 ## Input Data Format
 The JSON written by `visualizer/packaging` (`DefaultPackagingResultVisualizerFactory`). `src/fixtures/containers.json` is a sample

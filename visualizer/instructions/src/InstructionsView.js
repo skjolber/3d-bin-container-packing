@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { DETAILS, Detail, getBlocks, getGrid, getInstructions, getNotes, getPages, getProductLabel } from "./instructions";
 import { InstructionsScene, getProductColor, isPictureAddress } from "./instructionsScene";
 import { parsePackagings } from "./model";
-import { getFileError, getFormatWarning } from "./demo";
-import { http } from "./utils";
+import { getFileError, getFormatWarning, http } from "./file";
 
 const CONTAINERS = process.env.PUBLIC_URL + "/assets/containers.json";
-const SCENARIOS = process.env.PUBLIC_URL + "/scenarios/";
+// the examples of the demo: beside the page, or where REACT_APP_SCENARIOS tells (the demo has them with its viewer)
+const SCENARIOS = process.env.REACT_APP_SCENARIOS || process.env.PUBLIC_URL + "/scenarios/";
 
 const PANELS = [1, 2, 4, 6, 8, 12];
 
@@ -46,7 +46,7 @@ function getTitle(block) {
  * Packing instructions: the steps of a container as pictures, a number of them on the page at a time. The steps which
  * are difficult for a person get a picture of their own; the others are shown together (see instructions.ts).
  *
- * Address: ?view=instructions, with &scenario=id for a scenario of the demo (scenarios/id.json) instead of
+ * Address: &scenario=id for a scenario of the demo (scenarios/id.json) instead of
  * assets/containers.json, &panels=n for the pictures per page, and &step=n for a step of the first container alone.
  */
 function InstructionsView() {
@@ -293,7 +293,7 @@ function InstructionsView() {
             {instructions && !instructions.loadable && (
                 <div style={{ padding: "4px 10px", color: "#b26a00" }}>The boxes of this result are not known to be in an order in which they can be loaded: a step may not be possible after the steps before it.</div>
             )}
-            {packaging && packaging.valid === false && <div style={{ padding: "4px 10px", color: "#c62828" }}>This result is not valid (see the viewer).</div>}
+            {packaging && packaging.valid === false && <div style={{ padding: "4px 10px", color: "#c62828" }}>This result is not valid (the viewer shows why).</div>}
             <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
                 <div style={{ width: "230px", flexShrink: 0, overflowY: "auto", borderRight: "1px solid #ccc", padding: "8px 10px" }}>
                     <b>Products</b>

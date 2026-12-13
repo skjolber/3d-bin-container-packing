@@ -4,7 +4,8 @@ import { Detail, Difficulty, ReasonCode, getBlocks, getGrid, getInstructions, ge
 import { Box, Container, Packaging, Point, StackPlacement, parsePackagings } from './model';
 
 // written by DefaultPackagingResultVisualizerFactoryTest in visualizer/packaging
-const sample = require('./fixtures/containers.json');
+// the file which the Java tests write for the viewer
+const sample = require('../../viewer/src/fixtures/containers.json');
 
 interface BoxOptions {
   sidesDown? : Array<string>;

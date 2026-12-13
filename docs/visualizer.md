@@ -2,7 +2,7 @@
 
 There is a simple output [visualizer](../visualizer) included in this project, based of [three.js](https://threejs.org/).
 
-This visualizer is intended as a tool for developing better algorithms. A first view of [packing instructions](#packing-instructions) for a person is included; it is experimental.
+This visualizer is intended as a tool for developing better algorithms. An application of its own shows a result as [packing instructions](#packing-instructions) for a person; it is experimental.
 
 ## Online demo
 
@@ -102,8 +102,18 @@ The demo's [loading order](https://skjolber.github.io/3d-bin-container-packing/d
 
 ## Packing instructions
 
-Experimental: add `?view=instructions` to the address of the viewer, for example `http://localhost:3000/?view=instructions`, for the result as instructions
-for the person who packs. It reads the same file as the viewer (or `&scenario=id` for an example of the demo, or a file opened with "Open file…").
+Experimental: `visualizer/instructions` is an application of its own, beside the viewer, which shows a result as instructions for the person who packs.
+It reads the same files as the viewer. Run it as the viewer:
+
+```sh
+cd visualizer/instructions
+npm install
+npm start
+```
+
+It shows `public/assets/containers.json` of its own folder (copy the file which the tests write for the viewer there), a file opened with "Open file…", or
+with `?scenario=id` an example of the demo. In the [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/instructions/?scenario=loading-order)
+it is under `instructions/`.
 
  * **Products**: the boxes of the same box item are one product, with a letter code and a colour, listed to the left with name, size and count. A click on a
    product goes to the page where it is placed.
@@ -111,9 +121,9 @@ for the person who packs. It reads the same file as the viewer (or `&scenario=id
    before it, a product about the size of another, a box which rests on part of its bottom; a box which is not against a wall or another box, or which goes
    under another, gets a picture of its own. Easy steps of a few products are shown together in one picture. "show" selects every step, notes and pictures, or
    pictures only.
- * **Pages**: 1, 2, 4, 6, 8 or 12 pictures per page (`&panels=n`); the boxes placed before a picture are pale. The bar below the pictures, or `a`/`d`, the
+ * **Pages**: 1, 2, 4, 6, 8 or 12 pictures per page (`panels=n` in the address); the boxes placed before a picture are pale. The bar below the pictures, or `a`/`d`, the
    arrows, page up/down and space, change the page. Drag to rotate all the pictures, the wheel enlarges them.
- * **One step alone**: a double click on a box (or `&step=n`) shows its step over the whole page, with the boxes around it moved apart and arrows to where
+ * **One step alone**: a double click on a box (or `step=n` in the address) shows its step over the whole page, with the boxes around it moved apart and arrows to where
    they are. `Esc` or a double click on the box returns to the pages.
  * **Pictures and vendors**: a box with the properties `image` (the address of a picture, `http(s)://` or `data:image/`) and `vendor`
    (`DefaultPackagingResultVisualizerFactory.IMAGE_PROPERTY` and `VENDOR_PROPERTY`) is written with them to the file; the view shows the picture and the name

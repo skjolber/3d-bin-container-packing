@@ -1,6 +1,7 @@
 # Builds and deploys the GitHub Pages site: the project page (the README and docs, rendered by Jekyll as the branch
 # build did before) and, under /demo/, the online demo: the viewer (visualizer/viewer) with the scenarios written by
-# DemoScenariosExport (visualizer/packaging), built from the same commit.
+# DemoScenariosExport (visualizer/packaging), and under /demo/instructions/ the packing instructions
+# (visualizer/instructions), built from the same commit.
 #
 # Every branch builds the site (the artifact github-pages, which can be downloaded and inspected); master deploys it.
 # The repository's Pages source must be "GitHub Actions" (Settings, Pages).
@@ -54,6 +55,18 @@ jobs:
         npm ci
         npm test -- --watchAll=false
         npm run build
+    # under instructions/ of the demo, with the scenarios of the viewer beside it
+    - name: Build the packing instructions
+      working-directory: visualizer/instructions
+      env:
+        REACT_APP_SCENARIOS: ../scenarios/
+        PUBLIC_URL: .
+      run: |
+        npm ci
+        npm test -- --watchAll=false
+        npm run build
+        cp -r build ../viewer/build/instructions
+        test -s ../viewer/build/instructions/index.html
     - uses: actions/upload-artifact@v7
       with:
         name: demo

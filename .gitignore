@@ -1,5 +1,6 @@
 jmh/dependency-reduced-pom.xml
 visualizer/viewer/public/assets/containers.json
+visualizer/instructions/public/assets/containers.json
 # written by tests run with another working directory
 /viewer/
 .idea
@@ -95,3 +96,4 @@ apm_modules/
 
 # written by DemoScenariosExport, for the online demo
 visualizer/viewer/public/scenarios/
+visualizer/instructions/public/scenarios/

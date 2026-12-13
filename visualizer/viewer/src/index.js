@@ -1,16 +1,12 @@
 import React from "react";
 import { createRoot } from 'react-dom/client';
 import ThreeScene from "./ThreeScene";
-import InstructionsView from "./InstructionsView";
 import "./styles.css";
-
-// ?view=instructions: the packing instructions, instead of the viewer
-const instructions = new URLSearchParams(window.location.search).get("view") === "instructions";
 
 function App() {
   return (
     <div className="App">
-      {instructions ? <InstructionsView /> : <ThreeScene />}
+      <ThreeScene />
     </div>
   );
 }
