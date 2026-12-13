@@ -49,7 +49,11 @@ class DefaultPackagingResultVisualizerFactoryTest {
 	}
 
 	private static Container sampleContainer(long maxLoadWeightOfA) {
-		Box a = Box.newBuilder().withId("A").withDescription("base").withSize(1, 1, 1).withWeight(2).withMaxLoadWeight(maxLoadWeightOfA).build();
+		// A: with a picture and a vendor, as a product of a web shop has
+		Box a = Box.newBuilder().withId("A").withDescription("base").withSize(1, 1, 1).withWeight(2).withMaxLoadWeight(maxLoadWeightOfA)
+				.withProperty(DefaultPackagingResultVisualizerFactory.IMAGE_PROPERTY, java.net.URI.create("https://example.com/base.png"))
+				.withProperty(DefaultPackagingResultVisualizerFactory.VENDOR_PROPERTY, "Acme")
+				.build();
 		Box b = Box.newBuilder().withId("B").withSize(1, 1, 1).withWeight(3).withMaxLoadBoxCount(1).build();
 		Box c = Box.newBuilder().withId("C").withSize(2, 1, 1).withWeight(4).build();
 		BoxItem itemA = new BoxItem(a);
@@ -82,6 +86,21 @@ class DefaultPackagingResultVisualizerFactoryTest {
 		assertThat(Files.readString(SAMPLE.toPath(), StandardCharsets.UTF_8))
 				.as("JSON format changed: update the viewer, then regenerate %s with -Dvisualizer.updateSample=true", SAMPLE)
 				.isEqualTo(json);
+	}
+
+	@Test
+	void tellsThePictureAndTheVendorOfTheProduct() {
+		PackagingResultVisualizer result = new DefaultPackagingResultVisualizerFactory(false).visualize(List.of(sampleContainer()));
+		List<StackPlacementVisualizer> placements = result.getContainers().get(0).getStack().getPlacements();
+
+		BoxVisualizer a = (BoxVisualizer)placements.get(0).getStackable();
+		assertThat(a.getImage()).isEqualTo("https://example.com/base.png");
+		assertThat(a.getVendor()).isEqualTo("Acme");
+
+		// B has neither property
+		BoxVisualizer b = (BoxVisualizer)placements.get(1).getStackable();
+		assertThat(b.getImage()).isNull();
+		assertThat(b.getVendor()).isNull();
 	}
 
 	@Test

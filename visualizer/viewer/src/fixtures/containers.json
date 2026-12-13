@@ -40,7 +40,9 @@
             "maxLoadPressure" : null,
             "maxLoadBoxCount" : null,
             "maxLoadIdenticalOnly" : null,
-            "sidesDown" : [ "BOTTOM" ]
+            "sidesDown" : [ "BOTTOM" ],
+            "image" : "https://example.com/base.png",
+            "vendor" : "Acme"
           },
           "points" : [ {
             "x" : 0,
@@ -84,7 +86,9 @@
             "maxLoadPressure" : null,
             "maxLoadBoxCount" : 1,
             "maxLoadIdenticalOnly" : null,
-            "sidesDown" : [ "BOTTOM" ]
+            "sidesDown" : [ "BOTTOM" ],
+            "image" : null,
+            "vendor" : null
           },
           "points" : [ {
             "x" : 0,
@@ -121,7 +125,9 @@
             "maxLoadPressure" : null,
             "maxLoadBoxCount" : null,
             "maxLoadIdenticalOnly" : null,
-            "sidesDown" : [ "BOTTOM" ]
+            "sidesDown" : [ "BOTTOM" ],
+            "image" : null,
+            "vendor" : null
           },
           "points" : [ ],
           "supportedArea" : 2,

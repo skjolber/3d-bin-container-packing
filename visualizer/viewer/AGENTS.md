@@ -27,6 +27,7 @@ Interactive 3D front-end for visualising packing results. Renders packed contain
 - `src/orientation.ts`: which side of a box is up, as a person is told (the opposite of `sidesDown` of a box in the JSON: the labels of the surfaces of its rotation), without three.js imports
 - `src/ResultSummaryView.js`: result summary, validation and colour mode panel
 - `src/setupProxy.js`: serves `public/assets/containers.json` without caching
+- `src/model.ts` and `src/orientation.ts` are copied to `visualizer/instructions/src` (a test there fails when they differ): after changing one, copy it
 
 ## Input Data Format
 The JSON written by `visualizer/packaging` (`DefaultPackagingResultVisualizerFactory`). `src/fixtures/containers.json` is a sample

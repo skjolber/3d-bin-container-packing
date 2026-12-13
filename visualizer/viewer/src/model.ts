@@ -69,6 +69,10 @@ export class Box extends Stackable {
      * undefined when the file does not tell (written by an earlier version, or a rotation without sides).
      */
     sidesDown?: Array<string>;
+    /** Address of a picture of the product, for example from a web shop; undefined without one. */
+    image?: string;
+    /** Who makes or sells the product, for example the vendor of a web shop; undefined without one. */
+    vendor?: string;
 
     constructor(name : string, id : string, step: number, dx : number, dy : number, dz: number,
                 weight: number,
@@ -286,6 +290,8 @@ export function parsePackaging(json : any) : Packaging {
                 box.containerPriority = stackable.containerPriority ?? undefined;
                 box.extractionOrder = stackable.extractionOrder ?? undefined;
                 box.sidesDown = Array.isArray(stackable.sidesDown) ? stackable.sidesDown : undefined;
+                box.image = typeof stackable.image === "string" && stackable.image ? stackable.image : undefined;
+                box.vendor = typeof stackable.vendor === "string" && stackable.vendor ? stackable.vendor : undefined;
 
                 var stackPlacement = new StackPlacement(box, placement.step, placement.x, placement.y, placement.z, points);
                 stackPlacement.supportedArea = placement.supportedArea ?? 0;

@@ -55,6 +55,15 @@ public class DefaultPackagingResultVisualizerFactory extends AbstractPackagingRe
 
 	private static final Logger LOGGER = Logger.getLogger(DefaultPackagingResultVisualizerFactory.class.getName());
 
+	/**
+	 * The box property ({@code Box.Builder.withProperty(..)}) with the address of a picture of the product, as text or a {@link java.net.URI}; for
+	 * example the image of a product or variant in a web shop. The viewer shows it with the product in the packing instructions.
+	 */
+	public static final String IMAGE_PROPERTY = "image";
+
+	/** The box property with who makes or sells the product, as text; for example the vendor of a product in a web shop. */
+	public static final String VENDOR_PROPERTY = "vendor";
+
 	protected final boolean calculatePoints;
 
 	public DefaultPackagingResultVisualizerFactory(boolean calculatePoints) {
@@ -142,6 +151,18 @@ public class DefaultPackagingResultVisualizerFactory extends AbstractPackagingRe
 	}
 
 	/**
+	 * @return the box property as text, or null if the box has none, or it is empty
+	 */
+	protected static String getText(Box box, String property) {
+		Object value = box.getProperty(property);
+		if(value == null) {
+			return null;
+		}
+		String text = value.toString().trim();
+		return text.isEmpty() ? null : text;
+	}
+
+	/**
 	 * @return the labels of the sides of the box which may face down in the rotation, each once and in the order of {@link Surface.Label}, or null if the rotation has none
 	 */
 	protected static List<String> getSidesDown(BoxStackValue stackValue) {
@@ -224,6 +245,8 @@ public class DefaultPackagingResultVisualizerFactory extends AbstractPackagingRe
 				boxVisualization.setDy(stackValue.getDy());
 				boxVisualization.setDz(stackValue.getDz());
 				boxVisualization.setSidesDown(getSidesDown(stackValue));
+				boxVisualization.setImage(getText(box, IMAGE_PROPERTY));
+				boxVisualization.setVendor(getText(box, VENDOR_PROPERTY));
 
 				BoxItem boxItem = placement.getBoxItem();
 				Object boxItemIdentity = boxItem != null ? boxItem : box;
