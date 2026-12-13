@@ -1,6 +1,7 @@
 # Changelog
 
  * 5.3.1:
+     * Visualizer (experimental): the viewer shows packing instructions for a person at `?view=instructions`: products with codes, pages of pictures, text only for the steps which need it, and one step alone with the boxes around it moved apart. See [docs/visualizer.md](docs/visualizer.md#packing-instructions).
      * Visualizer: the JSON has the picture and the vendor of each box, from the box properties `image` and `vendor` (`DefaultPackagingResultVisualizerFactory.IMAGE_PROPERTY` and `VENDOR_PROPERTY`), for example of a product in a web shop.
      * Visualizer: the JSON tells which sides of each box may face down the way it is placed (`sidesDown`), and the viewer shows which face to place up for the selected box (for example "front face up").
  * 5.3.0:
