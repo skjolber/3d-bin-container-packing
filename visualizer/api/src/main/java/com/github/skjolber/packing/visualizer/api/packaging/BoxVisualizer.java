@@ -1,5 +1,7 @@
 package com.github.skjolber.packing.visualizer.api.packaging;
 
+import java.util.List;
+
 public class BoxVisualizer extends StackableVisualizer {
 
 	private String type = "box";
@@ -27,7 +29,22 @@ public class BoxVisualizer extends StackableVisualizer {
 	protected Double maxLoadPressure;
 	protected Integer maxLoadBoxCount;
 	protected Boolean maxLoadIdenticalOnly;
-	
+
+	/**
+	 * The sides of the box (as its size was given: BOTTOM, TOP, FRONT, REAR, LEFT, RIGHT) which may face down the way it is placed,
+	 * or null if unknown. Several sides when they cannot be told apart by the size, or when the box may be turned upside down.
+	 * A quarter turn about the vertical is not told: it shows in the size as placed.
+	 */
+	protected List<String> sidesDown;
+
+	public List<String> getSidesDown() {
+		return sidesDown;
+	}
+
+	public void setSidesDown(List<String> sidesDown) {
+		this.sidesDown = sidesDown;
+	}
+
 	public String getType() {
 		return type;
 	}

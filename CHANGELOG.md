@@ -1,5 +1,7 @@
 # Changelog
 
+ * 5.3.1:
+     * Visualizer: the JSON tells which sides of each box may face down the way it is placed (`sidesDown`), and the viewer shows which face to place up for the selected box (for example "front face up").
  * 5.3.0:
      * The LAFF packagers no longer throw a `RuntimeException` for a box item group which is heavier than the max load weight of a container with `Order.CHRONOLOGICAL`.
      * With full support, the LAFF packagers place the first box of a level on a box below, away from the corner of the level, when it is fully supported only there, instead of closing the container.

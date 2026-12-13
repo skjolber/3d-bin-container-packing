@@ -24,6 +24,7 @@ Interactive 3D front-end for visualising packing results. Renders packed contain
 - `src/SupportingPlacementsView.js`: hover popup with the supporting boxes and loads
 - `src/utils.ts`: load calculations
 - `src/colorModes.ts`: colour modes (box item, group, support, load, extraction order, container priority), without three.js imports
+- `src/orientation.ts`: which side of a box is up, as a person is told (the opposite of `sidesDown` of a box in the JSON: the labels of the surfaces of its rotation), without three.js imports
 - `src/ResultSummaryView.js`: result summary, validation and colour mode panel
 - `src/setupProxy.js`: serves `public/assets/containers.json` without caching
 
