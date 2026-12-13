@@ -1,6 +1,6 @@
 import { expect, test } from '@jest/globals';
 
-import { describeSideUp, getSideDown, getSideUp, getUpAxis, isUpright } from './orientation';
+import { describeFacesUp, getSideDown, getSideUp, getSidesUp, getUpAxis, isUpright } from './orientation';
 import { Box, parsePackagings } from './model';
 
 // written by DefaultPackagingResultVisualizerFactoryTest in visualizer/packaging
@@ -23,15 +23,27 @@ test('tells the side which is up, the opposite of the side which is down', () =>
   expect(getSideUp(['REAR', 'BOTTOM', 'LEFT'])).toBe('TOP');
 });
 
-test('describes how the box is placed by the side which is up', () => {
-  expect(describeSideUp(['BOTTOM'])).toBe('top up');
-  expect(describeSideUp(['TOP', 'BOTTOM'])).toBe('top up');
-  expect(describeSideUp(['TOP'])).toBe('bottom up (upside down)');
-  expect(describeSideUp(['REAR'])).toBe('front up');
-  expect(describeSideUp(['LEFT'])).toBe('right side up');
+test('describes the face which is up', () => {
+  expect(describeFacesUp(['BOTTOM'])).toBe('top face up');
+  expect(describeFacesUp(['TOP'])).toBe('bottom face up (upside down)');
+  expect(describeFacesUp(['REAR'])).toBe('front face up');
+  // on its left face: not "right side up", which also means upright
+  expect(describeFacesUp(['LEFT'])).toBe('right face up');
+  expect(describeFacesUp(['RIGHT'])).toBe('left face up');
   expect(isUpright(['BOTTOM'])).toBe(true);
   expect(isUpright(['LEFT'])).toBe(false);
   expect([getUpAxis(['BOTTOM']), getUpAxis(['FRONT']), getUpAxis(['RIGHT'])]).toEqual(['z', 'y', 'x']);
+});
+
+test('tells all the faces which may be up, when the result has several', () => {
+  // upright or upside down
+  expect(getSidesUp(['TOP', 'BOTTOM'])).toEqual(['TOP', 'BOTTOM']);
+  expect(describeFacesUp(['TOP', 'BOTTOM'])).toBe('top or bottom face up');
+  // a cube with three rotations
+  expect(getSidesUp(['REAR', 'BOTTOM', 'LEFT'])).toEqual(['TOP', 'FRONT', 'RIGHT']);
+  expect(describeFacesUp(['REAR', 'BOTTOM', 'LEFT'])).toBe('top, front or right face up');
+  // the first is the one of getSideUp
+  expect(getSidesUp(['RIGHT', 'REAR'])[0]).toBe(getSideUp(['RIGHT', 'REAR']));
 });
 
 test('tells nothing when the file does not', () => {
@@ -39,7 +51,8 @@ test('tells nothing when the file does not', () => {
   for (const sidesDown of [undefined, [], ['DIAGONAL']]) {
     expect(getSideDown(sidesDown)).toBeUndefined();
     expect(getSideUp(sidesDown)).toBeUndefined();
-    expect(describeSideUp(sidesDown)).toBeUndefined();
+    expect(getSidesUp(sidesDown)).toEqual([]);
+    expect(describeFacesUp(sidesDown)).toBeUndefined();
     expect(isUpright(sidesDown)).toBeUndefined();
     expect(getUpAxis(sidesDown)).toBeUndefined();
   }
@@ -48,5 +61,5 @@ test('tells nothing when the file does not', () => {
 test('reads the sides of the sample written by the Java visualizer', () => {
   const placements = parsePackagings(sample)[0].containers[0].stack.placements;
   // A and B are cubes, C is 2 x 1 x 1
-  expect(placements.map(p => describeSideUp((p.stackable as Box).sidesDown))).toEqual(['top up', 'top up', 'top up']);
+  expect(placements.map(p => describeFacesUp((p.stackable as Box).sidesDown))).toEqual(['top face up', 'top face up', 'top face up']);
 });

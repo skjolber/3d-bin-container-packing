@@ -15,14 +15,14 @@ const OPPOSITES : { [side : string] : string } = {
     RIGHT: "LEFT",
 };
 
-// by the side which is up, as that is the side which a person sees
-const DESCRIPTIONS : { [side : string] : string } = {
-    TOP: "top up",
-    BOTTOM: "bottom up (upside down)",
-    FRONT: "front up",
-    REAR: "rear up",
-    LEFT: "left side up",
-    RIGHT: "right side up",
+// "face", not "side": "right side up" also means upright
+const NAMES : { [side : string] : string } = {
+    TOP: "top",
+    BOTTOM: "bottom",
+    FRONT: "front",
+    REAR: "rear",
+    LEFT: "left",
+    RIGHT: "right",
 };
 
 const UP_AXES : { [side : string] : string } = {
@@ -60,10 +60,31 @@ export function getSideUp(sidesDown : Array<string> | undefined) : string | unde
     return side === undefined ? undefined : OPPOSITES[side];
 }
 
-/** How the box is placed, by the side which is up, for example "left side up". Undefined when the file does not tell. */
-export function describeSideUp(sidesDown : Array<string> | undefined) : string | undefined {
-    const side = getSideUp(sidesDown);
-    return side === undefined ? undefined : DESCRIPTIONS[side];
+/**
+ * The sides which may be up, the opposites of those which may face down, with the side of getSideUp first and then in
+ * the order of their opposites in SIDES. Empty when the file does not tell.
+ */
+export function getSidesUp(sidesDown : Array<string> | undefined) : Array<string> {
+    if(!sidesDown) {
+        return [];
+    }
+    return SIDES.filter(side => sidesDown.includes(side)).map(side => OPPOSITES[side]);
+}
+
+/**
+ * The faces which may be up, for an instruction to a person: "top face up" when the file has one, and all of them when
+ * it has several ("top or bottom face up", "top, front or right face up"), as the result holds them all and none was
+ * chosen. The bottom alone is "bottom face up (upside down)". Undefined when the file does not tell.
+ */
+export function describeFacesUp(sidesDown : Array<string> | undefined) : string | undefined {
+    const names = getSidesUp(sidesDown).map(side => NAMES[side]);
+    if(names.length === 0) {
+        return undefined;
+    }
+    if(names.length === 1) {
+        return names[0] + " face up" + (names[0] === "bottom" ? " (upside down)" : "");
+    }
+    return names.slice(0, -1).join(", ") + " or " + names[names.length - 1] + " face up";
 }
 
 /** The axis of the box, as its size was given, which points up as it is placed: x, y or z. Undefined when the file does not tell. */

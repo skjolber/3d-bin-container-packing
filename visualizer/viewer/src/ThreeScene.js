@@ -371,6 +371,8 @@ class ThreeScene extends Component {
       }
       visibleContainers = [];
       decorationsGroup.clear();
+      // the boxes of the scene are replaced: what was selected or hovered is of the previous result
+      component.setState({ selectedBox: null, hoveredData: null });
 
       if(!parsed) {
         component.setState({ packaging: null });
@@ -970,7 +972,7 @@ class ThreeScene extends Component {
               <div>
                 {selectedBox.dimensions.dx} × {selectedBox.dimensions.dy} × {selectedBox.dimensions.dz}
               </div>
-              {selectedBox.placed && <div>Placed {selectedBox.placed}</div>}
+              {selectedBox.facesUp && <div>Place with the {selectedBox.facesUp}</div>}
               <div>Step #{selectedBox.step}</div>
                 {selectedBox.weight > 0 && <div>Weight: {selectedBox.weight}</div>}
                 {selectedBox.maxLoadWeight != null && <div>Max load weight: {selectedBox.maxLoadWeight}</div>}
