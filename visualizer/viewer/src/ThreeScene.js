@@ -970,6 +970,7 @@ class ThreeScene extends Component {
               <div>
                 {selectedBox.dimensions.dx} × {selectedBox.dimensions.dy} × {selectedBox.dimensions.dz}
               </div>
+              {selectedBox.placed && <div>Placed {selectedBox.placed}</div>}
               <div>Step #{selectedBox.step}</div>
                 {selectedBox.weight > 0 && <div>Weight: {selectedBox.weight}</div>}
                 {selectedBox.maxLoadWeight != null && <div>Max load weight: {selectedBox.maxLoadWeight}</div>}

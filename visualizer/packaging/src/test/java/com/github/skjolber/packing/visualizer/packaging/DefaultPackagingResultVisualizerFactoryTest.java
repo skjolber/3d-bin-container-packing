@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.github.skjolber.packing.api.Box;
 import com.github.skjolber.packing.api.BoxItem;
+import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.PackagerResult;
@@ -81,6 +82,54 @@ class DefaultPackagingResultVisualizerFactoryTest {
 		assertThat(Files.readString(SAMPLE.toPath(), StandardCharsets.UTF_8))
 				.as("JSON format changed: update the viewer, then regenerate %s with -Dvisualizer.updateSample=true", SAMPLE)
 				.isEqualTo(json);
+	}
+
+	@Test
+	void tellsWhichSideOfTheBoxFacesDown() {
+		// 3 x 2 x 1 as given: flat (bottom down), on its rear side (y up) and on its left side (x up)
+		Box box = Box.newBuilder().withId("box").withSize(3, 2, 1).withRotate3D().withWeight(1).build();
+		BoxItem item = new BoxItem(box, 4);
+
+		Stack stack = new Stack();
+		int x = 0;
+		// and flat again, a quarter turn about the vertical: the same side is down, so the turn is told by the size as placed only
+		for (int[] size : new int[][] { { 3, 2, 1 }, { 3, 1, 2 }, { 1, 2, 3 }, { 2, 3, 1 } }) {
+			stack.add(new Placement(item, stackValue(box, size[0], size[1], size[2]), 0, x, 0, 0));
+			x += size[0];
+		}
+		// a cube: no side differs from another, and a box which only lies flat
+		Box cube = Box.newBuilder().withId("cube").withSize(1, 1, 1).withRotate3D().withWeight(1).build();
+		stack.add(new Placement(new BoxItem(cube), cube.getStackValue(0), 0, x, 0, 0));
+		Box flat = Box.newBuilder().withId("flat").withSize(1, 2, 1).withRotate2D().withWeight(1).build();
+		stack.add(new Placement(new BoxItem(flat), stackValue(flat, 2, 1, 1), 0, x + 1, 0, 0));
+		Container container = Container.newBuilder()
+				.withSize(x + 3, 3, 3)
+				.withMaxLoadWeight(10)
+				.withStack(stack)
+				.build();
+
+		PackagingResultVisualizer result = new DefaultPackagingResultVisualizerFactory(false).visualize(List.of(container));
+		List<StackPlacementVisualizer> placements = result.getContainers().get(0).getStack().getPlacements();
+		List<List<String>> sidesDown = new ArrayList<>();
+		for (StackPlacementVisualizer placement : placements) {
+			sidesDown.add(((BoxVisualizer)placement.getStackable()).getSidesDown());
+		}
+
+		assertThat(sidesDown.get(0)).containsExactly("BOTTOM");
+		assertThat(sidesDown.get(1)).containsExactly("REAR");
+		assertThat(sidesDown.get(2)).containsExactly("LEFT");
+		assertThat(sidesDown.get(3)).containsExactly("BOTTOM");
+		assertThat(sidesDown.get(4)).containsExactly("REAR", "BOTTOM", "LEFT");
+		assertThat(sidesDown.get(5)).containsExactly("BOTTOM");
+	}
+
+	private static BoxStackValue stackValue(Box box, int dx, int dy, int dz) {
+		for (BoxStackValue stackValue : box.getStackValues()) {
+			if(stackValue.getDx() == dx && stackValue.getDy() == dy && stackValue.getDz() == dz) {
+				return stackValue;
+			}
+		}
+		throw new IllegalArgumentException("No rotation " + dx + "x" + dy + "x" + dz);
 	}
 
 	@Test

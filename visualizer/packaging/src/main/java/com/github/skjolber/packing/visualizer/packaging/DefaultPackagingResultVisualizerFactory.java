@@ -2,6 +2,7 @@ package com.github.skjolber.packing.visualizer.packaging;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.PackagerResult;
 import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.Stack;
+import com.github.skjolber.packing.api.Surface;
 import com.github.skjolber.packing.api.point.Point;
 import com.github.skjolber.packing.api.validator.ValidatorResult;
 import com.github.skjolber.packing.api.validator.ValidatorResultBuilder;
@@ -139,6 +141,25 @@ public class DefaultPackagingResultVisualizerFactory extends AbstractPackagingRe
 		return visualize(inputContainers, new IdentityHashMap<>());
 	}
 
+	/**
+	 * @return the labels of the sides of the box which may face down in the rotation, each once and in the order of {@link Surface.Label}, or null if the rotation has none
+	 */
+	protected static List<String> getSidesDown(BoxStackValue stackValue) {
+		List<Surface> surfaces = stackValue.getSurfaces();
+		if(surfaces == null || surfaces.isEmpty()) {
+			return null;
+		}
+		EnumSet<Surface.Label> labels = EnumSet.noneOf(Surface.Label.class);
+		for (Surface surface : surfaces) {
+			labels.add(surface.getLabel());
+		}
+		List<String> sidesDown = new ArrayList<>(labels.size());
+		for (Surface.Label label : labels) {
+			sidesDown.add(label.name());
+		}
+		return sidesDown;
+	}
+
 	protected PackagingResultVisualizer visualize(List<Container> inputContainers, Map<Placement, PlacementReferenceVisualizer> references) {
 		boolean calculatePoints = this.calculatePoints;
 		Map<Object, Integer> boxItemKeys = new IdentityHashMap<>();
@@ -202,6 +223,7 @@ public class DefaultPackagingResultVisualizerFactory extends AbstractPackagingRe
 				boxVisualization.setDx(stackValue.getDx());
 				boxVisualization.setDy(stackValue.getDy());
 				boxVisualization.setDz(stackValue.getDz());
+				boxVisualization.setSidesDown(getSidesDown(stackValue));
 
 				BoxItem boxItem = placement.getBoxItem();
 				Object boxItemIdentity = boxItem != null ? boxItem : box;
