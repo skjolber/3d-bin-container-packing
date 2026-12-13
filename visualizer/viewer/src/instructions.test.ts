@@ -60,6 +60,17 @@ test('numbers the steps per container, and the boxes per product', () => {
   expect(instructions.loadable).toBe(true);
 });
 
+test('takes the picture and the vendor of a product from the first of its boxes which has them', () => {
+  const container = newContainer(3, 1, 1);
+  const boxes = [0, 1, 2].map(x => place(container, 0, [1, 1, 1], [x, 0, 0]).stackable as Box);
+  boxes[1].image = 'https://example.com/second.png';
+  boxes[1].vendor = 'Acme';
+  boxes[2].image = 'https://example.com/third.png';
+
+  const product = getInstructions(packaging(container)).products[0];
+  expect([product.image, product.vendor]).toEqual(['https://example.com/second.png', 'Acme']);
+});
+
 test('tells products apart without a box item key by id, name and size', () => {
   const container = newContainer(3, 1, 1);
   for(var i = 0; i < 3; i++) {
@@ -384,6 +395,8 @@ test('reads the sample written by the Java visualizer', () => {
   // a hand-made result, not in insertion order
   expect(instructions.loadable).toBe(false);
   expect(instructions.products.map(p => [p.code, p.id, p.size.join('x')])).toEqual([['A', 'A', '1x1x1'], ['B', 'B', '1x1x1'], ['C', 'C', '2x1x1']]);
+  // A has a picture and a vendor, as a product of a web shop
+  expect(instructions.products.map(p => [p.image, p.vendor])).toEqual([['https://example.com/base.png', 'Acme'], [undefined, undefined], [undefined, undefined]]);
   // A and B are the same size; C rests on both, as wide and deep as the container
   expect(codes(instructions.containers[0].steps)).toEqual([[ReasonCode.LOOK_ALIKE], [ReasonCode.LOOK_ALIKE], []]);
 });

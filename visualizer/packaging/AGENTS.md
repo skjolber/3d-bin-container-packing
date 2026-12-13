@@ -14,6 +14,11 @@ Converts packed containers into the JSON format of `visualizer/api`, for the vie
 different packagers); the viewer shows one at a time (key R) with a comparison table. The JSON root is always a list of
 results (`PackagingResultsVisualizer`); a single result is a list of one. See `PackagerComparisonVisualizationTest`.
 
+## Product pictures and vendors
+A box with the properties `image` (the address of a picture, as text or a `URI`) and `vendor` (`IMAGE_PROPERTY` and `VENDOR_PROPERTY` of
+`DefaultPackagingResultVisualizerFactory`, set with `Box.Builder.withProperty(..)`) has them in the JSON, for the packing instructions of the
+viewer; for example the image and the vendor of a product in a web shop. Other properties are not written.
+
 ## Validation
 Results are validated, and invalid results are still visualized: the reasons are logged, the result is marked `valid: false`, and each
 placement lists the reasons which concern it (the viewer outlines those boxes in red).

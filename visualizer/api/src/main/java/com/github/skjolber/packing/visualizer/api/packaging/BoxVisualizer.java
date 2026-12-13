@@ -45,6 +45,27 @@ public class BoxVisualizer extends StackableVisualizer {
 		this.sidesDown = sidesDown;
 	}
 
+	/** Address of a picture of the product (for example from a web shop), or null if none */
+	protected String image;
+	/** Who makes or sells the product (for example the vendor of a web shop), or null if none */
+	protected String vendor;
+
+	public String getImage() {
+		return image;
+	}
+
+	public void setImage(String image) {
+		this.image = image;
+	}
+
+	public String getVendor() {
+		return vendor;
+	}
+
+	public void setVendor(String vendor) {
+		this.vendor = vendor;
+	}
+
 	public String getType() {
 		return type;
 	}

@@ -49,6 +49,10 @@ export interface Product {
     code : string;
     id? : string;
     name? : string;
+    /** Address of a picture of the product, of the first of its boxes which has one. */
+    image? : string;
+    /** Who makes or sells the product, of the first of its boxes which tells. */
+    vendor? : string;
     /** The size, the longest side first (the same for every rotation). */
     size : Array<number>;
     /** Boxes of the product in the result. */
@@ -256,13 +260,15 @@ export function getInstructions(packaging : Packaging) : Instructions {
     for(const container of packaging.containers) {
         for(const placement of container.stack.placements) {
             const key = getProductKey(placement);
+            const box = placement.stackable as Box;
             var product = byKey.get(key);
             if(!product) {
-                const box = placement.stackable;
                 product = { index: products.length, code: getProductCode(products.length), id: box.id || undefined, name: box.name || undefined, size: getSize(placement), count: 0 };
                 byKey.set(key, product);
                 products.push(product);
             }
+            product.image = product.image ?? box.image;
+            product.vendor = product.vendor ?? box.vendor;
             product.count++;
         }
     }
