@@ -2,7 +2,7 @@
 // Kept free of three.js imports, so that it can be unit tested.
 
 import { Box, Container, Packaging, StackPlacement } from "./model";
-import { describeFacesUp, getSideUp } from "./orientation";
+import { describeFacesUp, getSidesUp } from "./orientation";
 
 /** How much help a person needs with a step. */
 export enum Difficulty {
@@ -209,13 +209,18 @@ export function getReasons(placement : StackPlacement, product : Product, contai
         cuboids.push(obstacle);
     }
 
-    // which face is up: told when it changes, and for the first box when it is not as the product stands. With the
-    // same face up, a box can still be turned a quarter about the vertical: told against the box before, as the file
-    // does not tell the size of the product as given
+    // which face is up: told when a face which could be up for the box before it (for the first box: the top, as the
+    // product stands) cannot be up for this one, so also when several faces could be up and fewer can now: the person
+    // may have chosen one which no longer does. With the same faces, a box can still be turned a quarter about the
+    // vertical: told against the box before, as the file does not tell the size of the product as given
     const sidesDown = (placement.stackable as Box).sidesDown;
-    const sideUp = getSideUp(sidesDown);
+    const sidesUp = getSidesUp(sidesDown);
+    var sidesUpBefore = previous ? getSidesUp((previous.stackable as Box).sidesDown) : [];
+    if(sidesUpBefore.length === 0) {
+        sidesUpBefore = ["TOP"];
+    }
     const before = previous ? toCuboid(previous) : undefined;
-    if(sideUp !== undefined && sideUp !== (previous ? getSideUp((previous.stackable as Box).sidesDown) : "TOP")) {
+    if(sidesUp.length > 0 && sidesUpBefore.some(side => !sidesUp.includes(side))) {
         reasons.push({ code: ReasonCode.FACE_UP, difficulty: Difficulty.NOTE, text: describeFacesUp(sidesDown)! });
     } else if(before && (before.dx !== box.dx || before.dy !== box.dy || before.dz !== box.dz)) {
         const quarter = before.dz === box.dz;

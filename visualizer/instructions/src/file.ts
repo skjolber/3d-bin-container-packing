@@ -28,6 +28,21 @@ export function getFileError(json : any) : string | undefined {
 }
 
 /**
+ * How the packing went, when it did not give a whole result: it ran out of time, or it did not succeed.
+ *
+ * @return what to tell, or undefined for a result which succeeded (or a file which does not tell)
+ */
+export function getOutcomeWarning(packaging : { success? : boolean, timeout? : boolean }) : string | undefined {
+    if(packaging.timeout) {
+        return "The packing ran out of time: this is not a whole result.";
+    }
+    if(packaging.success === false) {
+        return "The packing did not succeed: the boxes did not all get a place.";
+    }
+    return undefined;
+}
+
+/**
  * A warning when the file's format version differs from the one this was written for, as the file may then not show
  * correctly.
  *

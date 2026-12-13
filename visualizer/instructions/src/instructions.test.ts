@@ -222,6 +222,21 @@ test('tells a quarter turn, which has the same face up, against the box before i
   expect(steps[2].difficulty).toBe(Difficulty.NOTE);
 });
 
+test('tells the face when fewer faces can be up than for the box before it, not a turn', () => {
+  // a box of 1 x 2 x 2 which stands on its front or its right side, then one of the other footprint which stands on
+  // its front only: after a quarter turn from a first box with its right face up, the right face would still be up
+  const container = newContainer(4, 2, 2);
+  place(container, 0, [1, 2, 2], [0, 0, 0], { sidesDown: ['REAR', 'LEFT'] });
+  place(container, 0, [2, 1, 2], [1, 0, 0], { sidesDown: ['REAR'] });
+  // more faces again: whichever face was up still does, so only the turn is told
+  place(container, 0, [1, 2, 2], [3, 0, 0], { sidesDown: ['REAR', 'LEFT'] });
+
+  const steps = getInstructions(packaging(container)).containers[0].steps;
+  expect(codes(steps)).toEqual([[ReasonCode.FACE_UP], [ReasonCode.FACE_UP], [ReasonCode.TURNED]]);
+  expect(steps[0].reasons[0].text).toBe('front or right face up');
+  expect(steps[1].reasons[0].text).toBe('front face up');
+});
+
 test('tells that a box is turned for a file which does not tell the faces', () => {
   const container = newContainer(4, 2, 2);
   (place(container, 0, [1, 2, 1], [0, 0, 0]).stackable as Box).sidesDown = undefined;

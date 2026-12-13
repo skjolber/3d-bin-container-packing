@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { DETAILS, Detail, getBlocks, getGrid, getInstructions, getNotes, getPages, getProductLabel } from "./instructions";
 import { InstructionsScene, getProductColor, isPictureAddress } from "./instructionsScene";
 import { parsePackagings } from "./model";
-import { getFileError, getFormatWarning, http } from "./file";
+import { getFileError, getFormatWarning, getOutcomeWarning, http } from "./file";
 
 const CONTAINERS = process.env.PUBLIC_URL + "/assets/containers.json";
 // the examples of the demo: beside the page, or where REACT_APP_SCENARIOS tells (the demo has them with its viewer)
@@ -75,12 +75,14 @@ function InstructionsView() {
     const views = useRef([]);
     const texts = useRef([]);
     const fileInput = useRef(null);
+    // the number of the last file asked for: an answer for an earlier one, which comes late, is dropped
+    const loads = useRef(0);
 
     const show = (json, name) => {
         const error = getFileError(json);
         if(error) {
             setMessage((name ? name + ": " : "") + error);
-            return;
+            return false;
         }
         setMessage(null);
         setFormatWarning(getFormatWarning(json));
@@ -89,13 +91,23 @@ function InstructionsView() {
         setContainerIndex(0);
         setPage(0);
         setFocus(null);
+        return true;
     };
 
     // the file: a scenario of the demo, or the file which the viewer follows (read once)
     useEffect(() => {
         const scenario = params.get("scenario");
         const address = scenario && /^[\w-]+$/.test(scenario) ? SCENARIOS + scenario + ".json" : CONTAINERS;
-        http(address).then(json => show(json, null)).catch(error => setMessage("Cannot read " + address + ": " + error.message));
+        const load = ++loads.current;
+        http(address).then(json => {
+            if(load === loads.current && show(json, null)) {
+                setFileName(null);
+            }
+        }).catch(error => {
+            if(load === loads.current) {
+                setMessage("Cannot read " + address + ": " + error.message);
+            }
+        });
     }, [params]);
 
     const instructions = useMemo(() => packagings[resultIndex] ? getInstructions(packagings[resultIndex]) : null, [packagings, resultIndex]);
@@ -226,10 +238,19 @@ function InstructionsView() {
         if(!file) {
             return;
         }
+        const load = ++loads.current;
         file.text().then(text => {
-            show(JSON.parse(text), file.name);
-            setFileName(file.name);
-        }).catch(error => setMessage(file.name + ": " + error.message));
+            if(load === loads.current) {
+                // the name with its file: not for a file which is refused, as the one before it is still shown
+                if(show(JSON.parse(text), file.name)) {
+                    setFileName(file.name);
+                }
+            }
+        }).catch(error => {
+            if(load === loads.current) {
+                setMessage(file.name + ": " + error.message);
+            }
+        });
     };
 
     // go to the page where a product is placed: the next such page after this one, and round to the first again
@@ -249,6 +270,8 @@ function InstructionsView() {
 
     const containerCount = instructions ? instructions.containers.length : 0;
     const packaging = packagings[resultIndex];
+    // a packing which timed out or failed: told above the pictures, and so before "No boxes to place."
+    const outcome = packaging ? getOutcomeWarning(packaging) : undefined;
     // the products of this page, to mark them in the list
     const onPage = new Set();
     pageBlocks.forEach(block => block.counts.forEach(count => onPage.add(count.product)));
@@ -293,6 +316,7 @@ function InstructionsView() {
             {instructions && !instructions.loadable && (
                 <div style={{ padding: "4px 10px", color: "#b26a00" }}>The boxes of this result are not known to be in an order in which they can be loaded: a step may not be possible after the steps before it.</div>
             )}
+            {outcome && <div style={{ padding: "4px 10px", color: "#c62828" }}>{outcome}</div>}
             {packaging && packaging.valid === false && <div style={{ padding: "4px 10px", color: "#c62828" }}>This result is not valid (the viewer shows why).</div>}
             <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
                 <div style={{ width: "230px", flexShrink: 0, overflowY: "auto", borderRight: "1px solid #ccc", padding: "8px 10px" }}>
