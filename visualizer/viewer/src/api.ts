@@ -4,7 +4,7 @@ import randomColor from "randomcolor";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry";
 import { Font } from "three/examples/jsm/loaders/FontLoader";
 import { getSupportedFraction } from "./colorModes";
-import { describeSideDown } from "./orientation";
+import { describeSideUp } from "./orientation";
 import { Box, Container, Point, StackPlacement, Stackable } from "./model";
 
 const helvetiker = require( 'three/examples/fonts/droid/droid_sans_mono_regular.typeface.json');
@@ -338,7 +338,7 @@ export class StackableRenderer {
                     maxLoadIdenticalOnly: boxStackable.maxLoadIdenticalOnly,
                     containerPriority: boxStackable.containerPriority,
                     extractionOrder: boxStackable.extractionOrder,
-                    placed: describeSideDown(boxStackable.sidesDown),
+                    placed: describeSideUp(boxStackable.sidesDown),
                 }
             };
     

@@ -1,4 +1,4 @@
-// Which side of a box faces down. Kept free of three.js imports, so that it can be unit tested.
+// Which side of a box is up: the file tells the sides which may face down, a person is told the side which is up. Kept free of three.js imports, so that it can be unit tested.
 
 /**
  * The sides of a box as its size was given (dx, dy, dz): bottom and top are across z, front and rear across y, left and
@@ -6,13 +6,23 @@
  */
 export const SIDES : Array<string> = ["BOTTOM", "TOP", "FRONT", "REAR", "LEFT", "RIGHT"];
 
+const OPPOSITES : { [side : string] : string } = {
+    BOTTOM: "TOP",
+    TOP: "BOTTOM",
+    FRONT: "REAR",
+    REAR: "FRONT",
+    LEFT: "RIGHT",
+    RIGHT: "LEFT",
+};
+
+// by the side which is up, as that is the side which a person sees
 const DESCRIPTIONS : { [side : string] : string } = {
-    BOTTOM: "upright",
-    TOP: "upside down",
-    FRONT: "on its front",
-    REAR: "on its rear",
-    LEFT: "on its left side",
-    RIGHT: "on its right side",
+    TOP: "top up",
+    BOTTOM: "bottom up (upside down)",
+    FRONT: "front up",
+    REAR: "rear up",
+    LEFT: "left side up",
+    RIGHT: "right side up",
 };
 
 const UP_AXES : { [side : string] : string } = {
@@ -41,9 +51,18 @@ export function isUpright(sidesDown : Array<string> | undefined) : boolean | und
     return side === undefined ? undefined : side === "BOTTOM";
 }
 
-/** How the box is placed, for example "on its left side". Undefined when the file does not tell. */
-export function describeSideDown(sidesDown : Array<string> | undefined) : string | undefined {
+/**
+ * The side which is up, which is what a person looks for: the opposite of the side to put down (see getSideDown), so the
+ * top when the box can stay upright. Undefined when the file does not tell.
+ */
+export function getSideUp(sidesDown : Array<string> | undefined) : string | undefined {
     const side = getSideDown(sidesDown);
+    return side === undefined ? undefined : OPPOSITES[side];
+}
+
+/** How the box is placed, by the side which is up, for example "left side up". Undefined when the file does not tell. */
+export function describeSideUp(sidesDown : Array<string> | undefined) : string | undefined {
+    const side = getSideUp(sidesDown);
     return side === undefined ? undefined : DESCRIPTIONS[side];
 }
 
