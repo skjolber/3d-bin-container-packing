@@ -2,6 +2,7 @@ package com.github.skjolber.packing.visualizer.packaging;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -104,10 +105,49 @@ public class InsertionOrderVisualizationTest extends AbstractPackagerTest {
 	 */
 	@Test
 	void loadingOrder() throws Exception {
+		loadVan(false);
+	}
+
+	/**
+	 * The same van and boxes, as the order of a web shop: each box is a product with a name, a vendor and a picture, for the packing instructions.
+	 */
+	@Test
+	void webShopOrder() throws Exception {
+		loadVan(true);
+	}
+
+	private static final String[][] PRODUCTS = {
+			{ "Teapot", "Acme Kitchen", "\u2615" },
+			{ "Lamp", "Nordlys", "\u2600" },
+			{ "Books", "Papir & Co", "\u270E" },
+			{ "Speaker", "Nordlys", "\u266B" },
+			{ "Chess set", "Papir & Co", "\u265E" },
+			{ "Kettle", "Acme Kitchen", "\u2668" },
+			{ "Umbrella", "Fjell", "\u2602" },
+			{ "Boots", "Fjell", "\u26F0" } };
+
+	/** A picture which is in the file itself, so that the demo does not depend on another site: a sign on a pale square. */
+	private static String picture(String sign) {
+		String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\"><rect width=\"96\" height=\"96\" fill=\"#f4f1ea\"/>"
+				+ "<text x=\"48\" y=\"66\" font-size=\"56\" text-anchor=\"middle\">" + sign + "</text></svg>";
+		return "data:image/svg+xml," + URLEncoder.encode(svg, StandardCharsets.UTF_8).replace("+", "%20");
+	}
+
+	private void loadVan(boolean products) throws Exception {
 		List<BoxItem> items = new ArrayList<>();
 		Random random = new Random(13);
 		for (int i = 0; i < 8; i++) {
-			items.add(new BoxItem(Box.newBuilder().withId("box-" + i).withSize(3 + random.nextInt(5), 3 + random.nextInt(5), 2 + random.nextInt(4)).withRotate3D().withWeight(1).build(), 2));
+			Box.Builder builder = Box.newBuilder()
+					.withId("box-" + i)
+					.withSize(3 + random.nextInt(5), 3 + random.nextInt(5), 2 + random.nextInt(4))
+					.withRotate3D()
+					.withWeight(1);
+			if(products) {
+				builder.withDescription(PRODUCTS[i][0])
+						.withProperty(DefaultPackagingResultVisualizerFactory.VENDOR_PROPERTY, PRODUCTS[i][1])
+						.withProperty(DefaultPackagingResultVisualizerFactory.IMAGE_PROPERTY, picture(PRODUCTS[i][2]));
+			}
+			items.add(new BoxItem(builder.build(), 2));
 		}
 		Container van = Container.newBuilder().withId("van").withSize(18, 12, 12).withMaxLoadWeight(1000).withAccess(ContainerAccess.FRONT).build();
 		try (PlainPackager packager = PlainPackager.newBuilder().build()) {

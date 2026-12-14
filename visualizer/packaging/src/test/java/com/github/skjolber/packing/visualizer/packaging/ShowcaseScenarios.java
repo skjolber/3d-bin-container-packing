@@ -85,6 +85,14 @@ public final class ShowcaseScenarios {
 							"Or step through them with the step buttons (keys A and D)."),
 					null,
 					InsertionOrderVisualizationTest::new, InsertionOrderVisualizationTest::loadingOrder),
+			scenario("web-shop-order", "Web shop order",
+					"The same van, as the order of a web shop: each box is a product with a name, a vendor and a picture, which the file holds "
+							+ "(the box properties image and vendor). The packing instructions show them on the boxes and in the list of products; "
+							+ "this viewer does not.",
+					List.of("Open it in the packing instructions: instructions/?scenario=web-shop-order",
+							"Press play to see the boxes loaded one by one."),
+					null,
+					InsertionOrderVisualizationTest::new, InsertionOrderVisualizationTest::webShopOrder),
 			scenario("obstacles", "Obstacles",
 					"Obstacles are things already in the container, which the boxes are packed around: here the wheel arches along the side walls "
 							+ "of a van, and a cabinet in a corner at the back (dark grey). The boxes are loaded through the door (orange), so no box is placed "

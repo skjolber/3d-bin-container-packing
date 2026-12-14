@@ -112,8 +112,8 @@ npm start
 ```
 
 It shows `public/assets/containers.json` of its own folder (copy the file which the tests write for the viewer there), a file opened with "Open file…", or
-with `?scenario=id` an example of the demo. In the [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/instructions/?scenario=loading-order)
-it is under `instructions/`.
+with `?scenario=id` an example of the demo. In the [online demo](https://skjolber.github.io/3d-bin-container-packing/demo/instructions/?scenario=web-shop-order)
+it is under `instructions/`; the example `web-shop-order` has products with names, vendors and pictures.
 
  * **Products**: the boxes of the same box item are one product, with a letter code and a colour, listed to the left with name, size and count. A click on a
    product goes to the page where it is placed.
