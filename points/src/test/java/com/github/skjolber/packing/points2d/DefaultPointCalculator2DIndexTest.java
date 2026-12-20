@@ -2,6 +2,7 @@ package com.github.skjolber.packing.points2d;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,27 @@ import com.github.skjolber.packing.ep.points2d.DefaultPointCalculator2D;
 import com.github.skjolber.packing.ep.points3d.DefaultPoint3D;
 
 public class DefaultPointCalculator2DIndexTest {
+
+	/**
+	 * More initial points than the 16 which the list of points starts with: clear() grows the list for them.
+	 */
+	@Test
+	public void moreInitialPointsThanTheFirstCapacity() {
+		DefaultPointCalculator2D calculator = new DefaultPointCalculator2D(false, 4);
+		calculator.clearToSize(20, 10, 1);
+		List<Point> points = new ArrayList<>();
+		for (int x = 0; x < 20; x++) {
+			points.add(new DefaultPoint3D(x, 0, 0, 19, 9, 0));
+		}
+		calculator.setPoints(points);
+		calculator.clear();
+
+		assertThat(calculator.size()).isEqualTo(20);
+		for (int x = 0; x < 20; x++) {
+			assertThat(calculator.get(x).getMinX()).isEqualTo(x);
+			assertThat(calculator.get(x).getIndex()).isEqualTo(x);
+		}
+	}
 
 	/*
 	 *  y

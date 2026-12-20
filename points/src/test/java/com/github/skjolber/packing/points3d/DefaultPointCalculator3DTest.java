@@ -52,6 +52,29 @@ public class DefaultPointCalculator3DTest {
 		assertThat(calculator.getContainerPlacement()).isNotSameAs(containerPlacement);
 	}
 	
+	/**
+	 * More initial points than the 16 which the list of points starts with: clear() grows the list for them.
+	 */
+	@ParameterizedTest
+	@ValueSource(booleans = {true, false})
+	public void testMoreInitialPointsThanTheFirstCapacity(boolean copy) {
+		DefaultPointCalculator3D ep = new DefaultPointCalculator3D(copy, 16);
+		ep.clearToSize(20, 10, 10);
+
+		List<Point> points = new ArrayList<>();
+		for (int x = 0; x < 20; x++) {
+			points.add(new DefaultPoint3D(x, 0, 0, 19, 9, 9));
+		}
+		ep.setPoints(points);
+		ep.clear();
+
+		assertThat(ep.getAll()).hasSize(20);
+		for (int x = 0; x < 20; x++) {
+			assertThat(ep.get(x).getMinX()).isEqualTo(x);
+			assertThat(ep.get(x).getIndex()).isEqualTo(x);
+		}
+	}
+
 	private Placement createStackPlacement(int x, int y, int z, int endX, int endY, int endZ) {
 		BoxStackValue stackValue = new BoxStackValue(endX + 1 - x, endY + 1 - y, endZ + 1 - z, null, -1);
 		

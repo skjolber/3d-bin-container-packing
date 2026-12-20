@@ -1,6 +1,7 @@
 # Changelog
 
  * 5.3.1:
+     * A container item with more than 16 initial points, for example the free points around the obstacles of its container, no longer makes the packagers throw an `ArrayIndexOutOfBoundsException`.
      * Visualizer (experimental): a new application, `visualizer/instructions`, shows a result as packing instructions for a person: products with codes, pages of pictures, text only for the steps which need it, and one step alone with the boxes around it moved apart. See [docs/visualizer.md](docs/visualizer.md#packing-instructions).
      * Visualizer: the JSON has the picture and the vendor of each box, from the box properties `image` and `vendor` (`DefaultPackagingResultVisualizerFactory.IMAGE_PROPERTY` and `VENDOR_PROPERTY`), for example of a product in a web shop.
      * Visualizer: the JSON tells which sides of each box may face down the way it is placed (`sidesDown`), and the viewer shows which face to place up for the selected box (for example "front face up").
