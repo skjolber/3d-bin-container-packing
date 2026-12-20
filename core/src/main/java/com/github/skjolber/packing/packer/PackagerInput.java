@@ -8,6 +8,7 @@ import com.github.skjolber.packing.api.BoxItemGroup;
 import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.Order;
 import com.github.skjolber.packing.api.Placement;
+import com.github.skjolber.packing.api.point.Point;
 
 /**
  * The input of a packaging operation: either box items or box item groups, the available containers, the
@@ -48,7 +49,9 @@ public class PackagerInput {
 	}
 
 	/**
-	 * @return the same input with copies of the container items and box items (the boxes are shared), so that a session can change their counts
+	 * @return the same input with copies of the container items and box items (the boxes are shared), so that a session can change their counts.
+	 *         A container item with obstacles and without initial points gets the free points around the obstacles; where the obstacles fill
+	 *         its container, its count is 0.
 	 */
 	public PackagerInput withCopies() {
 		List<ContainerItem> containerItemCopies = new ArrayList<>(containerItems.size());
@@ -57,7 +60,14 @@ public class PackagerInput {
 			List<Placement> obstacles = containerItem.getContainer().getObstacles();
 			if(!copy.hasInitialPoints() && !obstacles.isEmpty()) {
 				// obstacles given with the container: the space around them is free
-				copy.setInitialPoints(ObstaclePoints.getFreePoints(containerItem.getContainer(), obstacles));
+				List<Point> freePoints = ObstaclePoints.getFreePoints(containerItem.getContainer(), obstacles);
+				if(freePoints.isEmpty()) {
+					// the obstacles fill the container, so it can hold nothing: none of it is available
+					// (without points, the packagers would pack it as if it were empty)
+					copy.setCount(0);
+					copy.setResetCount(0);
+				}
+				copy.setInitialPoints(freePoints);
 			}
 			containerItemCopies.add(copy);
 		}
