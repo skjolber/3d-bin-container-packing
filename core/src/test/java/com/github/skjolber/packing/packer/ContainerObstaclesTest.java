@@ -1,6 +1,7 @@
 package com.github.skjolber.packing.packer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.github.skjolber.packing.test.ascii.PackagerResultFigures.figure;
 
 import java.util.ArrayList;
@@ -124,6 +125,35 @@ public class ContainerObstaclesTest {
 					assertThat(placement.intersects3D(obstacle)).isFalse();
 				}
 			}
+		}
+	}
+
+	/**
+	 * Obstacles which fill the container leave no space for boxes: refused, given with the container or with the container item builder.
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
+	public void refusesObstaclesWhichFillTheContainer(String name) {
+		Box obstacleBox = Box.newBuilder().withSize(2, 2, 1).withWeight(0).build();
+		Placement obstacle = new Placement(obstacleBox.getStackValue(0), -1, 0, 0, 0);
+		Container empty = Container.newBuilder().withId("c").withSize(2, 2, 1).withMaxLoadWeight(100).build();
+		Container full = empty.withObstacles(List.of(obstacle));
+
+		List<BoxItem> boxItems = List.of(new BoxItem(Box.newBuilder().withId("a").withSize(1, 1, 1).withWeight(1).build(), 1));
+
+		try (AbstractPackager<?> packager = packager(name).get()) {
+			assertThatThrownBy(() -> packager.newResultBuilder()
+					.withContainerItems(List.of(new ContainerItem(full, 1)))
+					.withBoxItems(boxItems)
+					.withMaxContainerCount(1)
+					.withInterruptDuration(10_000)
+					.build()).isInstanceOf(IllegalStateException.class);
+
+			assertThatThrownBy(() -> packager.newResultBuilder()
+					.withContainerItem(b -> b
+							.withContainerItem(empty, 1)
+							.withObstacles(o -> o.withObstacle(0, 0, 0, 2, 2, 1))))
+					.isInstanceOf(IllegalStateException.class);
 		}
 	}
 }
