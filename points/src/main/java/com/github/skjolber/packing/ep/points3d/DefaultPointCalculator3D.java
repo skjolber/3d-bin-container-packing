@@ -1660,6 +1660,7 @@ public class DefaultPointCalculator3D implements PointCalculator {
 			SimplePoint3D origin = createContainerPoint();
 			values.add(origin);
 		} else {
+			values.ensureCapacity(initialPoints.size());
 			for (int i = 0; i < initialPoints.size(); i++) {
 				SimplePoint3D simplePoint3D = initialPoints.get(i);
 				SimplePoint3D copy = simplePoint3D.copy();

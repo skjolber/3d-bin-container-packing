@@ -90,4 +90,40 @@ public class ContainerObstaclesTest {
 			}
 		}
 	}
+
+	/**
+	 * Three floating obstacles leave 24 free points, more than the 16 which the list of points of a point calculator starts with.
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
+	public void packsAroundObstaclesWithMoreThan16FreePoints(String name) {
+		Box obstacleBox = Box.newBuilder().withSize(1, 1, 1).withWeight(0).build();
+		BoxStackValue obstacleStackValue = obstacleBox.getStackValue(0);
+		List<Placement> obstacles = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			obstacles.add(new Placement(obstacleStackValue, -1, 1 + 3 * i, 1 + 3 * i, 1 + 3 * i));
+		}
+		Container container = Container.newBuilder().withId("c").withSize(20, 20, 20).withMaxLoadWeight(100).build().withObstacles(obstacles);
+		assertThat(ObstaclePoints.getFreePoints(container, obstacles)).hasSize(24);
+
+		List<BoxItem> boxItems = List.of(new BoxItem(Box.newBuilder().withId("a").withSize(2, 2, 2).withWeight(1).build(), 3));
+
+		try (AbstractPackager<?> packager = packager(name).get()) {
+			PackagerResult result = packager.newResultBuilder()
+					.withContainerItems(List.of(new ContainerItem(container, 1)))
+					.withBoxItems(boxItems)
+					.withMaxContainerCount(1)
+					.withInterruptDuration(10_000)
+					.build();
+
+			assertThat(result.isSuccess()).isTrue();
+			List<Placement> placements = result.getContainers().get(0).getStack().getPlacements();
+			assertThat(placements).hasSize(3);
+			for (Placement placement : placements) {
+				for (Placement obstacle : obstacles) {
+					assertThat(placement.intersects3D(obstacle)).isFalse();
+				}
+			}
+		}
+	}
 }
