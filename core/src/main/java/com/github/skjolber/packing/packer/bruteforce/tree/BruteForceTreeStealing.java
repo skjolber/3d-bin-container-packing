@@ -21,6 +21,7 @@ import com.github.skjolber.packing.iterator.AbstractBoxItemPermutationRotationIt
 import com.github.skjolber.packing.iterator.DefaultBoxItemGroupPermutationRotationIterator;
 import com.github.skjolber.packing.iterator.DefaultBoxItemPermutationRotationIterator;
 import com.github.skjolber.packing.packer.bruteforce.BruteForceIntermediatePackagerResult;
+import com.github.skjolber.packing.packer.bruteforce.StepLimitPackagerInterruptSupplier;
 
 /**
  * The search of a container's orders as one tree on several threads, with work stealing: the calling thread searches the whole tree, and once it
@@ -68,7 +69,7 @@ public final class BruteForceTreeStealing {
 		AtomicBoolean complete = new AtomicBoolean();
 		AtomicBoolean failed = new AtomicBoolean();
 		BruteForceTreeSharedBest shared = new BruteForceTreeSharedBest();
-		PackagerInterruptSupplier interrupt = () -> failed.get() || complete.get() || sourceInterrupt.getAsBoolean();
+		PackagerInterruptSupplier interrupt = StepLimitPackagerInterruptSupplier.or(() -> failed.get() || complete.get(), sourceInterrupt);
 
 		// the whole tree on the calling thread; the thieves on the executor service, once the search has gone on for a while (see
 		// StealableState.STEAL_AFTER): a short search, as of a container whose first arrangements place every box, runs alone, without the
@@ -108,6 +109,10 @@ public final class BruteForceTreeStealing {
 						failed.set(true);
 						Throwable cause = e.getCause();
 						if(cause instanceof PackagerInterruptedException) {
+							if(complete.get()) {
+								// another thread placed all the boxes after this one was stopped
+								continue;
+							}
 							throw (PackagerInterruptedException)cause;
 						}
 						throw new PackagerException(cause);
@@ -122,7 +127,8 @@ public final class BruteForceTreeStealing {
 				}
 			}
 		}
-		if(sourceInterrupt.getAsBoolean()) {
+		// all the boxes placed is a result, also when a thread was stopped meanwhile
+		if(!complete.get() && sourceInterrupt.getAsBoolean()) {
 			throw new PackagerInterruptedException();
 		}
 		return best;

@@ -97,10 +97,11 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 	private long maxSteps = Long.MAX_VALUE;
 
 	/**
-	 * Limit the work of each packaging operation, over all its containers. A step is a node of the tree search, or a round of the loop over the
-	 * permutations, so a step of one is not a step of the other. At the limit the operation ends as at a deadline: the result is a timeout, unless
-	 * an arrangement of all boxes was found already. Unlike a deadline, on a single thread the limit gives the same result every time; the
-	 * threads of a parallel search share the steps, and which of them they take varies. How an accelerator counts is up to the accelerator.
+	 * Limit the work of each packaging operation, over all its containers. A step is a node of the search: a prefix of placed boxes to continue from,
+	 * in the tree search or in an order of the loop over the permutations; an order which the loop skips is a step, too. An operation which needs
+	 * more steps ends as at a deadline: the result is a timeout, unless an arrangement of all boxes was found already. Unlike a deadline, on a
+	 * single thread the limit gives the same result every time; the threads of a parallel search share the steps, and which of them they take
+	 * varies. The steps of an accelerator are not counted: the limit is for the packager's own search, also where the two run alongside.
 	 * <br>
 	 * The number of steps a search takes can change between versions.
 	 *
@@ -531,6 +532,9 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 			if(!allItemsFit && prefersHigherLoadVolume && getLoadVolume(iterator, maxPackableCount) < Math.max(minLoadVolume, bestResult.getLoadVolume())) {
 				// no rotation of this permutation can load more than the best result,
 				// and neither can permutations which only reorder boxes after the packable prefix
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
+					throw new PackagerInterruptedException();
+				}
 				if(iterator.nextPermutation(maxPackableCount) == -1) {
 					break;
 				}
@@ -1197,7 +1201,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 		boolean descend = true;
 		while(true) {
 			if(descend) {
-				if(interrupt.getAsBoolean()) {
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
 					throw new PackagerInterruptedException();
 				}
 				int placedCount = placedCounts[level];

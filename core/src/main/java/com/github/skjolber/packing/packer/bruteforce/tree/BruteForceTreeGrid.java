@@ -254,9 +254,8 @@ public final class BruteForceTreeGrid {
 			int x = tightX[i];
 			int y = tightY[i];
 			int z = tightZ[i];
-			long limit = left[i] + minimum[i];
-			// the boundary of one box counts: this one's, or the best of the boxes before it
-			if(closedX[x] * closedY[y] * closedZ[z] > limit || openX[x] * openY[y] * openZ[z] + boundary[i] > limit) {
+			// The boundary of one box counts: this one's, or the best of the boxes before it. The sums of these can overflow, the differences not.
+			if(closedX[x] * closedY[y] * closedZ[z] - minimum[i] > left[i] || openX[x] * openY[y] * openZ[z] - minimum[i] > left[i] - boundary[i]) {
 				return true;
 			}
 		}
@@ -280,7 +279,7 @@ public final class BruteForceTreeGrid {
 			int y = tightY[i];
 			int z = tightZ[i];
 			long open = openX[x] * openY[y] * openZ[z];
-			spare[level + 1][i] = spare[level][i] + minimum[i] - open;
+			spare[level + 1][i] = spare[level][i] - (open - minimum[i]);
 			boundaries[level + 1][i] = Math.max(boundaries[level][i], closedX[x] * closedY[y] * closedZ[z] - open);
 		}
 	}
