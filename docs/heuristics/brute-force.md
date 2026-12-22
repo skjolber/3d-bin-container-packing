@@ -179,6 +179,27 @@ fewest. This skips only that position, leaving other positions of the same order
 The grids with little to spare (at most an eighth of the points) are looked at for every box. Those with up to half of the
 points to spare are looked at only while four or more boxes are still to be placed, where skipping a position saves most.
 
+### Mirrored arrangements
+
+In a container with two equal sides, exchanging the axes of those sides mirrors an arrangement: it holds the same boxes. What
+starts with a box in one rotation then mirrors what starts with it in the exchanged rotation, so the tree places the first box
+in only one rotation of each such pair, and in a cube in only one of its six.
+
+```
++--------+          +--------+
+|        |          |        |
+|b b     |          |a       |      a first in one rotation, and in the other:
+|b b     |          |a b b   |      the same arrangement mirrored, searched once
+|a a a   |          |a b b   |
++--------+          +--------+
+```
+
+Two sides are exchanged only where that mirrors the whole problem: the rotations of every box must allow it, and there must
+be no obstacles, initial points, point filter, box load limits, extraction orders or box item groups. With full support only
+the width and the depth are exchanged, since a box is supported from below. It applies to `BruteForcePackager` and
+`ParallelBruteForcePackager` while any arrangement of the best value will do (`withTreeSearchAnyBest(true)`, the default).
+`FastBruteForcePackager` tries one point per rotation, which need not be the mirrored one, so it searches all rotations.
+
 ## Variants
 
  * `BruteForcePackager`: all box orders, rotations and placement positions. A `BruteForcePointIteratorFilter` can rank fitting points and use a different point limit at each placement step. Set it with `withPointFilter(..)`.

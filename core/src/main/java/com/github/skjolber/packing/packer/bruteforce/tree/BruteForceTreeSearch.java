@@ -337,6 +337,9 @@ public final class BruteForceTreeSearch {
 
 		candidates.start(holder, containerItem, n);
 		candidates.setLimits(bounds.minArea(remaining, remainingKey, minAreas), bounds.minVolume(remaining, remainingKey));
+		// the rotations of the first box which mirror another one: any arrangement of the best value will do, so one of them is enough
+		final boolean[][] mirrored = anyBest && insertAfterCounts.length == 0 && candidates.isMirrorable()
+				? BruteForceTreeSymmetry.mirrored(counts, stackValues, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), candidates.isHeightMirrorable()) : null;
 		int level = 0;
 		int nodes = 0;
 		boolean descend = true;
@@ -545,6 +548,9 @@ public final class BruteForceTreeSearch {
 					typeSolved[level] = false;
 				} else if(level < forced && ordinal[level] < prefixOrdinals[level]) {
 					// a stolen part: the candidates before the one placed at this level
+					ordinal[level]++;
+				} else if(mirrored != null && level == 0 && forced == 0 && mirrored[t][candidates.rotation]) {
+					// a rotation before this one was searched, and gave the same arrangements mirrored
 					ordinal[level]++;
 				} else if(grid != null && level >= forced && grid.excludes(level, t, stackValues[t][candidates.rotation], candidates.point)) {
 					// This position fits but cannot win. Other positions of this order are still open.
