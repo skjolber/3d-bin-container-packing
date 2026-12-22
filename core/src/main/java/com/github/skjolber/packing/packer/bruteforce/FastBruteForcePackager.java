@@ -589,6 +589,9 @@ public class FastBruteForcePackager extends AbstractBruteForcePackager {
 			int size;
 			if(!allItemsFit && prefersHigherLoadVolume && getLoadVolume(iterator, maxPackableCount) < Math.max(minLoadVolume, bestResult.getLoadVolume())) {
 				// no rotation of this permutation can load more than the best result
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
+					throw new PackagerInterruptedException();
+				}
 				size = maxPackableCount;
 			} else {
 				pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
@@ -824,7 +827,7 @@ public class FastBruteForcePackager extends AbstractBruteForcePackager {
 		boolean descend = true;
 		while(true) {
 			if(descend) {
-				if(interrupt.getAsBoolean()) {
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
 					throw new PackagerInterruptedException();
 				}
 				int placedCount = placedCounts[level];

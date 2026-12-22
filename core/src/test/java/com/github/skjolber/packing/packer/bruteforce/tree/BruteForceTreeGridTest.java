@@ -301,4 +301,19 @@ class BruteForceTreeGridTest {
 
 		assertThat(grid.volumes[sets.fullKey]).isEqualTo(4_800_000_000L);
 	}
+
+	@Test
+	void keepsPositionsOfHugeBoxes() {
+		// the spare points and the fewest points of the first box add up to more than a long holds
+		int dy = 1_500_000_000;
+		int dz = 1_200_000_000;
+		Container container = Container.newBuilder().withId("c").withEmptyWeight(1).withSize(5, dy, dz).withMaxLoadWeight(100).build();
+		BoxStackValue[][] types = { { Box.newBuilder().withId("a").withSize(5, dy, dz).withWeight(1).build().getStackValue(0) },
+				{ Box.newBuilder().withId("b").withSize(3, dy, dz).withWeight(1).build().getStackValue(0) } };
+		int[] counts = { 1, 5 };
+		BruteForceTreeGrid grid = new BruteForceTreeGrid(counts, types, container, multisets(counts), 0, 0, 0, true);
+		DefaultPoint3D corner = new DefaultPoint3D(0, 0, 0, 4, dy - 1, dz - 1);
+		assertThat(grid.excludes(0, 0, types[0][0], corner)).isFalse();
+		assertThat(grid.excludes(0, 1, types[1][0], corner)).isFalse();
+	}
 }

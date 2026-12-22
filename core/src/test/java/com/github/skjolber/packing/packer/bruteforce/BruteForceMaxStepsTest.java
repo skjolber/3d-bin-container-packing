@@ -12,6 +12,7 @@ import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.PackagerResult;
+import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 
 /** The limit on the steps of a packaging operation: the same end every time, reported as a deadline is. */
 class BruteForceMaxStepsTest {
@@ -35,7 +36,8 @@ class BruteForceMaxStepsTest {
 				.build();
 	}
 
-	private static void endsAtTheLimit(Factory factory) {
+	/** @return the fewest steps which are enough */
+	private static long endsAtTheLimit(Factory factory) {
 		// find the fewest steps which are enough
 		long low = 1;
 		long high = 1L << 22;
@@ -59,6 +61,7 @@ class BruteForceMaxStepsTest {
 			assertThat(tooFew.isTimeout()).isTrue();
 			assertThat(tooFew.isSuccess()).isFalse();
 		}
+		return low;
 	}
 
 	@Test
@@ -97,12 +100,75 @@ class BruteForceMaxStepsTest {
 	void allowsAsManyStepsAsTheLimit() {
 		StepLimitPackagerInterruptSupplier interrupt = new StepLimitPackagerInterruptSupplier(() -> false, 3);
 		for (int i = 0; i < 3; i++) {
-			assertThat(interrupt.getAsBoolean()).isFalse();
+			assertThat(StepLimitPackagerInterruptSupplier.step(interrupt)).isFalse();
 		}
-		assertThat(interrupt.getAsBoolean()).isTrue();
+		// asking takes no step, and the last step does not interrupt
+		assertThat(interrupt.getAsBoolean()).isFalse();
+		assertThat(StepLimitPackagerInterruptSupplier.step(interrupt)).isTrue();
 		assertThat(interrupt.getAsBoolean()).isTrue();
 		// and the deadline still counts
 		assertThat(new StepLimitPackagerInterruptSupplier(() -> true, 3).getAsBoolean()).isTrue();
+		assertThat(StepLimitPackagerInterruptSupplier.step(new StepLimitPackagerInterruptSupplier(() -> true, 3))).isTrue();
+	}
+
+	@Test
+	void aConditionSharesTheSteps() {
+		boolean[] stop = { false };
+		StepLimitPackagerInterruptSupplier interrupt = new StepLimitPackagerInterruptSupplier(() -> false, 2);
+		PackagerInterruptSupplier either = StepLimitPackagerInterruptSupplier.or(() -> stop[0], interrupt);
+		assertThat(StepLimitPackagerInterruptSupplier.step(either)).isFalse();
+		stop[0] = true;
+		assertThat(either.getAsBoolean()).isTrue();
+		// stopped, so it takes no step
+		assertThat(StepLimitPackagerInterruptSupplier.step(either)).isTrue();
+		assertThat(interrupt.getAsBoolean()).isFalse();
+		stop[0] = false;
+		assertThat(StepLimitPackagerInterruptSupplier.step(interrupt)).isFalse();
+		assertThat(StepLimitPackagerInterruptSupplier.step(either)).isTrue();
+		assertThat(interrupt.getAsBoolean()).isTrue();
+	}
+
+	@Test
+	void onlyTheSearchTakesSteps() {
+		// one box: the empty container, and the box placed
+		for (AbstractBruteForcePackager packager : List.of(BruteForcePackager.newBuilder().withTreeSearch(false).withMaxSteps(2).build(),
+				FastBruteForcePackager.newBuilder().withTreeSearch(false).withMaxSteps(2).build(), BruteForcePackager.newBuilder().withTreeSearchMinBoxes(1).withMaxSteps(2).build(),
+				ParallelBruteForcePackager.newBuilder().withThreads(2).withMaxSteps(2).build())) {
+			Container container = Container.newBuilder().withId("c").withEmptyWeight(1).withSize(5, 5, 5).withMaxLoadWeight(100).build();
+			PackagerResult result = packager.newResultBuilder().withContainerItems(ContainerItem.newListBuilder().withContainer(container, 1).build()).withBoxItems(List.of(box(3, 2, 2, 1)))
+					.withMaxContainerCount(1).build();
+			assertThat(result.isSuccess()).as(packager.getClass().getSimpleName()).isTrue();
+			packager.close();
+		}
+	}
+
+	@Test
+	void threadsTakeNoStepsWhileTheyWait() {
+		// so short a search runs on the calling thread, with the steps of a search on one thread
+		long one = endsAtTheLimit(steps -> BruteForcePackager.newBuilder().withMaxSteps(steps).build());
+		long two = endsAtTheLimit(steps -> ParallelBruteForcePackager.newBuilder().withThreads(2).withParallelizationCount(2).withTreeSearchStealing(true).withMaxSteps(steps).build());
+		assertThat(two).isEqualTo(one);
+	}
+
+	/** @return how many times the interrupt must let the packager go on for it to pack the boxes */
+	private static int asked(AbstractBruteForcePackager packager) {
+		try {
+			for (int allowed = 0;; allowed++) {
+				int[] left = { allowed };
+				Container container = Container.newBuilder().withId("c").withEmptyWeight(1).withSize(5, 5, 5).withMaxLoadWeight(100).build();
+				if(packager.newResultBuilder().withContainerItems(ContainerItem.newListBuilder().withContainer(container, 1).build()).withBoxItems(List.of(box(3, 2, 2, 6), box(1, 1, 1, 3)))
+						.withMaxContainerCount(1).withInterrupt(() -> left[0]-- <= 0).build().isSuccess()) {
+					return allowed;
+				}
+			}
+		} finally {
+			packager.close();
+		}
+	}
+
+	@Test
+	void anInterruptAfterAllBoxesArePlacedDoesNotDiscardThem() {
+		assertThat(asked(ParallelBruteForcePackager.newBuilder().withThreads(2).withParallelizationCount(2).withTreeSearchStealing(true).build())).isEqualTo(asked(BruteForcePackager.newBuilder().build()));
 	}
 
 	@Test

@@ -17,6 +17,7 @@ import com.github.skjolber.packing.iterator.DefaultBoxItemGroupPermutationRotati
 import com.github.skjolber.packing.iterator.DefaultBoxItemPermutationRotationIterator;
 import com.github.skjolber.packing.packer.bruteforce.AbstractBruteForcePackager;
 import com.github.skjolber.packing.packer.bruteforce.BruteForceIntermediatePackagerResult;
+import com.github.skjolber.packing.packer.bruteforce.StepLimitPackagerInterruptSupplier;
 
 /**
  * The search of all box orders of a container as one tree, with the result of the loop over the permutations of
@@ -343,7 +344,7 @@ public final class BruteForceTreeSearch {
 		while (level >= 0) {
 			if(descend) {
 				descend = false;
-				if(interrupt.getAsBoolean()) {
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
 					throw new PackagerInterruptedException();
 				}
 				if(++nodes == GRID_AFTER && insertAfterCounts.length == 0 && multisets.fullKey < BruteForceTreeBound.MAX_SUBSETS) {

@@ -200,8 +200,9 @@ Do not attempt this with many boxes of different sizes: the number of combinatio
 Use a deadline whenever brute-forcing in a real-time application, with `withInterruptDuration(..)` or `withInterruptDeadline(..)` on the result builder.
 
 A deadline ends the search earlier on a slower or busier machine. To get the same result every time, limit the steps instead,
-with `withMaxSteps(..)` on the packager's builder: a step is a node of the tree search, or a round of the loop over the orders,
-and all the containers of a packaging operation share the limit. At the limit the result is a timeout, as at a deadline. The
+with `withMaxSteps(..)` on the packager's builder: a step is a node of the search (a prefix of placed boxes to continue
+from, in the tree or in an order of the loop) or an order which the loop skips, and all the containers of a packaging operation
+share the limit. A search which needs more steps is a timeout, as at a deadline. An accelerator's steps are not counted. The
 steps a search takes can change between versions, and with several threads the result can vary, since they share the steps.
 Set a deadline too where time matters, as the time per step depends on the problem.
 

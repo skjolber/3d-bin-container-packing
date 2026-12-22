@@ -736,7 +736,7 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 				List<Future<BruteForceIntermediatePackagerResult>> futures = new ArrayList<>(units);
 
 				ContainerItem containerItem = getContainerItem(i);
-				PackagerInterruptSupplier interrupt = () -> localInterrupt.interrupted || sourceInterrupt.getAsBoolean();
+				PackagerInterruptSupplier interrupt = StepLimitPackagerInterruptSupplier.or(() -> localInterrupt.interrupted, sourceInterrupt);
 				IntFunction<BoxItemPermutationRotationIterator> workUnits = parallelIterators[i]::getIterator;
 				for (int j = 0; j < units; j++) {
 					if(localInterrupt.interrupted) {
@@ -795,8 +795,8 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 							throw new PackagerException(e);
 						}
 					}
-					// was the search interrupted?
-					if(sourceInterrupt.getAsBoolean()) {
+					// was the search interrupted? not if a work unit placed all the boxes
+					if(!localInterrupt.interrupted && sourceInterrupt.getAsBoolean()) {
 						throw new PackagerInterruptedException();
 					}
 					return best;
@@ -1007,7 +1007,7 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 			ExecutorCompletionService<BruteForceIntermediatePackagerResult> executorCompletionService = new ExecutorCompletionService<>(executorService);
 			List<Future<BruteForceIntermediatePackagerResult>> futures = new ArrayList<>(workers.size());
 			ContainerItem containerItem = getContainerItem(i);
-			PackagerInterruptSupplier interrupt = () -> localInterrupt.interrupted || sourceInterrupt.getAsBoolean();
+			PackagerInterruptSupplier interrupt = StepLimitPackagerInterruptSupplier.or(() -> localInterrupt.interrupted, sourceInterrupt);
 			IntFunction<BoxItemPermutationRotationIterator> workUnits = units::getIterator;
 			for (int j = 0; j < workers.size(); j++) {
 				if(localInterrupt.interrupted) {
@@ -1067,8 +1067,8 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 						throw new PackagerException(e);
 					}
 				}
-				// was the search interrupted?
-				if(sourceInterrupt.getAsBoolean()) {
+				// was the search interrupted? not if a work unit placed all the boxes
+				if(!localInterrupt.interrupted && sourceInterrupt.getAsBoolean()) {
 					throw new PackagerInterruptedException();
 				}
 				return best;
@@ -1173,7 +1173,7 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 				futures.add(executorCompletionService.submit(withThreadPriority(() -> {
 					for (int unit = next.getAndIncrement(); unit < units && unit < complete.get(); unit = next.getAndIncrement()) {
 						int u = unit;
-						PackagerInterruptSupplier unitInterrupt = () -> localInterrupt.interrupted || complete.get() < u || interrupt.getAsBoolean();
+						PackagerInterruptSupplier unitInterrupt = StepLimitPackagerInterruptSupplier.or(() -> localInterrupt.interrupted || complete.get() < u, interrupt);
 						try {
 							BruteForceIntermediatePackagerResult result = searchGroupOrders(containerIndex, getFirstGroupOrder(prefixes.get(u)), prefixLength, best, shared,
 									(index, iterator, groupOrder, hint) -> {
