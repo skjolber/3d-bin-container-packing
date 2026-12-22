@@ -130,6 +130,20 @@ class BruteForceTreeSearchTest {
 	}
 
 	@Test
+	void thePrefixBeforeAnImpossibleBoxCanWinOnWeight() {
+		// Two 4x4x4 cubes of weight 3 beat one of weight 2 and one of weight 3, with the same three smaller boxes.
+		Instance instance = TreeTestInstances.tight(2033, 8, 8);
+		BruteForcePackager tree = BruteForcePackager.newBuilder()
+				.withTreeSearchAnyBest(true)
+				.build();
+		try {
+			assertThat(describeValues(pack(tree, containerItems(instance, 2033), instance.copyBoxItems()))).isEqualTo("c2033[176/12/5] ");
+		} finally {
+			tree.close();
+		}
+	}
+
+	@Test
 	void samePlacementsOnTightProblems() {
 		// many box types which do not all fit: partial arrangements, bounds and the lexicographic tie rule decide
 		compare(1000, 1040, 7, 8, true, b -> b);

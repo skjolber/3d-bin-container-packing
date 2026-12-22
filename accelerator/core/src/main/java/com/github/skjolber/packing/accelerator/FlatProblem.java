@@ -241,6 +241,6 @@ public final class FlatProblem {
 				ints[order + j + 1] = t;
 			}
 		}
-		return new FlatProblem(ints, FlatBound.fill(ints, longs));
+		return new FlatProblem(ints, FlatBound.fill(ints, longs, stackValues));
 	}
 }

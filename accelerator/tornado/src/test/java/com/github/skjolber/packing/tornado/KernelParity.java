@@ -119,7 +119,6 @@ public class KernelParity {
 		int seeds = args.length > 1 ? Integer.parseInt(args[1]) : 20;
 		int minBoxes = args.length > 2 ? Integer.parseInt(args[2]) : 8;
 		int maxBoxes = args.length > 3 ? Integer.parseInt(args[3]) : 9;
-		int window = args.length > 4 ? Integer.parseInt(args[4]) : TornadoBruteForceAccelerator.DEFAULT_WINDOW;
 		int budget = args.length > 5 ? Integer.parseInt(args[5]) : TornadoBruteForceAccelerator.DEFAULT_NODE_BUDGET;
 		int maxPoints = args.length > 6 ? Integer.parseInt(args[6]) : TornadoBruteForceAccelerator.DEFAULT_MAX_POINTS;
 		int targetItems = args.length > 7 ? Integer.parseInt(args[7]) : TornadoBruteForceAccelerator.DEFAULT_TARGET_ITEMS;
@@ -130,12 +129,21 @@ public class KernelParity {
 		// "allpointsexact" and "allpointsany": the search of BruteForcePackager (every box at every free point), the tree kernel against the CPU tree engine
 		String mode = args.length > 10 ? args[10] : "exact";
 		boolean allPoints = mode.startsWith("allpoints");
+		int window = args.length > 4 ? Integer.parseInt(args[4]) : (allPoints ? TornadoBruteForceAccelerator.DEFAULT_ALL_POINTS_WINDOW : TornadoBruteForceAccelerator.DEFAULT_WINDOW);
 		boolean anyBest = mode.equals("any") || mode.equals("allpointsany");
 		boolean tree = !mode.equals("loop");
 		boolean freeSpace = !(args.length > 11 && args[11].equals("nospace"));
 
-		TornadoBruteForceAccelerator device = TornadoBruteForceAccelerator.newBuilder().withMinBoxes(1).withWindow(window).withNodeBudget(budget).withMaxPoints(maxPoints)
-				.withTargetItems(targetItems).withTree(tree).withFreeSpace(freeSpace).build();
+		TornadoBruteForceAccelerator device = TornadoBruteForceAccelerator.newBuilder()
+				.withMinBoxes(1)
+				.withWindow(window)
+				.withAllPointsWindow(window)
+				.withNodeBudget(budget)
+				.withMaxPoints(maxPoints)
+				.withTargetItems(targetItems)
+				.withTree(tree)
+				.withFreeSpace(freeSpace)
+				.build();
 		System.out.println("Device: " + device.getDevice().orElseThrow(() -> new IllegalStateException("No device found")) + ", window " + window + ", budget " + budget + ", max points "
 				+ maxPoints + ", target items " + targetItems + ", " + mode + (freeSpace ? "" : ", no free space") + "; cpu threads " + threads);
 		FlatEngine cpu = FlatEngine.newBuilder().withMinBoxes(1).withStateCache(0).withThreads(threads).withTree(anyBest || allPoints).withFreeSpace(freeSpace).build();

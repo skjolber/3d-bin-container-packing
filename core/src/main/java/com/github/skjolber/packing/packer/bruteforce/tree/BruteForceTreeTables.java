@@ -48,9 +48,10 @@ public final class BruteForceTreeTables {
 	 * @param previous the tables of the previous search of the holder, or null
 	 * @param sharedBest the split search this search is a part of, or null: a part of the search the previous tables were used by keeps their
 	 *        settled orders (the parts' orders are disjoint), any other search starts with none settled
+	 * @param firstFullWins whether the first arrangement of all boxes ends the search
 	 */
 	static BruteForceTreeTables of(BruteForceTreeTables previous, int[] counts, long[] volumes, long[] weights, long[] minAreas, long maxLoadVolume, long maxLoadWeight, int[] groupEnd, int n,
-			BruteForceTreeSharedBest sharedBest) {
+			BruteForceTreeSharedBest sharedBest, boolean firstFullWins) {
 		if(previous != null && previous.n == n && previous.maxLoadVolume == maxLoadVolume && previous.maxLoadWeight == maxLoadWeight && Arrays.equals(previous.counts, counts)
 				&& Arrays.equals(previous.groupEnd, groupEnd)) {
 			boolean same = Arrays.equals(previous.volumes, volumes) && Arrays.equals(previous.weights, weights) && Arrays.equals(previous.minAreas, minAreas);
@@ -68,8 +69,10 @@ public final class BruteForceTreeTables {
 			}
 		}
 		BruteForceTreeMultisets multisets = new BruteForceTreeMultisets(counts, groupEnd);
-		BruteForceTreeTables tables = new BruteForceTreeTables(multisets, new BruteForceTreeBound(counts, volumes, weights, maxLoadVolume, maxLoadWeight, multisets.keys, groupEnd),
-				new BruteForceTreeSettledOrders(counts, n, multisets, groupEnd), counts, groupEnd, n, maxLoadVolume, maxLoadWeight, volumes, weights, minAreas);
+		BruteForceTreeBound bounds = new BruteForceTreeBound(counts, volumes, weights, maxLoadVolume, maxLoadWeight, multisets.keys, groupEnd);
+		// When every box fits the load limits and the first full path wins, no complete order needs remembering.
+		BruteForceTreeSettledOrders settled = new BruteForceTreeSettledOrders(counts, n, multisets, groupEnd, !firstFullWins || !bounds.allFit);
+		BruteForceTreeTables tables = new BruteForceTreeTables(multisets, bounds, settled, counts, groupEnd, n, maxLoadVolume, maxLoadWeight, volumes, weights, minAreas);
 		tables.sharedBest = sharedBest;
 		if(previous != null) {
 			tables.freeSpace = previous.freeSpace;
