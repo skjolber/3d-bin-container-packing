@@ -35,6 +35,9 @@ public class TightBruteForceBenchmarkState {
 	@Param(value = { "7", "8" })
 	private int boxes = 7;
 
+	@Param("1000")
+	private int firstSeed = 1000;
+
 	private BruteForcePackager bruteForcePackager;
 	private FastBruteForcePackager fastBruteForcePackager;
 	private ParallelBruteForcePackager parallelBruteForcePackager;
@@ -49,7 +52,8 @@ public class TightBruteForceBenchmarkState {
 		fastBruteForcePackager = TreeOptions.threads(FastBruteForcePackager.newBuilder()).build();
 		pool = Executors.newFixedThreadPool(THREADS, new DefaultThreadFactory());
 		parallelBruteForcePackager = TreeOptions.apply(ParallelBruteForcePackager.newBuilder().withExecutorService(pool).withParallelizationCount(THREADS * 16)).build();
-		for (int seed = 1000; seed < 1000 + INSTANCES; seed++) {
+		for (int i = 0; i < INSTANCES; i++) {
+			int seed = firstSeed + i;
 			List<BoxItem> boxItems = new ArrayList<>();
 			Container container = tight(seed, boxes, boxes, boxItems);
 			ContainerItem.Builder builder = ContainerItem.newListBuilder().withContainer(container, 8);

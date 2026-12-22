@@ -34,6 +34,19 @@ and view the resulting `jmh-result.json` by dropping the file into a [visualizer
 
 Remember to disable CPU turbo / boost in BIOS, and close active programs competing for CPU resources.
 
+### Tight brute force
+
+One operation of `TightBruteForceBenchmark` packs 20 orders starting at `firstSeed` (default 1000), each with two container
+sizes. Use the same seeds for both builds. A single difficult order can dominate a batch, so compare several batches.
+
+```sh
+./mvnw -B -ntp -Pdev -pl jmh -am -DskipTests clean package
+java -jar jmh/target/benchmark.jar 'TightBruteForceBenchmark\.(packager|fastPackager)$' \
+  -p boxes=8 -p firstSeed=1000,2000,2020,2040,2060,2080 -t 1 -f 1 -wf 0 -wi 3 -w 1s -i 5 -r 1s -prof gc -foe true -rf json
+```
+
+For the loop's exact tie-breaking, add `-jvmArgsAppend "-Dtree.anyBest=false"`. A timeout fails the measurement.
+
 ### False sharing
 Some resources might be subject to so-called [false sharing](https://www.baeldung.com/java-false-sharing-contended). Run test using the `perf` tools, for example using the command
 

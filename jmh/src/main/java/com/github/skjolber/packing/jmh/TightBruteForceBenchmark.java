@@ -45,6 +45,9 @@ public class TightBruteForceBenchmark {
 			AbstractPackager<?> packager = set.getPackager();
 			PackagerResult result = packager.newResultBuilder().withContainerItems(set.getContainers()).withMaxContainerCount(8).withBoxItems(set.getProducts()).withInterruptDuration(60_000)
 					.build();
+			if(result.isTimeout()) {
+				throw new IllegalStateException("Packing timed out");
+			}
 			boxes += result.getContainers().size();
 		}
 		return boxes;
