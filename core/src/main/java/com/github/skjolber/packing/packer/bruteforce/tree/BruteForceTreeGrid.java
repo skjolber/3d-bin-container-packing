@@ -14,14 +14,41 @@ public final class BruteForceTreeGrid {
 
 	private static final int MAX_MARKS = 4;
 
-	/** A grid where a better load has little room to spare. Limits include the boundary of the box being placed. */
-	private record TightGrid(int x, int y, int z, long[] limits, TightGrid next) {
-	}
+	/** Keep the grids where a better load leaves at most one point in this many to spare. Others rarely exclude a position. */
+	private static final int MAX_SPARE = 2;
+	/** Those with at most one point in this many to spare are looked at for every box, the others only while a cut saves a subtree. */
+	private static final int NARROW_SPARE = 8;
+	/** the fewest boxes still to place, with the one being placed, for all the grids */
+	private static final int WIDE_BOXES = 4;
+	/** the most grids kept: up to {@link #MAX_MARKS} marks on each axis, but not the volume */
+	private static final int MAX_GRIDS = (MAX_MARKS + 1) * (MAX_MARKS + 1) * (MAX_MARKS + 1) - 1;
 
 	private final int dx;
 	private final int dy;
 	private final int dz;
-	private TightGrid tight;
+
+	// The grids where a better load has little to spare: the marks on each axis, and by type the fewest points inside a box.
+	private int tight;
+	/** the first ones, which are looked at for every box */
+	private int narrow;
+	/** the most boxes placed for the others */
+	private int wideLevels;
+	private byte[] tightX;
+	private byte[] tightY;
+	private byte[] tightZ;
+	private long[][] tightMinimum;
+	/** by the number of boxes placed and the grid, the points left to spend above the minimum of each box */
+	private long[][] spare;
+	/** by the number of boxes placed and the grid, the most points on the boundary of one of them */
+	private long[][] boundaries;
+
+	/** the marks of the box last counted, by the number of marks on the axis (zero: the side) */
+	private final long[] openX = new long[MAX_MARKS + 1];
+	private final long[] openY = new long[MAX_MARKS + 1];
+	private final long[] openZ = new long[MAX_MARKS + 1];
+	private final long[] closedX = new long[MAX_MARKS + 1];
+	private final long[] closedY = new long[MAX_MARKS + 1];
+	private final long[] closedZ = new long[MAX_MARKS + 1];
 
 	/** The best load including all the boxes already placed, or a negative volume if even those boxes cannot fit. */
 	final long[] volumes;
@@ -170,34 +197,118 @@ public final class BruteForceTreeGrid {
 			stride = size;
 		}
 
-		// A placement may spend all the spare points above its type's minimum. The best can only improve, so this limit holds for the rest
-		// of the search. Only keep grids with at most an eighth to spare to keep the cost per candidate low.
-		if(least != Long.MAX_VALUE && capacity - least <= capacity / 8) {
-			long[] limits = minimum.clone();
-			for (int t = 0; t < limits.length; t++) {
-				limits[t] += capacity - least;
+		// The boxes placed may together spend the spare points, each above its type's minimum. The best can only improve, so this holds for the
+		// rest of the search.
+		if(least != Long.MAX_VALUE && capacity - least <= capacity / MAX_SPARE) {
+			if(tight == 0) {
+				int placed = 0;
+				for (int count : counts) {
+					placed += count;
+				}
+				tightX = new byte[MAX_GRIDS];
+				tightY = new byte[MAX_GRIDS];
+				tightZ = new byte[MAX_GRIDS];
+				tightMinimum = new long[counts.length][MAX_GRIDS];
+				spare = new long[placed + 1][MAX_GRIDS];
+				boundaries = new long[placed + 1][MAX_GRIDS];
+				wideLevels = placed - WIDE_BOXES;
 			}
-			tight = new TightGrid(x, y, z, limits, tight);
+			int index = tight;
+			if(capacity - least <= capacity / NARROW_SPARE) {
+				// before the others: the first of them moves to the end
+				index = narrow++;
+				tightX[tight] = tightX[index];
+				tightY[tight] = tightY[index];
+				tightZ[tight] = tightZ[index];
+				spare[0][tight] = spare[0][index];
+				for (long[] minimums : tightMinimum) {
+					minimums[tight] = minimums[index];
+				}
+			}
+			tightX[index] = (byte)x;
+			tightY[index] = (byte)y;
+			tightZ[index] = (byte)z;
+			spare[0][index] = capacity - least;
+			for (int t = 0; t < counts.length; t++) {
+				tightMinimum[t][index] = minimum[t];
+			}
+			tight++;
 		}
 	}
 
-	boolean excludes(int type, BoxStackValue rotation, SimplePoint3D point) {
-		for (TightGrid grid = tight; grid != null; grid = grid.next) {
-			long covered = marks(grid.x, point.getMinX(), rotation.getDx(), dx) * marks(grid.y, point.getMinY(), rotation.getDy(), dy) * marks(grid.z, point.getMinZ(), rotation.getDz(), dz);
-			if(covered > grid.limits[type]) {
+	/**
+	 * Whether no better load has the box at the position, with the boxes placed before it where they are.
+	 *
+	 * @param level the number of boxes placed before it
+	 */
+	boolean excludes(int level, int type, BoxStackValue rotation, SimplePoint3D point) {
+		int grids = level <= wideLevels ? tight : narrow;
+		if(grids == 0) {
+			return false;
+		}
+		count(rotation, point);
+		long[] minimum = tightMinimum[type];
+		long[] left = spare[level];
+		long[] boundary = boundaries[level];
+		for (int i = 0; i < grids; i++) {
+			int x = tightX[i];
+			int y = tightY[i];
+			int z = tightZ[i];
+			long limit = left[i] + minimum[i];
+			// the boundary of one box counts: this one's, or the best of the boxes before it
+			if(closedX[x] * closedY[y] * closedZ[z] > limit || openX[x] * openY[y] * openZ[z] + boundary[i] > limit) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	/** The marks in the closed interval, from the first at or after the start through the last at or before the end. */
-	private static long marks(int k, int start, int side, int length) {
-		if(k == 0) {
-			return side;
+	/**
+	 * The box is placed at the position.
+	 *
+	 * @param level the number of boxes placed before it
+	 */
+	void place(int level, int type, BoxStackValue rotation, SimplePoint3D point) {
+		int grids = level < wideLevels ? tight : narrow;
+		if(grids == 0) {
+			return;
 		}
-		long before = start == 0 ? 0 : (start * (k + 1L) - 1L) / length;
-		return Math.min(k, (start + side) * (k + 1L) / length) - before;
+		count(rotation, point);
+		long[] minimum = tightMinimum[type];
+		for (int i = 0; i < grids; i++) {
+			int x = tightX[i];
+			int y = tightY[i];
+			int z = tightZ[i];
+			long open = openX[x] * openY[y] * openZ[z];
+			spare[level + 1][i] = spare[level][i] + minimum[i] - open;
+			boundaries[level + 1][i] = Math.max(boundaries[level][i], closedX[x] * closedY[y] * closedZ[z] - open);
+		}
+	}
+
+	/** Count the marks of the box at the position on each axis, for each number of marks. */
+	private void count(BoxStackValue rotation, SimplePoint3D point) {
+		count(point.getMinX(), rotation.getDx(), dx, openX, closedX);
+		count(point.getMinY(), rotation.getDy(), dy, openY, closedY);
+		count(point.getMinZ(), rotation.getDz(), dz, openZ, closedZ);
+	}
+
+	/** The marks at multiples of length / (k + 1) strictly inside the side, and with its ends. */
+	private static void count(int start, int side, int length, long[] open, long[] closed) {
+		open[0] = side;
+		closed[0] = side;
+		int end = start + side;
+		for (int k = 1; k <= MAX_MARKS; k++) {
+			long scaledStart = start * (k + 1L);
+			long scaledEnd = end * (k + 1L);
+			// the marks up to and including the start, and the end
+			long toStart = scaledStart / length;
+			long toEnd = scaledEnd / length;
+			long atStart = start > 0 && toStart * length == scaledStart ? 1 : 0;
+			long atEnd = toEnd * length == scaledEnd ? 1 : 0;
+			// the end of the container is not a mark
+			closed[k] = Math.min(k, toEnd) - toStart + atStart;
+			open[k] = Math.max(0, toEnd - atEnd - toStart);
+		}
 	}
 
 	/** With k marks at multiples of length / (k + 1), an open interval covers at least ceil(side / spacing) - 1 marks. */

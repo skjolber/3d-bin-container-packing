@@ -262,6 +262,23 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 			return this;
 		}
 
+		protected long maxSteps = Long.MAX_VALUE;
+
+		/**
+		 * Limit the work of each packaging operation, as a deadline which does not depend on the speed of the machine. See
+		 * {@link AbstractBruteForcePackager#setMaxSteps(long)}.
+		 *
+		 * @param maxSteps the most steps, at least one (default no limit)
+		 * @return this builder
+		 */
+		public Builder withMaxSteps(long maxSteps) {
+			if(maxSteps < 1L) {
+				throw new IllegalArgumentException("Expected one or more steps, got " + maxSteps);
+			}
+			this.maxSteps = maxSteps;
+			return this;
+		}
+
 		protected boolean treeSearchAnyBest = true;
 
 		/**
@@ -342,6 +359,7 @@ public class ParallelBruteForcePackager extends AbstractBruteForcePackager {
 			packager.setTreeSearch(treeSearch);
 			packager.setTreeSearchMinBoxes(treeSearchMinBoxes);
 			packager.setTreeSearchAnyBest(treeSearchAnyBest);
+			packager.setMaxSteps(maxSteps);
 			packager.treeSearchStealing = treeSearchStealing;
 			return packager;
 		}

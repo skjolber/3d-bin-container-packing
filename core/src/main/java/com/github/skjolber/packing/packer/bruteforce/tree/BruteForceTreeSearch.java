@@ -348,6 +348,9 @@ public final class BruteForceTreeSearch {
 				}
 				if(++nodes == GRID_AFTER && insertAfterCounts.length == 0 && multisets.fullKey < BruteForceTreeBound.MAX_SUBSETS) {
 					grid = new BruteForceTreeGrid(counts, stackValues, holder, multisets, bestVolume, bestWeight, bestCount, anyBest);
+					for (int l = 0; l < level; l++) {
+						grid.place(l, placedType[l], stackValues[placedType[l]][placedRotation[l]], candidates.placedPoint(l));
+					}
 				}
 				if(stealable != null && (nodes & 255) == 0) {
 					stealable.nodes = nodes;
@@ -543,7 +546,7 @@ public final class BruteForceTreeSearch {
 				} else if(level < forced && ordinal[level] < prefixOrdinals[level]) {
 					// a stolen part: the candidates before the one placed at this level
 					ordinal[level]++;
-				} else if(grid != null && level >= forced && grid.excludes(t, stackValues[t][candidates.rotation], candidates.point)) {
+				} else if(grid != null && level >= forced && grid.excludes(level, t, stackValues[t][candidates.rotation], candidates.point)) {
 					// This position fits but cannot win. Other positions of this order are still open.
 					fit[level] = true;
 					ordinal[level]++;
@@ -576,6 +579,9 @@ public final class BruteForceTreeSearch {
 					}
 					if(freeSpace != null) {
 						freeSpace.place(level, candidates.point.getMinX(), candidates.point.getMinY(), candidates.point.getMinZ(), t, candidates.rotation);
+					}
+					if(grid != null) {
+						grid.place(level, t, stackValues[t][candidates.rotation], candidates.point);
 					}
 					fit[level] = true;
 					placedType[level] = t;

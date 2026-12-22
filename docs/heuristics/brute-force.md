@@ -172,8 +172,12 @@ For example, with a single mark at 3 on an axis of length 6, a side of length 3 
 length 4 must cross it. Multiply the three axis counts for each rotation before taking the minimum over rotations.
 
 On a nearly full grid the actual position can also rule out a candidate. If a better load needs at least 11 of 12 points,
-a box needing at least two may cover at most three there, including its boundary. This skips only that position, leaving
-other positions of the same order open.
+a box needing at least two may cover at most three there, including its boundary. The boxes placed share what is left over:
+if the first covers three points inside it, the one point to spare is gone, and the next box may cover no more than its
+fewest. This skips only that position, leaving other positions of the same order open.
+
+The grids with little to spare (at most an eighth of the points) are looked at for every box. Those with up to half of the
+points to spare are looked at only while four or more boxes are still to be placed, where skipping a position saves most.
 
 ## Variants
 
@@ -194,6 +198,12 @@ The worst case complexity can be estimated using the relevant iterators before p
 Do not attempt this with many boxes of different sizes: the number of combinations grows exponentially, so it will likely not complete in time. The search itself is not recursive, so many identical boxes do not exhaust the thread stack.
 
 Use a deadline whenever brute-forcing in a real-time application, with `withInterruptDuration(..)` or `withInterruptDeadline(..)` on the result builder.
+
+A deadline ends the search earlier on a slower or busier machine. To get the same result every time, limit the steps instead,
+with `withMaxSteps(..)` on the packager's builder: a step is a node of the tree search, or a round of the loop over the orders,
+and all the containers of a packaging operation share the limit. At the limit the result is a timeout, as at a deadline. The
+steps a search takes can change between versions, and with several threads the result can vary, since they share the steps.
+Set a deadline too where time matters, as the time per step depends on the problem.
 
 ## Tests and benchmarks
 

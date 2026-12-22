@@ -93,6 +93,26 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 	/** the fewest boxes of a container for the tree search by default, see {@link #setTreeSearchMinBoxes(int)} */
 	public static final int DEFAULT_TREE_SEARCH_MIN_BOXES = 6;
 
+	/** the most steps of a packaging operation, see {@link #setMaxSteps(long)} */
+	private long maxSteps = Long.MAX_VALUE;
+
+	/**
+	 * Limit the work of each packaging operation, over all its containers. A step is a node of the tree search, or a round of the loop over the
+	 * permutations, so a step of one is not a step of the other. At the limit the operation ends as at a deadline: the result is a timeout, unless
+	 * an arrangement of all boxes was found already. Unlike a deadline, on a single thread the limit gives the same result every time; the
+	 * threads of a parallel search share the steps, and which of them they take varies. How an accelerator counts is up to the accelerator.
+	 * <br>
+	 * The number of steps a search takes can change between versions.
+	 *
+	 * @param maxSteps the most steps, at least one; {@link Long#MAX_VALUE} (the default) for no limit
+	 */
+	public void setMaxSteps(long maxSteps) {
+		if(maxSteps < 1L) {
+			throw new IllegalArgumentException("Expected one or more steps, got " + maxSteps);
+		}
+		this.maxSteps = maxSteps;
+	}
+
 	/** whether to search the box orders of a container as one tree ({@link BruteForceTreeSearch}) where that gives the loop's result */
 	protected boolean treeSearch = true;
 	protected int treeSearchMinBoxes = DEFAULT_TREE_SEARCH_MIN_BOXES;
@@ -217,6 +237,9 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 
 	@Override
 	protected PackagerSession newSession(PackagerInput input, PackagerInterruptSupplier interrupt) {
+		if(maxSteps != Long.MAX_VALUE) {
+			interrupt = new StepLimitPackagerInterruptSupplier(interrupt, maxSteps);
+		}
 		boolean sort = input.getOrder() == Order.NONE && hasContainerPriorities(input);
 		AbstractBruteForceBoxItemSession session;
 		if(input.hasBoxItems()) {
