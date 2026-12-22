@@ -37,8 +37,10 @@ device at a time; searches from other threads wait, polling their interrupt (a s
  * `TornadoBruteForceAccelerator`: the host loop of `FlatEngine` on the device. The permutations are split in items by their first boxes, a prefix of box types (`withTargetItems(..)`
    items at least). Each item is searched as one tree by default (`withTree(true)`), as the packager's `BruteForceTreeSearch` does on the CPU: each prefix of placements is placed once,
    and a node or a box is pruned when the prefix plus the best sub-multiset of the remaining boxes within the load left cannot beat the best. The bound is a table per multiset of remaining
-   boxes (`FlatBound`), computed once per problem on the host and left out above 4096 multisets. The items share their best arrangement (volume, weight, count) through the host between
-   rounds. Under any best (the packager's default, passed in `FlatProblem.ANY_BEST`) the types are tried largest first, the items with the largest prefixes run first, ties are pruned and the
+   boxes (`FlatBound`), computed once per problem on the host and left out above 4096 multisets.
+   It includes the [grid bound](../../docs/heuristics/brute-force.md#pruning) even when all boxes fit by volume and weight.
+   The items share their best arrangement (volume, weight, count) through the host between rounds.
+   Under any best (the packager's default, passed in `FlatProblem.ANY_BEST`) the types are tried largest first, the items with the largest prefixes run first, ties are pruned and the
    first arrangement which places all boxes ends the search; for the exact winner of the loop (`withTreeSearchAnyBest(false)`) the types are tried in their order and only strictly worse
    prefixes are pruned. The item keeps no table of settled orders, which the CPU tree has.
    * The free space bound (`FlatSpace`, the `// FlatSpace` section of the kernel, called from `runTree` as `isHopelessInSpace`) is the packager's one: the free space of the path of the node is

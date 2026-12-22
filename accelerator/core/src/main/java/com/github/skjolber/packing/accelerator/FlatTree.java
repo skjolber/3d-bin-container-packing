@@ -69,7 +69,6 @@ public final class FlatTree {
 		final int types = problem[FlatProblem.TYPES];
 		final int rotations = problem[FlatProblem.ROTATIONS];
 		final int limit = problem[FlatProblem.LIMIT];
-		final boolean allFit = problem[FlatProblem.ALL_FIT] != 0;
 		final boolean anyBest = problem[FlatProblem.ANY_BEST] != 0;
 		final boolean allPoints = problem[FlatProblem.ALL_POINTS] != 0;
 		final int keys = problem[FlatProblem.KEYS];
@@ -179,7 +178,7 @@ public final class FlatTree {
 						FlatStateCache.none(level, cache);
 						expand = false;
 					} else if(expand && (beatCount > 0 || boundVolume > 0L)
-							&& isHopeless(problem, problemLongs, s, remainingBase, types, weights, allFit, keys, bounds, key, volume, weight, level, maxLoadVolume, maxLoadWeight, boundVolume,
+							&& isHopeless(problem, problemLongs, s, remainingBase, types, weights, keys, bounds, key, volume, weight, level, maxLoadVolume, maxLoadWeight, boundVolume,
 									beatCount, beatVolume, beatWeight, anyBest)) {
 						// no completion of this prefix can beat the best
 						expand = false;
@@ -256,7 +255,7 @@ public final class FlatTree {
 							skip = true;
 						} else if(beatCount > 0 || boundVolume > 0L) {
 							s[remainingBase + t]--;
-							skip = isHopeless(problem, problemLongs, s, remainingBase, types, weights, allFit, keys, bounds, key - problem[radix + t], volume + problemLongs[t],
+							skip = isHopeless(problem, problemLongs, s, remainingBase, types, weights, keys, bounds, key - problem[radix + t], volume + problemLongs[t],
 									weight + problemLongs[weights + t], level + 1, maxLoadVolume, maxLoadWeight, boundVolume, beatCount, beatVolume, beatWeight, anyBest);
 							s[remainingBase + t]++;
 						}
@@ -456,12 +455,12 @@ public final class FlatTree {
 	 * Whether the prefix (count boxes, with the given volume and weight, and the key of the remaining boxes) plus the most the remaining boxes can
 	 * add can beat neither the bound volume nor the best: by the bound table, or without one by the whole of the remaining boxes within the load left.
 	 */
-	private static boolean isHopeless(int[] problem, long[] problemLongs, int[] s, int remainingBase, int types, int weights, boolean allFit, int keys, int bounds, int key, long volume,
+	private static boolean isHopeless(int[] problem, long[] problemLongs, int[] s, int remainingBase, int types, int weights, int keys, int bounds, int key, long volume,
 			long weight, int count, long maxLoadVolume, long maxLoadWeight, long boundVolume, int bestCount, long bestVolume, long bestWeight, boolean anyBest) {
 		long v;
 		long w;
 		int c;
-		if(keys > 0 && !allFit) {
+		if(keys > 0) {
 			v = volume + problemLongs[bounds + 3 * key];
 			w = weight + problemLongs[bounds + 3 * key + 1];
 			c = count + (int)problemLongs[bounds + 3 * key + 2];

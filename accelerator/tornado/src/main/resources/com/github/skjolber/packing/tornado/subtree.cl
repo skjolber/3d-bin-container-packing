@@ -1487,12 +1487,12 @@ static bool canPlaceAny(__global const long *problemLongs, __global const int *s
 }
 
 // whether the prefix (count boxes, with the given volume and weight, and the key of the remaining boxes) plus the most the remaining boxes can add can beat neither the bound volume nor the best
-static bool isHopelessTree(__global const long *problemLongs, __global const int *s, int remainingBase, int types, int weights, bool allFit, int keys, int boundsIndex, int key, long volume,
+static bool isHopelessTree(__global const long *problemLongs, __global const int *s, int remainingBase, int types, int weights, int keys, int boundsIndex, int key, long volume,
 		long weight, int count, long maxLoadVolume, long maxLoadWeight, long boundVolume, int bestCount, long bestVolume, long bestWeight, bool anyBest) {
 	long v;
 	long w;
 	int c;
-	if (keys > 0 && !allFit) {
+	if (keys > 0) {
 		v = volume + problemLongs[boundsIndex + 3 * key];
 		w = weight + problemLongs[boundsIndex + 3 * key + 1];
 		c = count + (int)problemLongs[boundsIndex + 3 * key + 2];
@@ -2052,7 +2052,6 @@ static int runTree(__global const int *l, __global const int *problem, __global 
 	const int types = problem[P_TYPES];
 	const int rotations = problem[P_ROTATIONS];
 	const int limit = problem[P_LIMIT];
-	const bool allFit = problem[P_ALL_FIT] != 0;
 	const bool anyBest = problem[P_ANY_BEST] != 0;
 	const bool allPoints = problem[P_ALL_POINTS] != 0;
 	const int keys = problem[P_KEYS];
@@ -2143,7 +2142,7 @@ static int runTree(__global const int *l, __global const int *problem, __global 
 				long nodeWeight = sl[placedWeightBase + level];
 				bool expand = level < depthLimit && canPlaceAny(problemLongs, s, remainingBase, types, weights, maxLoadVolume - nodeVolume, maxLoadWeight - nodeWeight);
 				if (expand && (beatCount > 0 || boundVolume > 0L)
-						&& isHopelessTree(problemLongs, s, remainingBase, types, weights, allFit, keys, boundsIndex, key, nodeVolume, nodeWeight, level, maxLoadVolume, maxLoadWeight, boundVolume,
+						&& isHopelessTree(problemLongs, s, remainingBase, types, weights, keys, boundsIndex, key, nodeVolume, nodeWeight, level, maxLoadVolume, maxLoadWeight, boundVolume,
 								beatCount, beatVolume, beatWeight, anyBest)) {
 					// no completion of this prefix can beat the best
 					expand = false;
@@ -2214,7 +2213,7 @@ static int runTree(__global const int *l, __global const int *problem, __global 
 						skip = true;
 					} else if (beatCount > 0 || boundVolume > 0L) {
 						s[remainingBase + t]--;
-						skip = isHopelessTree(problemLongs, s, remainingBase, types, weights, allFit, keys, boundsIndex, key - problem[radixIndex + t], nodeVolume + problemLongs[t],
+						skip = isHopelessTree(problemLongs, s, remainingBase, types, weights, keys, boundsIndex, key - problem[radixIndex + t], nodeVolume + problemLongs[t],
 								nodeWeight + problemLongs[weights + t], level + 1, maxLoadVolume, maxLoadWeight, boundVolume, beatCount, beatVolume, beatWeight, anyBest);
 						s[remainingBase + t]++;
 					}
