@@ -1,0 +1,872 @@
+# Reference cases: do the boxes fit in the container? Read by FitReferenceCasesTest.
+#
+# One case per line:
+#     name  fits|nofit  container  box box ...  [!mark ...]
+#   - a size is AxBxC, whole numbers in one unit; every box may take any of its six rotations
+#   - one container, two to nine boxes, no weights, no support, no order of the boxes
+#   - fits: all the boxes can be placed inside the container without overlap; nofit: they cannot
+#   - !java       the Java packagers do not run the case (the comment above it says why)
+#   - !java-fast  the fast brute-force packager is not expected to find the packing: it tries each rotation of a box
+#                 at one point only, so it can miss a packing that exists
+#   - a line that starts with # is a comment; the comment above a case says what it is there for
+#
+# The file is a catalogue: each part is a kind of corner, and a name says which corner the case is.
+#
+# Where a verdict comes from. The packagers are not the source of one:
+#   - fits: a packing, which the test checks (every box inside the container, no two boxes overlapping); for the
+#     cases marked "built" the packing was written down with the case
+#   - nofit: "searched" means that the container has at most 512 cells and was searched exhaustively, cell by cell.
+#     A case whose sizes have a common factor was searched after dividing by it. Every case of at most 512 cells was
+#     searched, fitting or not. The other no-fit cases have more volume than the container, or a box
+#     that is too long, or boxes of which no two fit side by side, so that they are in one row and the lengths
+#     decide (always so in a container that is a line), or they are "derived": a searched no-fit case of the file
+#     with every size times a factor, then with boxes made larger or the container smaller, which cannot make it
+#     fit. One case has an argument in its comment.
+
+# --- From the unit tests of the Java library (core/src/test/java, package com.github.skjolber.packing.packer) ---
+# testStackingSquaresOnSquare of BruteForcePackagerTest, FastBruteForcePackagerTest, ParallelBruteForcePackagerTest and
+# LargestAreaFitFirstPackagerTest
+java-squares-in-a-row fits 3x1x1 1x1x1 1x1x1 1x1x1
+# testStackingSquaresOnSquare of PlainPackagerTest and FastLargestAreaFitFirstPackagerTest
+java-squares-on-square fits 2x2x1 1x1x1 1x1x1 1x1x1
+# testStackingRectangles of LargestAreaFitFirstPackagerTest, FastLargestAreaFitFirstPackagerTest and PlainPackagerTest
+java-rectangles fits 3x2x1 2x1x1 2x1x1 2x1x1
+# testStackingRectanglesThreeLevels of the same three classes
+java-rectangles-three-levels fits 3x2x3 2x2x1 2x2x1 2x2x1
+# testStackingDecreasingRectangles of the same three classes
+java-decreasing-rectangles fits 6x1x1 3x1x1 2x1x1 1x1x1
+# testStackingSquaresAndRectangle of the same three classes
+java-squares-and-rectangle fits 6x10x10 5x10x1 5x5x1 5x5x1
+# testStackingRectanglesTwoLevels of the same three classes
+java-rectangles-two-levels fits 3x2x2 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1
+# testStackingBox of BruteForcePackagerTest and ParallelBruteForcePackagerTest: four bricks around a free centre cell. No
+# straight cut divides them, and in every packing two bricks lie one way and two the other
+java-stacking-box fits 5x5x1 3x2x1 3x2x1 3x2x1 3x2x1
+# testStackingRectanglesOnSquareRectangleVolumeFirst of BruteForcePackagerTest and ParallelBruteForcePackagerTest
+java-rectangles-volume-first fits 10x10x4 5x10x4 5x10x1 5x10x1 5x10x1 5x10x1
+# testImpossible3 of AbstractBruteForcePackagerTest: the second box has no side of at most 2 (searched)
+java-impossible3 nofit 2x7x35 1x1x1 3x7x35
+# testStackMultipleContainers of BruteForcePackagerTest, FastBruteForcePackagerTest and ParallelBruteForcePackagerTest packs
+# these six cubes into two containers; one container does not hold them: volume 6 > 3 (searched)
+java-multiple-containers nofit 3x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1
+# test752 of BruteForcePackagerTest, which requires that the packing fails. The five long boxes must lie along the first side
+# and overlap each other there, and their cross-sections do not fit side by side in 10000x6000. The container is too large to
+# search cell by cell: the verdict is that test's, and the cross-sections were searched
+java-752 nofit 32300x10000x6000 3350x510x3350 2600x20500x3600 2600x25600x4200 2600x25600x4200 2600x25600x4200 2600x25600x4200
+# exactFitOfCubes of bruteforce.reference.SearchEquivalenceTest (searched)
+java-eight-cubes fits 2x2x2 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1
+# exactFitOfThreeDimensionalSlabs of SearchEquivalenceTest: three slabs side by side and the fourth in the 3x1x3 that remains
+# (searched)
+java-slabs fits 3x3x3 1x2x3 1x2x3 1x2x3 1x2x3
+# threeDimensionalRotationIsNeeded of SearchEquivalenceTest, which requires that not all five boxes are packed: volume 20 of 16
+# (searched)
+java-rotation-needed nofit 2x2x4 4x1x1 4x1x1 1x2x2 1x2x2 2x2x1
+# nothingFits of SearchEquivalenceTest: neither box fits the container (searched)
+java-nothing-fits nofit 2x2x2 3x3x3 3x3x3
+# smallBouwkampCodes of SearchEquivalenceTest: the squared rectangle (2,2)(1,1,1,1) in Bouwkamp notation, as squares of height
+# one in a container of height one. The Bouwkamp codes of the test data of the Java library have nine squares or more;
+# those of nine are in the part "Nine boxes" (searched)
+java-bouwkamp-4x3 fits 4x3x1 2x2x1 2x2x1 1x1x1 1x1x1 1x1x1 1x1x1
+# smallBouwkampCodes of SearchEquivalenceTest: the squared square (3,2)(2)(2,1)(1,1,1) in Bouwkamp notation (searched)
+java-bouwkamp-5x5 fits 5x5x1 3x3x1 2x2x1 2x2x1 2x2x1 1x1x1 1x1x1 1x1x1 1x1x1
+
+# --- One box against the sides of the container ---
+# A container of 5x4x3, a first box at one of the boundaries and a second box of one cell.
+# as long as the longest side (built)
+side-equal-one-side fits 5x4x3 5x2x2 1x1x1
+# as long and as wide as the container (built)
+side-equal-two-sides fits 5x4x3 5x4x2 1x1x1
+# the first box is the container: no cell is left for the second, volume 61 of 60 (searched)
+side-equal-three-sides nofit 5x4x3 5x4x3 1x1x1
+# two boxes as long and as wide as the container, each in the one rotation that fits (built)
+side-two-slabs fits 5x4x3 5x4x2 5x4x1
+# a side of 6 in a container of 5 (searched)
+side-longest-too-long nofit 5x4x3 6x1x1 1x1x1
+# the longest side fits, the second side of 5 has only 4 (searched)
+side-second-too-long nofit 5x4x3 5x5x1 1x1x1
+# two sides fit, the third side of 4 has only 3 (searched)
+side-third-too-long nofit 5x4x3 4x4x4 1x1x1
+# a unit shorter than the container each way (built)
+side-a-unit-short-each-way fits 5x4x3 4x3x2 1x1x1
+
+# --- Rotations of a box ---
+# A box with three different sides has six rotations, one with two equal sides three, a cube one. In the cases
+# rotations-K-of-M the first box has M rotations and exactly K of them fit the container of 5x4x3; the second box is
+# one cell.
+# 3x2x1: 6 of its 6 rotations fit (built)
+rotations-6-of-6 fits 5x4x3 3x2x1 1x1x1
+# 4x2x1: 4 of its 6 rotations fit (built)
+rotations-4-of-6 fits 5x4x3 4x2x1 1x1x1
+# 5x2x1: 2 of its 6 rotations fit (built)
+rotations-2-of-6 fits 5x4x3 5x2x1 1x1x1
+# 5x4x1: 1 of its 6 rotations fit (built)
+rotations-1-of-6 fits 5x4x3 5x4x1 1x1x1
+# 2x1x1: 3 of its 3 rotations fit (built)
+rotations-3-of-3 fits 5x4x3 2x1x1 1x1x1
+# 4x1x1: 2 of its 3 rotations fit (built)
+rotations-2-of-3 fits 5x4x3 4x1x1 1x1x1
+# 5x1x1: 1 of its 3 rotations fit (built)
+rotations-1-of-3 fits 5x4x3 5x1x1 1x1x1
+# a cube has one rotation (built)
+rotations-cube fits 5x4x3 3x3x3 1x1x1
+# side-two-slabs with the sides of the first box written in another order (built)
+rotations-sides-in-order-1 fits 5x4x3 2x4x5 5x4x1
+# side-two-slabs with the sides of the first box written in another order (built)
+rotations-sides-in-order-2 fits 5x4x3 2x5x4 5x4x1
+# side-two-slabs with the sides of the first box written in another order (built)
+rotations-sides-in-order-3 fits 5x4x3 4x2x5 5x4x1
+# side-two-slabs with the sides of the first box written in another order (built)
+rotations-sides-in-order-4 fits 5x4x3 4x5x2 5x4x1
+# side-two-slabs with the sides of the first box written in another order (built)
+rotations-sides-in-order-5 fits 5x4x3 5x2x4 5x4x1
+# the two bars only fit around the square if one lies along it and the other across (built)
+rotations-identical-boxes-differ fits 3x3x1 2x2x1 2x1x1 2x1x1
+
+# --- The volume of the boxes against the volume of the container ---
+# full: the same volume; one-under: a cell less; one-over: a cell more (a full case of one box fewer and a box of one cell).
+# The cases that do not fit although the volume allows it have boxes that each fit alone, and need the search.
+# two boxes that fill the container (built)
+volume-full-fits-two fits 4x3x2 3x3x2 1x3x2
+# the slab leaves a slab of height 1, the bar needs 2 (searched)
+volume-full-nofit-two nofit 6x4x2 6x4x1 6x2x2
+# area 11 of 12 (built)
+volume-one-under-fits-two fits 4x3x1 4x2x1 3x1x1
+# area 11 of 12, but beside the first box only 2x2 is left (searched)
+volume-one-under-nofit-two nofit 6x2x1 4x2x1 3x1x1
+# volume 13 of 12 (searched)
+volume-one-over-two nofit 3x2x2 3x2x2 1x1x1
+# volume 12 of 12
+volume-full-fits-three fits 3x4x1 3x1x1 2x4x1 1x1x1
+# volume-full-fits-three and a box of one cell: volume 13 of 12 (searched)
+volume-one-over-four nofit 3x4x1 3x1x1 2x4x1 1x1x1 1x1x1
+# volume 12 of 12 (searched)
+volume-full-nofit-three nofit 6x2x1 2x2x1 2x2x1 4x1x1
+# volume 11 of 12
+volume-one-under-fits-three fits 2x6x1 1x1x3 1x2x1 3x2x1
+# volume 11 of 12 (searched)
+volume-one-under-nofit-three nofit 3x4x1 1x1x4 1x3x1 2x1x2
+# volume 12 of 12
+volume-full-fits-four fits 2x2x3 3x2x1 1x1x3 1x1x1 1x2x1
+# volume-full-fits-four and a box of one cell: volume 13 of 12 (searched)
+volume-one-over-five nofit 2x2x3 3x2x1 1x1x3 1x1x1 1x2x1 1x1x1
+# volume 12 of 12 (searched)
+volume-full-nofit-four nofit 4x3x1 1x1x4 2x1x2 1x3x1 1x1x1
+# volume 11 of 12
+volume-one-under-fits-four fits 3x4x1 1x1x3 1x2x1 2x1x1 1x2x2
+# volume 15 of 16 (searched)
+volume-one-under-nofit-four nofit 4x4x1 1x1x3 1x1x4 2x1x2 1x4x1
+# volume 12 of 12
+volume-full-fits-five fits 2x2x3 2x1x1 2x1x2 3x1x1 2x1x1 1x1x1
+# volume-full-fits-five and a box of one cell: volume 13 of 12 (searched)
+volume-one-over-six nofit 2x2x3 2x1x1 2x1x2 3x1x1 2x1x1 1x1x1 1x1x1
+# volume 15 of 15 (searched)
+volume-full-nofit-five nofit 3x5x1 2x1x2 5x1x1 1x1x1 1x1x1 1x4x1
+# volume 11 of 12
+volume-one-under-fits-five fits 2x6x1 1x4x1 2x1x1 2x1x1 1x2x1 1x1x1
+# volume 23 of 24 (searched)
+volume-one-under-nofit-five nofit 8x3x1 3x1x1 1x1x4 4x1x2 1x2x2 1x1x4
+# volume 12 of 12
+volume-full-fits-six fits 4x3x1 1x1x1 4x1x1 1x3x1 1x1x1 2x1x1 1x1x1
+# volume-full-fits-six and a box of one cell: volume 13 of 12 (searched)
+volume-one-over-seven nofit 4x3x1 1x1x1 4x1x1 1x3x1 1x1x1 2x1x1 1x1x1 1x1x1
+# volume 15 of 15 (searched)
+volume-full-nofit-six nofit 3x5x1 1x1x1 1x1x4 1x1x1 1x1x1 2x1x2 1x4x1
+# volume 9 of 10
+volume-one-under-fits-six fits 5x2x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 2x2x1
+# volume 23 of 24 (searched)
+volume-one-under-nofit-six nofit 6x2x2 2x2x1 2x2x1 2x2x1 3x1x1 4x1x1 4x1x1
+# volume 12 of 12
+volume-full-fits-seven fits 4x3x1 1x1x1 2x2x1 1x1x1 1x1x1 1x1x1 1x2x1 1x1x2
+# volume-full-fits-seven and a box of one cell: volume 13 of 12 (searched)
+volume-one-over-eight nofit 4x3x1 1x1x1 2x2x1 1x1x1 1x1x1 1x1x1 1x2x1 1x1x2 1x1x1
+# volume 18 of 18 (searched)
+volume-full-nofit-seven nofit 6x3x1 1x1x1 1x2x2 1x1x1 1x5x1 1x1x5 1x1x1 1x1x1
+# volume 11 of 12
+volume-one-under-fits-seven fits 2x3x2 1x1x1 2x1x1 1x1x1 1x2x1 1x1x1 1x1x2 1x1x2
+# volume 47 of 48 (searched)
+volume-one-under-nofit-seven nofit 4x6x2 1x1x3 1x2x6 2x2x2 6x1x1 1x5x1 1x5x2 3x1x1
+# volume 12 of 12
+volume-full-fits-eight fits 2x2x3 1x1x1 2x1x2 1x1x1 1x1x1 1x1x1 1x1x1 2x1x1 1x1x1
+# volume 24 of 24 (searched)
+volume-full-nofit-eight nofit 4x3x2 2x1x1 4x1x1 1x1x1 2x2x2 1x4x1 1x1x3 1x1x1 1x1x1
+# volume 11 of 12
+volume-one-under-fits-eight fits 2x2x3 1x2x1 1x2x1 1x1x1 1x1x1 1x1x1 2x1x1 1x1x1 1x1x1
+# volume 48 of 49 (searched)
+volume-one-under-nofit-eight nofit 7x7x1 2x2x1 2x2x1 2x2x1 2x2x1 4x2x1 4x2x1 4x2x1 4x2x1
+
+# --- The shape of the packing ---
+# row: the boxes side by side in one row (built). cuts: no row fits, but the container can be cut by straight
+# planes, again and again, until every part holds one box. no-cut: the boxes fit, but in no such way: every packing
+# is like a pinwheel. With two or three boxes every packing is by straight cuts.
+# two boxes with the cross-section of the container, of lengths 1 2 (built)
+shape-row-two fits 3x3x2 1x2x3 2x3x2
+# three boxes with the cross-section of the container, of lengths 1 2 3 (built)
+shape-row-three fits 6x3x2 1x2x3 2x3x2 3x3x2
+# four boxes with the cross-section of the container, of lengths 1 2 3 1 (built)
+shape-row-four fits 7x3x2 1x2x3 2x3x2 3x3x2 2x3x1
+# five boxes with the cross-section of the container, of lengths 1 2 3 1 2 (built)
+shape-row-five fits 9x3x2 1x2x3 2x3x2 3x3x2 2x3x1 2x3x2
+# six boxes with the cross-section of the container, of lengths 1 2 3 1 2 3 (built)
+shape-row-six fits 12x3x2 1x2x3 2x3x2 3x3x2 2x3x1 2x3x2 3x3x2
+# seven boxes with the cross-section of the container, of lengths 1 2 3 1 2 3 1 (built)
+shape-row-seven fits 13x3x2 1x2x3 2x3x2 3x3x2 2x3x1 2x3x2 3x3x2 1x2x3
+# eight boxes with the cross-section of the container, of lengths 1 2 3 1 2 3 1 2 (built)
+shape-row-eight fits 15x3x2 1x2x3 2x3x2 3x3x2 2x3x1 2x3x2 3x3x2 1x2x3 2x3x2
+# a row along the second side of the container (built)
+shape-row-along-the-second-side fits 3x6x2 3x1x2 2x3x2 3x3x2
+# a row along the third side of the container (built)
+shape-row-along-the-third-side fits 3x2x6 2x3x1 2x2x3 3x3x2
+# volume 10 of 12
+shape-cuts-four fits 3x4x1 1x1x1 1x3x1 2x1x1 1x4x1
+# volume 11 of 12
+shape-cuts-five fits 3x2x2 2x1x1 1x3x1 2x2x1 1x1x1 1x1x1
+# volume 12 of 12
+shape-cuts-six fits 6x2x1 2x1x1 4x1x1 1x1x1 1x1x3 1x1x1 1x1x1
+# volume 12 of 12
+shape-cuts-seven fits 2x3x2 1x1x1 1x1x3 1x1x1 1x1x2 1x1x1 1x1x1 1x1x3
+# volume 12 of 12
+shape-cuts-eight fits 3x2x2 2x1x1 1x1x1 1x1x1 1x1x2 1x1x1 3x1x1 1x1x1 1x1x1
+# volume 17 of 18
+shape-no-cut-four fits 2x3x3 2x2x1 1x3x1 2x2x1 2x1x3
+# volume 21 of 21
+shape-no-cut-five fits 3x7x1 2x1x1 4x1x1 2x1x3 1x5x1 2x2x1
+# volume 20 of 20
+shape-no-cut-six fits 5x2x2 2x1x1 1x2x1 1x1x5 1x3x1 4x1x1 2x1x2
+# volume 24 of 24
+shape-no-cut-seven fits 2x4x3 1x1x4 3x1x2 2x2x2 1x1x1 1x2x1 1x1x1 1x2x1
+# volume 24 of 24
+shape-no-cut-eight fits 4x3x2 2x2x2 1x1x1 2x1x3 1x4x1 1x1x1 1x1x1 1x1x1 1x2x1
+
+# --- Identical boxes ---
+# copies: all boxes the same; two-kinds: half of one box and half of another. Chosen from every such case in a
+# container of at most 125 cells: the smallest that is not a single row and the smallest no-fit that needs the search,
+# among the cases that no other part of the file has.
+# two halves of the container (built)
+same-copies-fits-two fits 4x3x2 2x3x2 2x3x2
+# volume 24 of 27 (searched)
+same-copies-nofit-two nofit 3x3x3 3x2x2 3x2x2
+# volume 9 of 12
+same-copies-fits-three fits 6x2x1 3x1x1 3x1x1 3x1x1
+# volume 24 of 25 (searched)
+same-copies-nofit-three nofit 5x5x1 4x2x1 4x2x1 4x2x1
+# volume 12 of 12
+same-copies-fits-four fits 6x2x1 3x1x1 3x1x1 3x1x1 3x1x1
+# volume 32 of 35 (searched)
+same-copies-nofit-four nofit 7x5x1 4x2x1 4x2x1 4x2x1 4x2x1
+# volume 10 of 12
+same-copies-fits-five fits 3x2x2 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1
+# volume 15 of 16 (searched)
+same-copies-nofit-five nofit 8x2x1 3x1x1 3x1x1 3x1x1 3x1x1 3x1x1
+# volume 12 of 12
+same-copies-fits-six fits 4x3x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1
+# volume 24 of 25 (searched)
+same-copies-nofit-six nofit 5x5x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# volume 15 of 15
+same-two-kinds-fits-six fits 5x3x1 2x1x1 2x1x1 2x1x1 3x1x1 3x1x1 3x1x1
+# volume 21 of 24 (searched)
+same-two-kinds-nofit-six nofit 6x2x2 3x1x1 3x1x1 3x1x1 4x1x1 4x1x1 4x1x1
+# volume 14 of 15
+same-copies-fits-seven fits 5x3x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1
+# volume 28 of 28 (searched)
+same-copies-nofit-seven nofit 7x4x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# volume 16 of 16
+same-copies-fits-eight fits 4x2x2 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1 2x1x1
+# volume 64 of 70 (searched)
+same-copies-nofit-eight nofit 7x5x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2
+# volume 20 of 20
+same-two-kinds-fits-eight fits 5x2x2 2x1x1 2x1x1 2x1x1 2x1x1 3x1x1 3x1x1 3x1x1 3x1x1
+# java-stacking-box with the sides of each brick written in another order: four identical boxes that do not look identical
+same-sides-in-other-orders fits 5x5x1 3x2x1 2x3x1 1x3x2 2x1x3
+# four cubes: one rotation each (built)
+same-cubes fits 4x4x2 2x2x2 2x2x2 2x2x2 2x2x2
+# volume 40 of 75, but a layer holds four cubes and the height holds one layer (searched)
+same-cubes-one-too-many nofit 5x5x3 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2
+
+# --- The limits of the numbers ---
+# Sides of 1 and of 2^31 - 1 (the largest), lengths that add up to 2^31 - 1 and to 2^31, sides around 2^16, areas and
+# volumes around 2^32 and just below 2^63. The cases with a volume above 2^63 are with the marked cases at the end.
+# a container of one cell across, lengths 1 to 2 (built)
+limits-line-two fits 3x1x1 1x1x1 2x1x1
+# the same in a container a unit shorter (searched)
+limits-line-two-a-unit-short nofit 2x1x1 1x1x1 2x1x1
+# a container of one cell across, lengths 1 to 8 (built)
+limits-line-eight fits 36x1x1 1x1x1 2x1x1 3x1x1 4x1x1 5x1x1 6x1x1 7x1x1 8x1x1
+# the same in a container a unit shorter (searched)
+limits-line-eight-a-unit-short nofit 35x1x1 1x1x1 2x1x1 3x1x1 4x1x1 5x1x1 6x1x1 7x1x1 8x1x1
+# the lengths add up to 2^31 - 1, the largest side there is (built)
+limits-largest-side-two-in-a-row fits 2147483647x1x1 1073741824x1x1 1073741823x1x1
+# the lengths add up to 2^31: a unit more than the container
+limits-largest-side-two-a-unit-over nofit 2147483647x1x1 1073741824x1x1 1073741824x1x1
+# eight lengths that add up to 2^31 - 1 (built)
+limits-largest-side-eight-in-a-row fits 2147483647x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435455x1x1
+# eight lengths that add up to 2^31
+limits-largest-side-eight-a-unit-over nofit 2147483647x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1 268435456x1x1
+# two bars of the largest length side by side: area 2^32 - 2 (built)
+limits-largest-side-two-bars fits 2147483647x2x1 2147483647x1x1 2147483647x1x1
+# a third bar: more volume than the container
+limits-largest-side-three-bars nofit 2147483647x2x1 2147483647x1x1 2147483647x1x1 2147483647x1x1
+# two lengths that add up to 65535 (built)
+limits-side-65535-two-in-a-row fits 65535x1x1 32768x1x1 32767x1x1
+# two lengths that add up to 65536
+limits-side-65535-two-a-unit-over nofit 65535x1x1 32768x1x1 32768x1x1
+# two lengths that add up to 65536 (built)
+limits-side-65536-two-in-a-row fits 65536x1x1 32768x1x1 32768x1x1
+# two lengths that add up to 65537
+limits-side-65536-two-a-unit-over nofit 65536x1x1 32768x1x1 32769x1x1
+# two lengths that add up to 65537 (built)
+limits-side-65537-two-in-a-row fits 65537x1x1 32769x1x1 32768x1x1
+# two lengths that add up to 65538
+limits-side-65537-two-a-unit-over nofit 65537x1x1 32769x1x1 32769x1x1
+# four squares that fill an area of 2^32 (built)
+limits-area-2-32 fits 65536x65536x1 32768x32768x1 32768x32768x1 32768x32768x1 32768x32768x1
+# a fifth square: more area than the container
+limits-area-2-32-five-squares nofit 65536x65536x1 32768x32768x1 32768x32768x1 32768x32768x1 32768x32768x1 32768x32768x1
+# sizes without a common factor around 2^16 (built)
+limits-area-just-above-2-32 fits 65537x65536x1 32769x32768x1 32769x32768x1 32768x32768x1 32768x32768x1
+# three bars that only fit in a row; the lengths add up to 2^31 - 2 (built)
+limits-row-of-three-thick-bars fits 2147483647x3x3 715827882x2x2 715827882x2x2 715827882x2x2
+# four bars that can only be in a row; the lengths add up to 2^31 + 4, which is negative in 32 bits with a sign.
+# The volume allows it
+limits-row-of-four-past-2-31 nofit 2147483647x3x3 536870913x2x2 536870913x2x2 536870913x2x2 536870913x2x2
+# eight such bars; the lengths add up to 2^32 + 8, which is 8 in 32 bits. The volume allows it, and any three of the
+# bars fit
+limits-row-of-eight-past-2-32 nofit 2147483647x3x3 536870913x2x2 536870913x2x2 536870913x2x2 536870913x2x2 536870913x2x2 536870913x2x2 536870913x2x2 536870913x2x2
+# two boxes of 2^31 cells that fill 2^32 (built)
+limits-volume-2-32 fits 2048x2048x1024 2048x1024x1024 2048x1024x1024
+# the container has 2^63 - 2^42 cells, the most a volume in 64 bits with a sign can nearly hold (built)
+limits-volume-just-below-2-63 fits 2097151x2097152x2097152 2097151x2097152x1048576 2097151x2097152x1048576
+# eight boxes, two each way (built)
+limits-volume-just-below-2-63-eight-boxes fits 2097151x2097152x2097152 1048575x1048576x1048576 1048575x1048576x1048576 1048575x1048576x1048576 1048575x1048576x1048576 1048575x1048576x1048576 1048575x1048576x1048576 1048575x1048576x1048576 1048575x1048576x1048576
+# five-squares-do-not-fit times 100000, in a container a unit shorter two ways: no common factor is left (derived)
+limits-derived-five-squares-a-unit-short nofit 499999x499999x100000 200000x200000x100000 200000x200000x100000 200000x200000x100000 200000x200000x100000 200000x200000x100000
+# seven-blocks-and-domino times 100000 with every block a unit thicker; the volume still allows it (derived)
+limits-derived-blocks-and-domino-a-unit-thicker nofit 300000x300000x300000 100001x200000x200000 100001x200000x200000 100001x200000x200000 100001x200000x200000 100001x200000x200000 100001x200000x200000 100000x100000x200000
+# two-no-axis-for-the-pair times 715827882 with the cubes a unit larger: two sides add up to 2863311530, more than 2^31.
+# The volume allows it; it is above 2^63 (derived)
+limits-derived-pair-near-2-31 nofit 2147483646x2147483646x2147483646 1431655765x1431655765x1431655765 1431655765x1431655765x1431655765 !java
+
+# --- More cases that need more than the volume ---
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-two-midpoint-no-nofit nofit 6x3x1 4x2x1 4x2x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-three-group-no-nofit nofit 6x2x1 2x2x1 1x1x6 1x1x2
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-four-midpoint-no-nofit nofit 2x7x1 4x1x2 1x1x1 1x4x1 1x1x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-four-group-no-nofit nofit 2x6x1 5x1x1 2x1x2 1x1x1 1x2x1
+# needs the search
+feature-four-dfs-cycle-fits fits 3x5x2 2x1x5 1x2x4 1x1x3 2x1x4
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-five-midpoint-no-nofit nofit 5x3x1 1x1x1 1x1x1 2x2x1 2x2x1 2x2x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-five-pair-no-nofit nofit 2x6x1 1x1x1 1x1x1 2x2x1 1x5x1 1x1x1
+# needs the search
+feature-five-grid-cut-fits fits 6x2x2 2x2x1 2x2x1 2x2x1 2x2x1 3x1x1
+# needs the search (searched)
+feature-five-grid-cut-nofit nofit 3x7x4 4x1x3 1x3x4 2x3x4 2x3x4 1x2x5
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-six-midpoint-no-nofit nofit 3x5x1 2x2x1 1x1x1 2x2x1 1x1x1 1x2x2 1x1x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-six-pair-no-nofit nofit 7x2x1 2x1x2 1x1x1 6x1x1 1x1x1 1x1x1 1x1x1
+# a side whose boxes have no consistent order still fits
+feature-six-nonorient-fit-fits fits 5x5x4 3x3x1 3x3x1 3x3x1 5x2x2 5x2x2 5x2x2
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-seven-midpoint-no-nofit nofit 3x7x1 1x1x1 2x1x6 1x1x1 1x1x1 1x2x2 1x1x1 1x1x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-seven-pair-no-nofit nofit 2x2x5 1x1x1 1x1x1 1x1x5 1x1x3 1x1x1 2x2x2 1x1x1
+# needs the search
+feature-seven-sub-cut-fits fits 7x2x4 2x1x7 1x7x2 1x4x1 1x4x2 2x3x1 3x2x1 2x1x2
+# needs the search (searched)
+feature-seven-sub-cut-nofit nofit 4x2x4 1x4x2 2x2x1 1x2x2 1x2x2 4x1x1 1x4x1 1x4x1
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-eight-midpoint-no-nofit nofit 3x7x1 1x1x1 1x1x1 1x1x4 1x1x1 4x1x1 1x1x1 1x4x2 1x1x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-eight-pair-no-nofit nofit 5x2x2 2x2x2 1x1x1 1x1x1 1x1x1 1x5x1 2x1x1 1x1x1 1x1x1
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
+feature-nine-midpoint-no-nofit nofit 5x3x2 1x1x4 3x2x3 1x1x1 1x1x1 1x2x1 1x1x1 1x1x1 1x1x1 1x1x1
+# two of the boxes have no side of the container to be apart on (searched)
+feature-nine-pair-no-nofit nofit 2x7x2 2x2x2 1x1x6 1x1x1 1x1x2 1x1x1 1x1x4 1x2x1 1x1x2 1x2x1
+# needs the search
+feature-nine-ori-pruned-fits fits 2x5x2 1x5x1 1x1x1 1x1x1 2x2x1 1x1x1 1x1x1 1x1x1 1x1x1 1x5x1
+# needs a long search
+feature-nine-restarts-fits fits 4x4x3 2x2x3 1x1x1 1x1x3 3x1x1 2x2x2 3x2x1 1x2x3 1x1x3 1x3x2
+
+# --- Generated cases, three to eight boxes, most of the boxes different ---
+# Each case but the random ones starts from a container cut into boxes by straight cuts; the name says what was done then:
+#   cut         nothing: the boxes fill the container
+#   altered     one box made a unit longer one way and a unit shorter another way (altered-twice: two boxes)
+#   moved       one box made a unit shorter and another a unit longer
+#   exchanged   one box exchanged for another of the same volume (exchanged-twice: two boxes)
+#   random      no cut: random boxes
+# The sides of a box are given in any order. Every case of this part, fitting or not, is searched, and none of those that
+# do not fit is settled by a simple check (the volume, a box that is too long, the cross-section
+# in the middle of the container, a pair of boxes with no side to be apart on): they need the search.
+# They were chosen among 22,566 generated cases on which the three Java brute-force packagers were compared with the
+# cell-by-cell search.
+# volume 57 of 63, all boxes different
+three-altered-1 fits 3x7x3 5x3x2 3x3x2 1x3x3
+# volume 81 of 84, all boxes different
+three-altered-twice-1 fits 4x7x3 5x3x3 2x4x3 3x1x4
+# volume 42 of 42, all boxes different
+three-cut-1 fits 7x6x1 2x1x4 6x1x5 2x2x1
+# volume 21 of 21, all boxes different
+three-moved-1 fits 3x7x1 1x1x3 1x7x2 1x4x1
+# volume 49 of 60, all boxes different
+three-random-1 fits 4x3x5 1x5x3 2x3x4 5x1x2
+# volume 120 of 120, all boxes different
+three-exchanged-1 fits 6x5x4 4x3x5 3x4x4 1x3x4
+# volume 105 of 105, all boxes different
+three-exchanged-twice-1 fits 5x7x3 1x3x5 2x6x5 1x6x5
+# volume 88 of 90, all boxes different
+three-altered-2 fits 6x3x5 5x6x1 5x2x1 2x4x6
+# volume 56 of 60, all boxes different (searched)
+three-altered-3 nofit 4x5x3 5x2x2 4x3x2 1x4x3
+# volume 99 of 100, all boxes different (searched)
+three-altered-twice-2 nofit 5x5x4 5x1x3 1x4x5 4x4x4
+# volume 118 of 120, all boxes different (searched)
+three-moved-2 nofit 4x6x5 6x3x4 2x4x2 2x5x3
+# volume 27 of 30, all boxes different (searched)
+three-random-2 nofit 3x2x5 5x1x1 4x2x2 1x3x2
+# volume 48 of 48, all boxes different (searched)
+three-exchanged-2 nofit 6x2x4 1x4x6 6x3x1 2x3x1
+# volume 56 of 56, all boxes different (searched)
+three-exchanged-twice-2 nofit 8x7x1 1x4x6 5x4x1 6x2x1
+# volume 41 of 42, all boxes different (searched)
+three-altered-4 nofit 7x2x3 5x3x2 1x1x3 2x2x2
+# volume 44 of 48, all boxes different (searched)
+three-altered-twice-3 nofit 4x4x3 2x2x4 1x4x3 1x4x4
+# volume 24 of 30, all boxes different
+four-altered-1 fits 5x3x2 4x3x1 1x3x2 1x2x1 2x2x1
+# volume 78 of 84, all boxes different
+four-altered-twice-1 fits 3x7x4 1x2x6 4x1x3 6x4x2 1x1x6
+# volume 36 of 36, all boxes different
+four-cut-1 fits 3x3x4 2x2x1 4x3x1 3x3x2 2x1x1
+# volume 92 of 100, all boxes different
+four-moved-1 fits 5x5x4 5x2x4 4x3x1 4x1x4 2x4x3
+# volume 68 of 84, all boxes different
+four-random-1 fits 7x6x2 3x1x1 6x4x2 1x5x1 3x4x1
+# volume 48 of 48, all boxes different
+four-exchanged-1 fits 3x4x4 2x3x2 3x2x3 4x1x3 2x1x3
+# volume 72 of 72, all boxes different
+four-exchanged-twice-1 fits 8x3x3 2x6x2 3x1x8 2x2x2 1x8x2
+# volume 117 of 120, all boxes different
+four-altered-2 fits 6x5x4 1x5x4 1x5x2 3x6x4 3x5x1
+# volume 55 of 56, all boxes different (searched)
+four-altered-3 nofit 7x4x2 4x2x2 4x4x1 1x4x2 1x3x5
+# volume 37 of 40, all boxes different (searched)
+four-altered-twice-2 nofit 4x2x5 1x1x5 3x2x2 2x2x4 2x2x1
+# volume 79 of 84, all boxes different (searched)
+four-moved-2 nofit 3x7x4 3x2x7 1x1x3 3x5x2 1x1x4
+# volume 72 of 72, all boxes different (searched)
+four-random-2 nofit 3x6x4 1x2x1 1x4x4 2x5x3 2x3x4
+# volume 98 of 98, all boxes different (searched)
+four-exchanged-2 nofit 7x7x2 3x4x1 7x2x2 2x1x1 2x7x4
+# volume 32 of 32, all boxes different (searched)
+four-exchanged-twice-2 nofit 8x2x2 1x4x1 3x2x1 2x1x5 2x3x2
+# volume 55 of 56, all boxes different (searched)
+four-altered-4 nofit 8x7x1 8x1x5 1x1x3 1x4x2 2x1x2
+# volume 80 of 80, all boxes different (searched)
+four-altered-twice-3 nofit 4x4x5 2x1x4 2x3x4 2x3x5 3x3x2
+# volume 41 of 42, all boxes different
+five-altered-1 fits 2x7x3 2x2x7 4x1x1 3x1x1 1x1x5 1x1x1
+# volume 65 of 75, all boxes different
+five-altered-twice-1 fits 3x5x5 2x1x2 1x5x3 5x2x2 5x4x1 1x3x2
+# volume 14 of 14, all boxes different
+five-cut-1 fits 2x7x1 2x1x2 2x1x1 1x1x1 3x1x1 4x1x1
+# volume 62 of 72, all boxes different
+five-moved-1 fits 3x6x4 3x1x1 6x2x2 1x3x6 4x2x1 1x3x3
+# volume 29 of 40, 3 different boxes
+five-random-1 fits 5x4x2 1x1x1 4x1x1 4x2x1 4x2x1 4x2x1
+# volume 95 of 100, all boxes different
+five-random-2 fits 5x5x4 3x4x4 5x1x4 1x1x4 5x3x1 4x1x2
+# volume 50 of 50, all boxes different
+five-exchanged-1 fits 5x5x2 2x1x2 2x4x5 1x2x1 1x3x1 1x1x1
+# volume 35 of 35, all boxes different
+five-exchanged-twice-1 fits 7x5x1 1x6x1 7x1x2 2x4x1 1x3x1 2x1x2
+# volume 34 of 42, all boxes different (searched)
+five-altered-2 nofit 7x2x3 6x1x1 6x2x1 1x7x1 2x2x2 1x1x1
+# volume 70 of 72, all boxes different (searched)
+five-altered-twice-2 nofit 3x6x4 1x4x4 1x4x3 1x4x5 3x1x6 4x1x1
+# volume 53 of 56, all boxes different (searched)
+five-moved-2 nofit 2x7x4 5x4x1 3x1x1 1x7x2 1x1x4 1x4x3
+# volume 34 of 36, 3 different boxes (searched)
+five-random-3 nofit 4x3x3 2x1x1 2x2x2 2x2x2 2x2x2 4x2x1
+# volume 96 of 120, all boxes different (searched)
+five-random-4 nofit 8x3x5 5x2x3 2x2x3 6x2x2 5x2x2 5x1x2
+# volume 48 of 48, all boxes different (searched)
+five-exchanged-2 nofit 2x6x4 4x4x2 1x2x1 2x1x2 1x1x4 2x3x1
+# volume 48 of 48, all boxes different (searched)
+five-exchanged-twice-2 nofit 4x4x3 2x2x1 1x4x4 1x1x3 1x3x3 2x4x2
+# volume 102 of 105, all boxes different (searched)
+five-altered-3 nofit 3x7x5 2x5x1 7x2x3 1x3x3 2x5x2 7x3x1
+# volume 119 of 120, all boxes different
+six-altered-1 fits 4x6x5 2x5x6 6x4x1 5x1x2 1x1x6 1x1x4 5x1x3
+# volume 52 of 56, all boxes different
+six-altered-twice-1 fits 2x7x4 1x2x4 3x2x1 2x1x7 2x4x2 2x1x2 1x4x1
+# volume 96 of 96, all boxes different
+six-cut-1 fits 4x6x4 1x1x4 1x6x1 1x3x4 6x1x3 4x3x4 4x2x1
+# volume 30 of 32, all boxes different
+six-moved-1 fits 2x4x4 4x3x1 1x4x1 3x1x2 1x1x1 1x2x2 3x1x1
+# volume 20 of 20, 3 different boxes
+six-random-1 fits 5x2x2 2x1x1 2x1x1 2x2x1 2x2x1 2x2x1 4x1x1
+# volume 80 of 98, all boxes different
+six-random-2 fits 7x7x2 1x3x4 3x3x1 5x4x2 1x3x1 5x1x2 1x2x3
+# volume 60 of 60, all boxes different
+six-exchanged-1 fits 3x4x5 5x1x2 5x1x4 1x1x3 1x5x1 5x2x2 2x1x1
+# volume 56 of 56, all boxes different
+six-exchanged-twice-1 fits 8x7x1 1x4x7 1x2x3 1x2x6 1x1x1 1x3x1 1x1x6
+# volume 51 of 54, all boxes different (searched)
+six-altered-2 nofit 6x3x3 1x1x4 2x2x3 4x1x2 1x2x3 2x2x4 5x1x1
+# volume 118 of 120, all boxes different (searched)
+six-altered-twice-2 nofit 4x6x5 4x5x1 1x5x1 3x6x1 3x2x3 3x3x3 2x3x5
+# volume 72 of 72, all boxes different (searched)
+six-moved-2 nofit 6x4x3 3x4x2 4x1x3 1x4x4 4x2x1 2x2x2 2x1x2
+# volume 48 of 48, 3 different boxes (searched)
+six-random-3 nofit 6x4x2 2x2x1 2x2x2 3x3x1 3x3x1 3x3x1 3x3x1
+# volume 50 of 50, all boxes different (searched)
+six-random-4 nofit 5x5x2 1x1x3 5x2x3 2x1x4 1x1x1 1x2x3 1x1x2
+# volume 60 of 60, all boxes different (searched)
+six-exchanged-2 nofit 5x6x2 1x1x1 1x4x6 3x5x1 2x5x1 1x1x4 2x1x3
+# volume 84 of 84, all boxes different (searched)
+six-exchanged-twice-2 nofit 6x7x2 2x6x1 7x3x2 1x1x4 2x1x2 2x1x7 2x2x2
+# volume 94 of 96, all boxes different (searched)
+six-altered-3 nofit 4x6x4 2x4x2 6x3x1 2x6x2 4x1x6 6x1x1 1x3x2
+# volume 55 of 56, all boxes different
+seven-altered-1 fits 7x4x2 1x1x1 1x4x4 1x4x3 5x3x1 3x1x2 3x1x1 2x1x1
+# volume 40 of 40, all boxes different
+seven-altered-twice-1 fits 5x2x4 2x4x1 2x3x2 5x1x1 1x1x3 1x1x1 1x3x3 1x1x2
+# volume 98 of 98, all boxes different
+seven-cut-1 fits 7x7x2 6x5x1 6x1x3 1x7x1 2x1x6 4x7x1 1x1x1 1x2x1
+# volume 93 of 100, all boxes different
+seven-moved-1 fits 5x5x4 2x5x2 5x4x1 1x2x5 1x5x1 1x4x1 1x1x2 2x4x4
+# volume 123 of 125, all boxes different
+seven-random-1 fits 5x5x5 3x5x3 3x2x4 2x5x2 1x2x1 4x2x1 5x3x1 3x3x1
+# volume 48 of 48, all boxes different
+seven-exchanged-1 fits 8x6x1 1x1x1 1x2x1 2x1x3 1x1x5 1x5x4 4x1x1 1x2x5
+# volume 60 of 60, all boxes different
+seven-exchanged-twice-1 fits 3x5x4 1x1x1 4x5x1 2x2x4 5x2x1 1x1x5 2x1x2 1x1x4
+# volume 61 of 64, all boxes different
+seven-altered-2 fits 8x4x2 3x2x3 2x1x8 3x2x2 3x1x3 1x1x3 1x2x1 1x1x1
+# volume 47 of 48, all boxes different (searched)
+seven-altered-3 nofit 6x4x2 1x2x4 1x1x6 1x3x1 1x5x3 5x1x1 1x3x3 1x1x1
+# volume 89 of 96, all boxes different (searched)
+seven-altered-twice-2 nofit 8x4x3 1x1x4 2x1x8 4x1x4 5x3x1 1x2x1 8x1x1 4x7x1
+# volume 96 of 96, all boxes different (searched)
+seven-moved-2 nofit 6x4x4 6x1x4 3x3x3 1x4x3 5x3x1 2x4x1 1x2x1 2x2x2
+# volume 108 of 108, all boxes different (searched)
+seven-exchanged-2 nofit 6x6x3 4x1x6 1x6x3 1x1x5 1x6x2 2x6x3 2x2x3 1x1x1
+# volume 70 of 70, all boxes different (searched)
+seven-exchanged-twice-2 nofit 7x5x2 1x3x1 5x1x3 5x2x2 2x1x1 6x2x2 1x1x1 1x1x5
+# volume 69 of 72, all boxes different (searched)
+seven-altered-4 nofit 3x6x4 1x1x1 5x1x1 3x5x2 2x4x3 1x4x1 1x1x3 2x1x1
+# volume 100 of 105, all boxes different (searched)
+seven-altered-twice-3 nofit 7x3x5 7x2x1 3x1x5 4x2x2 4x3x1 1x1x1 2x3x6 1x6x1
+# volume 98 of 100, all boxes different (searched)
+seven-moved-3 nofit 5x5x4 3x2x2 5x4x1 2x2x4 1x1x4 3x3x2 4x1x4 3x4x1
+# volume 55 of 56, all boxes different
+eight-altered-1 fits 7x4x2 1x1x2 1x4x4 3x1x1 1x6x1 1x1x1 2x5x1 1x5x1 4x1x3
+# volume 57 of 60, all boxes different
+eight-altered-twice-1 fits 5x4x3 3x4x1 1x1x4 1x1x2 1x1x1 3x3x1 5x1x1 3x2x3 3x1x2
+# volume 105 of 105, all boxes different
+eight-cut-1 fits 5x7x3 5x3x4 2x3x1 1x1x1 4x1x2 1x1x2 1x5x3 4x1x1 3x3x1
+# volume 63 of 64, all boxes different
+eight-moved-1 fits 8x4x2 2x4x3 1x2x1 1x1x8 4x1x2 3x3x1 2x3x1 5x1x1 1x1x1
+# volume 84 of 90, all boxes different
+eight-random-1 fits 5x6x3 5x3x1 1x2x1 1x4x1 3x2x1 1x1x1 5x2x2 1x5x4 4x2x2
+# volume 84 of 84, all boxes different
+eight-exchanged-1 fits 6x7x2 1x1x2 2x6x4 1x1x5 1x2x6 1x1x6 2x3x1 4x1x1 1x1x1
+# volume 112 of 112, all boxes different
+eight-exchanged-twice-1 fits 4x7x4 1x2x7 4x7x1 1x3x4 3x2x4 1x2x6 1x1x2 4x1x4 1x4x1
+# volume 99 of 108, all boxes different
+eight-altered-2 fits 6x6x3 6x2x1 1x2x3 6x3x2 1x5x2 2x2x5 1x3x3 1x1x2 1x4x1
+# volume 59 of 60, 6 different boxes (searched)
+eight-altered-3 nofit 6x2x5 1x6x1 2x2x2 2x1x2 2x4x2 2x2x2 1x6x1 1x2x4 1x3x1
+# volume 81 of 84, 6 different boxes (searched)
+eight-moved-2 nofit 3x7x4 1x3x4 5x1x1 6x3x2 1x1x6 7x1x1 2x1x1 1x1x6 7x1x1
+# volume 72 of 72, all boxes different (searched)
+eight-exchanged-2 nofit 4x6x3 4x6x1 4x1x3 1x1x3 2x2x2 1x5x1 1x1x4 5x1x3 1x1x1
+# volume 105 of 105, all boxes different (searched)
+eight-exchanged-twice-2 nofit 7x3x5 1x7x4 2x4x2 1x5x5 5x3x1 2x2x2 1x1x4 1x1x2 1x7x1
+# volume 80 of 80, all boxes different (searched)
+eight-exchanged-3 nofit 8x2x5 1x1x1 1x5x2 1x3x4 6x2x1 1x5x1 5x6x1 4x1x1 1x6x1
+# volume 112 of 112, all boxes different (searched)
+eight-exchanged-twice-3 nofit 8x7x2 1x8x5 1x8x1 3x2x1 2x4x1 2x1x8 3x1x8 1x1x2 2x2x2
+# volume 35 of 35, 7 different boxes (searched)
+eight-exchanged-4 nofit 7x5x1 1x1x1 7x1x1 1x2x1 2x1x2 1x1x6 3x1x2 1x1x1 4x2x1
+# volume 120 of 120, 7 different boxes (searched)
+eight-exchanged-twice-4 nofit 8x5x3 2x2x8 6x1x1 1x4x3 8x1x2 3x1x2 1x2x8 4x6x1 2x2x2
+
+# --- By box count: the first set of made cases ---
+# a row that fills the container
+two-in-a-row fits 5x2x2 2x2x2 3x2x2
+# both boxes must be turned
+two-must-turn fits 3x2x1 1x3x1 1x3x1
+# the second box must be turned to fill the container
+two-exact-fill fits 4x3x2 2x3x2 3x2x2
+# a side of 5 in a container of 4 (searched)
+two-one-too-long nofit 4x4x4 5x1x1 1x1x1
+# volume 12 > 8 (searched)
+two-volume-too-large nofit 2x2x2 2x2x1 2x2x2
+# volume 16 of 27, but no side of the container holds two sides of 2 (searched)
+two-no-axis-for-the-pair nofit 3x3x3 2x2x2 2x2x2
+# not a single row
+three-l-shape fits 3x3x1 3x1x1 2x2x1 1x2x1
+# three layers
+three-bricks-in-cube fits 3x3x3 1x2x3 1x2x3 1x2x3
+# one box must be turned
+three-layers fits 4x4x3 4x4x1 4x2x2 2x4x2
+# area 12 of 12, but only two squares fit (searched)
+three-squares-tight nofit 4x3x1 2x2x1 2x2x1 2x2x1
+# two rows of two
+four-squares fits 4x4x1 2x2x1 2x2x1 2x2x1 2x2x1
+# fills the container
+four-different fits 4x4x2 4x2x2 2x2x2 2x2x1 2x2x1
+# area 16 > 15 (searched)
+four-squares-too-narrow nofit 5x3x1 2x2x1 2x2x1 2x2x1 2x2x1
+# four bricks around the centre cell: no cut through the container separates the boxes
+five-pinwheel-with-centre fits 5x5x1 3x2x1 3x2x1 3x2x1 3x2x1 1x1x1
+# two bricks one way, three the other
+five-bricks fits 6x5x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1
+# fits as a pinwheel of upright boxes, and by straight cuts too
+five-three-dimensional-pinwheel fits 3x3x2 2x1x2 2x1x2 2x1x2 2x1x2 1x1x2
+# area 20 of 25, but only four squares fit (searched)
+five-squares-do-not-fit nofit 5x5x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# volume 60 of 64 (searched)
+five-blocks-in-cube nofit 4x4x4 3x2x2 3x2x2 3x2x2 3x2x2 3x2x2
+# the six blocks of the Slothouber-Graatsma puzzle: in every packing two blocks lie each of the three ways, and no
+# straight cut divides them
+six-blocks-in-cube fits 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2
+# fills the container
+six-bricks fits 6x6x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1
+# six different boxes
+six-mixed fits 4x4x3 4x4x1 4x2x2 2x2x2 2x2x1 2x1x1 1x1x1
+# the container cut into six different boxes
+six-guillotine fits 6x5x4 6x5x1 3x5x3 3x2x3 3x3x2 2x3x1 1x3x1
+# volume 24 of 24 (searched)
+six-flat-and-long nofit 6x2x2 2x2x1 2x2x1 2x2x1 4x1x1 4x1x1 4x1x1
+# volume 45 of 50 (searched)
+six-bricks-and-squares nofit 5x5x2 3x2x1 3x2x1 3x2x1 3x3x1 3x3x1 3x3x1
+# volume 33 of 36 (searched)
+six-cubes-and-bars nofit 4x3x3 2x2x2 2x2x2 2x2x2 3x1x1 3x1x1 3x1x1
+# the puzzle with one of its three cubes
+seven-blocks-and-cube fits 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x1
+# fills the container
+seven-bricks-exact-fill fits 7x6x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1
+# area 42 of 49
+seven-bricks-with-hole fits 7x7x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1
+# volume 27 of 27. Every layer of nine cells needs a cell that no block covers, so the three free cells are in three
+# different layers each way and no bar covers them (searched)
+seven-blocks-and-bar nofit 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x3
+# for the same reason two free cells are never neighbours (searched)
+seven-blocks-and-domino nofit 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x2
+# area 28 of 30, but only six squares fit (searched)
+seven-squares nofit 6x5x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# fills the container
+eight-slabs fits 4x4x2 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# fills the container
+eight-bricks-in-box fits 4x4x3 1x2x3 1x2x3 1x2x3 1x2x3 1x2x3 1x2x3 1x2x3 1x2x3
+# the puzzle with two of its three cubes
+eight-blocks-and-two-cubes fits 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x1 1x1x1
+# the container cut into eight boxes
+eight-guillotine fits 10x8x6 4x3x6 4x5x2 4x5x4 6x2x3 1x6x3 5x6x3 3x8x3 3x8x3
+# area 32 of 35, but only six squares fit (searched)
+eight-squares-too-many nofit 7x5x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# java-stacking-box times 10000
+large-pinwheel fits 50000x50000x10000 30000x20000x10000 30000x20000x10000 30000x20000x10000 30000x20000x10000
+# eight-cubes times 50000
+large-eight-cubes fits 100000x100000x100000 50000x50000x50000 50000x50000x50000 50000x50000x50000 50000x50000x50000 50000x50000x50000 50000x50000x50000 50000x50000x50000 50000x50000x50000
+# five-squares-do-not-fit times 100000 (searched after dividing)
+large-five-squares nofit 500000x500000x100000 200000x200000x100000 200000x200000x100000 200000x200000x100000 200000x200000x100000 200000x200000x100000
+# seven-blocks-and-bar times 100000 (searched after dividing)
+large-blocks-and-bar nofit 300000x300000x300000 100000x200000x200000 100000x200000x200000 100000x200000x200000 100000x200000x200000 100000x200000x200000 100000x200000x200000 100000x100000x300000
+
+# --- The same case another way ---
+# A case from another part of the file, changed in a way that cannot change the verdict: the boxes in another order,
+# the sides of the container or of the boxes in another order, every size times a factor. Then changes that can
+# only go one way: a fitting case with a box removed, a box cut in two, or a larger container still fits; a case
+# that does not fit with a box added, a box made longer, or a smaller container still does not.
+# six-guillotine with its boxes in the reverse order
+six-guillotine-boxes-reversed fits 6x5x4 1x3x1 2x3x1 3x3x2 3x2x3 3x5x3 6x5x1
+# six-guillotine with its boxes from the smallest to the largest
+six-guillotine-boxes-by-volume fits 6x5x4 1x3x1 2x3x1 3x2x3 3x3x2 6x5x1 3x5x3
+# six-guillotine with the sides of the container in another order
+six-guillotine-container-turned fits 5x4x6 6x5x1 3x5x3 3x2x3 3x3x2 2x3x1 1x3x1
+# six-guillotine with the sides of the container in the reverse order
+six-guillotine-container-mirrored fits 4x5x6 6x5x1 3x5x3 3x2x3 3x3x2 2x3x1 1x3x1
+# six-guillotine with the sides of every box in another order
+six-guillotine-boxes-turned fits 6x5x4 5x1x6 5x3x3 2x3x3 3x2x3 3x1x2 3x1x1
+# six-guillotine with every size times 3
+six-guillotine-times-3 fits 18x15x12 18x15x3 9x15x9 9x6x9 9x9x6 6x9x3 3x9x3
+# six-guillotine with every size times 1000
+six-guillotine-times-1000 fits 6000x5000x4000 6000x5000x1000 3000x5000x3000 3000x2000x3000 3000x3000x2000 2000x3000x1000 1000x3000x1000
+# six-guillotine without its last box
+six-guillotine-without-a-box fits 6x5x4 6x5x1 3x5x3 3x2x3 3x3x2 2x3x1
+# six-guillotine in a container a unit longer
+six-guillotine-container-longer fits 7x5x4 6x5x1 3x5x3 3x2x3 3x3x2 2x3x1 1x3x1
+# six-guillotine with its box 6x5x1 cut in two
+six-guillotine-a-box-cut-in-two fits 6x5x4 3x5x1 3x5x1 3x5x3 3x2x3 3x3x2 2x3x1 1x3x1
+# shape-no-cut-five with its boxes in the reverse order
+shape-no-cut-five-boxes-reversed fits 3x7x1 2x2x1 1x5x1 2x1x3 4x1x1 2x1x1
+# shape-no-cut-five with its boxes from the smallest to the largest
+shape-no-cut-five-boxes-by-volume fits 3x7x1 2x1x1 2x2x1 4x1x1 1x5x1 2x1x3
+# shape-no-cut-five with the sides of the container in another order
+shape-no-cut-five-container-turned fits 7x1x3 2x1x1 4x1x1 2x1x3 1x5x1 2x2x1
+# shape-no-cut-five with the sides of the container in the reverse order
+shape-no-cut-five-container-mirrored fits 1x7x3 2x1x1 4x1x1 2x1x3 1x5x1 2x2x1
+# shape-no-cut-five with the sides of every box in another order
+shape-no-cut-five-boxes-turned fits 3x7x1 1x1x2 1x1x4 1x3x2 5x1x1 2x1x2
+# shape-no-cut-five with every size times 3
+shape-no-cut-five-times-3 fits 9x21x3 6x3x3 12x3x3 6x3x9 3x15x3 6x6x3
+# shape-no-cut-five with every size times 1000
+shape-no-cut-five-times-1000 fits 3000x7000x1000 2000x1000x1000 4000x1000x1000 2000x1000x3000 1000x5000x1000 2000x2000x1000
+# shape-no-cut-five without its last box
+shape-no-cut-five-without-a-box fits 3x7x1 2x1x1 4x1x1 2x1x3 1x5x1
+# shape-no-cut-five in a container a unit longer
+shape-no-cut-five-container-longer fits 4x7x1 2x1x1 4x1x1 2x1x3 1x5x1 2x2x1
+# shape-no-cut-five with its box 2x1x1 cut in two
+shape-no-cut-five-a-box-cut-in-two fits 3x7x1 1x1x1 1x1x1 4x1x1 2x1x3 1x5x1 2x2x1
+# volume-full-nofit-five with its boxes in the reverse order (searched)
+volume-full-nofit-five-boxes-reversed nofit 3x5x1 1x4x1 1x1x1 1x1x1 5x1x1 2x1x2
+# volume-full-nofit-five with its boxes from the smallest to the largest (searched)
+volume-full-nofit-five-boxes-by-volume nofit 3x5x1 1x1x1 1x1x1 1x4x1 2x1x2 5x1x1
+# volume-full-nofit-five with the sides of the container in another order (searched)
+volume-full-nofit-five-container-turned nofit 5x1x3 2x1x2 5x1x1 1x1x1 1x1x1 1x4x1
+# volume-full-nofit-five with the sides of the container in the reverse order (searched)
+volume-full-nofit-five-container-mirrored nofit 1x5x3 2x1x2 5x1x1 1x1x1 1x1x1 1x4x1
+# volume-full-nofit-five with the sides of every box in another order (searched)
+volume-full-nofit-five-boxes-turned nofit 3x5x1 1x2x2 1x1x5 1x1x1 1x1x1 4x1x1
+# volume-full-nofit-five with every size times 3 (searched)
+volume-full-nofit-five-times-3 nofit 9x15x3 6x3x6 15x3x3 3x3x3 3x3x3 3x12x3
+# volume-full-nofit-five with every size times 1000 (searched)
+volume-full-nofit-five-times-1000 nofit 3000x5000x1000 2000x1000x2000 5000x1000x1000 1000x1000x1000 1000x1000x1000 1000x4000x1000
+# volume-full-nofit-five with a box of one cell added (searched)
+volume-full-nofit-five-with-another-box nofit 3x5x1 2x1x2 5x1x1 1x1x1 1x1x1 1x4x1 1x1x1
+# volume-full-nofit-five with its box 2x1x2 a unit longer (searched)
+volume-full-nofit-five-a-box-longer nofit 3x5x1 2x2x2 5x1x1 1x1x1 1x1x1 1x4x1
+# volume-full-nofit-five in a container a unit shorter (searched)
+volume-full-nofit-five-container-shorter nofit 2x5x1 2x1x2 5x1x1 1x1x1 1x1x1 1x4x1
+# seven-blocks-and-domino with its boxes in the reverse order (searched)
+seven-blocks-and-domino-boxes-reversed nofit 3x3x3 1x1x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2
+# seven-blocks-and-domino with the sides of every box in another order (searched)
+seven-blocks-and-domino-boxes-turned nofit 3x3x3 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 1x2x1
+# seven-blocks-and-domino with every size times 3 (searched)
+seven-blocks-and-domino-times-3 nofit 9x9x9 3x6x6 3x6x6 3x6x6 3x6x6 3x6x6 3x6x6 3x3x6
+# seven-blocks-and-domino with every size times 1000 (searched)
+seven-blocks-and-domino-times-1000 nofit 3000x3000x3000 1000x2000x2000 1000x2000x2000 1000x2000x2000 1000x2000x2000 1000x2000x2000 1000x2000x2000 1000x1000x2000
+# seven-blocks-and-domino with a box of one cell added (searched)
+seven-blocks-and-domino-with-another-box nofit 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x2 1x1x1
+# seven-blocks-and-domino with its box 1x2x2 a unit longer (searched)
+seven-blocks-and-domino-a-box-longer nofit 3x3x3 2x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x2
+# seven-blocks-and-domino in a container a unit shorter (searched)
+seven-blocks-and-domino-container-shorter nofit 2x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x2
+
+# --- Nine boxes ---
+# The squared rectangles are the
+# Bouwkamp codes of order nine in the test data of the Java library (test/src/main/resources: o9spsr.bkp and o9sisr.bkp),
+# as squares of height one in a container of height one, the squares in the order of the code, as the tests of that
+# library give them. The generated cases are made as those of three to eight boxes, and were chosen among 1,062.
+# Of the 44 generated cases tried that do not fit and need the search, the Java brute-force packager finished none in
+# 3 s; the two that it finishes in under 5 s run there, and the four others here, not finished in 30 s, are marked.
+# the simple perfect squared rectangle (18,15)(7,8)(14,4)(10,1)(9) of o9spsr.bkp: nine different squares (built)
+nine-bouwkamp-33x32 fits 33x32x1 18x18x1 15x15x1 7x7x1 8x8x1 14x14x1 4x4x1 10x10x1 1x1x1 9x9x1
+# the other simple perfect squared rectangle of order nine, (36,33)(5,28)(25,9,2)(7)(16) (built)
+nine-bouwkamp-69x61 fits 69x61x1 36x36x1 33x33x1 5x5x1 28x28x1 25x25x1 9x9x1 2x2x1 7x7x1 16x16x1
+# the simple imperfect squared rectangle (6,4,5)(3,1)(6)(5,1)(4) of o9sisr.bkp, which testSimpleImperfectSquaredRectangles of
+# BruteForcePackagerTest and FastBruteForcePackagerTest packs (searched, built)
+nine-bouwkamp-15x11 fits 15x11x1 6x6x1 4x4x1 5x5x1 3x3x1 1x1x1 6x6x1 5x5x1 1x1x1 4x4x1
+# nine-bouwkamp-33x32 standing on its side, the sides of the squares written in other orders (built)
+nine-bouwkamp-33x32-on-its-side fits 1x32x33 18x1x18 15x15x1 1x7x7 8x8x1 14x1x14 4x4x1 1x10x10 1x1x1 9x1x9
+# nine-bouwkamp-33x32 in a container a unit longer (built)
+nine-bouwkamp-33x32-a-unit-long fits 34x32x1 18x18x1 15x15x1 7x7x1 8x8x1 14x14x1 4x4x1 10x10x1 1x1x1 9x9x1
+# nine-bouwkamp-33x32 in a container a unit narrower: area 1056 of 1023
+nine-bouwkamp-33x32-a-unit-short nofit 33x31x1 18x18x1 15x15x1 7x7x1 8x8x1 14x14x1 4x4x1 10x10x1 1x1x1 9x9x1
+# nine-bouwkamp-15x11 with squares two units high (searched, built)
+nine-bouwkamp-15x11-two-layers fits 15x11x2 6x6x2 4x4x2 5x5x2 3x3x2 1x1x2 6x6x2 5x5x2 1x1x2 4x4x2
+# nine-bouwkamp-15x11 with the square of 3 exchanged for a bar of the same area (searched)
+nine-bouwkamp-15x11-bar-for-square nofit 15x11x1 6x6x1 4x4x1 5x5x1 9x1x1 1x1x1 6x6x1 5x5x1 1x1x1 4x4x1
+# nine-bouwkamp-15x11 with a square of 4 exchanged for 8x2 (searched)
+nine-bouwkamp-15x11-slab-for-square nofit 15x11x1 6x6x1 8x2x1 5x5x1 3x3x1 1x1x1 6x6x1 5x5x1 1x1x1 4x4x1
+# nine-bouwkamp-15x11 with a square of 6 exchanged for 9x4 (searched)
+nine-bouwkamp-15x11-rectangle-for-square nofit 15x11x1 9x4x1 4x4x1 5x5x1 3x3x1 1x1x1 6x6x1 5x5x1 1x1x1 4x4x1
+# nine-bouwkamp-15x11 with a square of 1 made 2, in a container a unit longer: area 168 of 176 (searched)
+nine-bouwkamp-15x11-a-square-larger fits 16x11x1 6x6x1 4x4x1 5x5x1 3x3x1 2x2x1 6x6x1 5x5x1 1x1x1 4x4x1
+# nine-bouwkamp-15x11 with a square of 4 made 5, in a container a unit wider: area 174 of 180 (searched)
+nine-bouwkamp-15x11-a-square-larger-nofit nofit 15x12x1 6x6x1 5x5x1 5x5x1 3x3x1 1x1x1 6x6x1 5x5x1 1x1x1 4x4x1
+# the Slothouber-Graatsma puzzle whole: six blocks and three cubes fill the cube (searched)
+nine-blocks-and-three-cubes fits 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x1 1x1x1 1x1x1
+# five blocks of the puzzle, a bar, a domino and two cubes fill the cube (searched)
+nine-five-blocks-and-four-more fits 3x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x3 1x1x2 1x1x1 1x1x1
+# nine bars fill the cube (searched)
+nine-bars-in-cube fits 3x3x3 1x1x3 1x1x3 1x1x3 1x1x3 1x1x3 1x1x3 1x1x3 1x1x3 1x1x3
+# three rows of three (searched)
+nine-squares fits 6x6x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1 2x2x1
+# nine cubes where twelve have room (searched)
+nine-cubes fits 7x5x5 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2 2x2x2
+# lengths 1 to 9 fill a line of 45
+nine-in-a-line fits 45x1x1 1x1x1 2x1x1 3x1x1 4x1x1 5x1x1 6x1x1 7x1x1 8x1x1 9x1x1
+# lengths 1 to 9 in a line of 44
+nine-in-a-line-a-unit-over nofit 44x1x1 1x1x1 2x1x1 3x1x1 4x1x1 5x1x1 6x1x1 7x1x1 8x1x1 9x1x1
+# nine-bouwkamp-33x32 times 65075262: the longest side is 2^31 - 2, and the volume is above 2^63 (built)
+nine-huge-bouwkamp-33x32 fits 2147483646x2082408384x65075262 1171354716x1171354716x65075262 976128930x976128930x65075262 455526834x455526834x65075262 520602096x520602096x65075262 911053668x911053668x65075262 260301048x260301048x65075262 650752620x650752620x65075262 65075262x65075262x65075262 585677358x585677358x65075262 !java
+# the same in a container a unit narrower: the squares have more volume than the container; volume above 2^63
+nine-huge-bouwkamp-33x32-a-unit-short nofit 2147483646x2082408383x65075262 1171354716x1171354716x65075262 976128930x976128930x65075262 455526834x455526834x65075262 520602096x520602096x65075262 911053668x911053668x65075262 260301048x260301048x65075262 650752620x650752620x65075262 65075262x65075262x65075262 585677358x585677358x65075262 !java
+# eight cubes of side 2^30 - 1, two each way, and a slab one unit thick beside them in the unit that is left of 2^31 - 1;
+# sums of two sides pass 2^31; volume above 2^63 (built)
+nine-huge-eight-cubes-and-a-slab fits 2147483647x2147483646x2147483646 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 2147483646x1x2147483646 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 !java
+# nine-bouwkamp-15x11-a-square-larger-nofit times 100000, in a container a unit shorter two ways: no common factor is left, and
+# the volume still allows it (derived)
+nine-derived-a-square-larger-a-unit-short nofit 1499999x1199999x100000 600000x600000x100000 500000x500000x100000 500000x500000x100000 300000x300000x100000 100000x100000x100000 600000x600000x100000 500000x500000x100000 100000x100000x100000 400000x400000x100000
+# generated (searched)
+nine-cut-1 fits 3x7x3 2x1x1 4x3x1 1x7x2 1x1x6 1x4x1 1x3x3 1x1x3 1x1x1 2x6x1
+# generated (searched)
+nine-cut-2 fits 6x6x3 3x1x6 1x6x1 3x3x3 3x2x2 3x1x5 3x1x3 2x1x3 2x6x1 3x1x1
+# generated (searched)
+nine-altered-1 fits 7x5x3 5x3x1 5x1x1 5x2x1 4x1x2 1x3x1 1x1x3 4x2x2 3x1x4 4x4x2
+# generated (searched)
+nine-altered-twice-1 fits 5x5x5 2x1x2 3x1x1 5x4x1 2x1x1 5x4x1 2x4x3 4x1x4 5x1x2 2x3x2
+# generated (searched)
+nine-moved-1 fits 4x7x4 3x7x1 1x4x7 1x1x5 6x1x2 1x2x4 2x6x2 1x6x1 1x2x1 1x1x6
+# generated (searched)
+nine-exchanged-1 fits 5x5x4 2x2x3 1x5x3 1x4x3 1x4x5 1x1x4 4x3x2 3x1x1 1x1x2 1x2x4
+# generated (searched)
+nine-exchanged-twice-1 fits 7x5x3 5x3x1 1x5x1 2x5x1 2x4x1 1x3x1 4x1x1 4x1x4 3x4x1 2x4x4
+# generated (searched)
+nine-random-1 fits 5x5x5 3x1x1 1x1x2 1x2x2 2x2x3 5x1x1 4x3x1 5x4x2 3x4x1 1x3x4
+# generated (searched); the Java brute-force packager did not finish it in 30 s
+nine-altered-2 nofit 6x4x5 2x6x1 2x2x1 1x6x1 6x3x3 1x6x1 2x5x2 4x1x1 1x1x2 2x2x2 !java
+# generated (searched); the Java brute-force packager did not finish it in 30 s
+nine-altered-3 nofit 7x5x3 1x2x5 3x2x1 1x6x3 1x3x7 7x3x1 7x1x1 1x2x2 3x1x3 1x1x7 !java
+# generated (searched); the Java brute-force packager did not finish it in 30 s
+nine-exchanged-2 nofit 7x3x5 7x1x3 1x3x1 3x2x1 7x2x1 2x4x1 3x2x7 2x2x2 1x1x1 1x1x2 !java
+# generated (searched)
+nine-exchanged-3 nofit 7x2x5 1x7x1 1x1x5 1x1x5 1x1x3 1x6x1 1x1x1 3x3x1 3x1x2 2x7x2
+# generated (searched); the Java brute-force packager did not finish it in 30 s
+nine-exchanged-twice-2 nofit 6x4x5 1x6x2 2x1x2 1x6x1 3x3x6 2x1x3 4x1x6 4x1x1 2x1x1 2x2x2 !java
+# generated (searched)
+nine-exchanged-twice-3 nofit 8x4x3 1x4x3 2x3x3 1x1x8 1x2x4 4x1x1 2x2x2 1x6x4 1x1x6 2x2x2
+
+# --- Cases that one of the Java packagers does not answer ---
+# four pairs of bricks around the centre cell. The brute-force packager finds it; the fast one, with a best point per
+# rotation, does not
+eight-bricks-around-a-hole fits 7x7x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 !java-fast
+# eight-guillotine with its last box 4x8x2 instead of 3x8x3, volume 472 of 480 (searched).
+# The Java brute-force packager took 42 s for it
+eight-guillotine-one-longer nofit 10x8x6 4x3x6 4x5x2 4x5x4 6x2x3 1x6x3 5x6x3 3x8x3 4x8x2 !java
+# an instance with a long search, volume 100 of 100 (searched).
+# The Java brute-force packager did not finish it in 60 s
+eight-slowest-small nofit 4x5x5 4x2x3 4x2x1 1x3x1 2x4x1 4x2x3 2x2x3 4x1x3 1x4x2 !java
+# a row of two. The volume of the container is above 2^63, which the Java library holds in a long: its packagers answer
+# that the boxes do not fit
+huge-two-cubes fits 2000000000x2000000000x2000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 !java
+# eight-cubes times 1000000000; volume above 2^63
+huge-eight-cubes fits 2000000000x2000000000x2000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 !java
+# a unit too low for two layers of cubes: the cubes have more volume than the container; volume above 2^63
+huge-eight-cubes-too-low nofit 2000000000x2000000000x1999999999 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 1000000000x1000000000x1000000000 !java
+# the largest side there is; volume above 2^63 (built)
+huge-three-layers fits 2147483647x2147483647x3 2147483647x2147483647x1 2147483647x2147483647x1 2147483647x2147483647x1 !java
+# the container has exactly 2^64 cells, which is 0 in 64 bits
+huge-volume-2-64 fits 2097152x2097152x4194304 1048576x1048576x1048576 1048576x1048576x1048576 !java
+# the largest container there is, eight cubes, two each way (built)
+huge-largest-container fits 2147483647x2147483647x2147483647 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 1073741823x1073741823x1073741823 !java
+# eight cubes of 2^30: 2^93 cells, more than the largest container has
+huge-largest-container-cubes-a-unit-over nofit 2147483647x2147483647x2147483647 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 1073741824x1073741824x1073741824 !java
