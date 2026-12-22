@@ -1,11 +1,4 @@
-# Reference cases: do the boxes fit in the container?
-#
-# This file is in two libraries and must be byte for byte the same in both:
-#   the assembly library   test/reference/fit-cases.txt, read by test/test_reference.c
-#   the Java library       core/src/test/resources/com/github/skjolber/packing/packer/bruteforce/fit-cases.txt,
-#                          read by FitReferenceCasesTest
-# Each library reads it with a runner of its own and checks its own placements; coordinates are never compared.
-# It is written by test/reference/make_cases.py of the assembly library: change a case there, not here.
+# Reference cases: do the boxes fit in the container? Read by FitReferenceCasesTest.
 #
 # One case per line:
 #     name  fits|nofit  container  box box ...  [!mark ...]
@@ -17,17 +10,14 @@
 #                 at one point only, so it can miss a packing that exists
 #   - a line that starts with # is a comment; the comment above a case says what it is there for
 #
-# The file is a catalogue: each part is a kind of corner, and a name says which corner the case is. Where a corner
-# can be stated exactly (so many rotations of a box fit, the volume is the container's, no packing by straight cuts
-# exists), make_cases.py checks that the case has it.
+# The file is a catalogue: each part is a kind of corner, and a name says which corner the case is.
 #
-# Where a verdict comes from. Neither library is the source of one:
-#   - fits: a packing, which each runner checks (every box inside the container, no two boxes overlapping); for
-#     the cases marked "built" the packing is written in make_cases.py
-#   - nofit: "searched" means that the container has at most 512 cells and that the assembly library's test
-#     searches it exhaustively, cell by cell, at every run (test/oracle_cover.c, and test/oracle.c up to 128
-#     cells). A case whose sizes have a common factor is searched after dividing by it. Every case of at most
-#     512 cells is searched, fitting or not. The other no-fit cases have more volume than the container, or a box
+# Where a verdict comes from. The packagers are not the source of one:
+#   - fits: a packing, which the test checks (every box inside the container, no two boxes overlapping); for the
+#     cases marked "built" the packing was written down with the case
+#   - nofit: "searched" means that the container has at most 512 cells and was searched exhaustively, cell by cell.
+#     A case whose sizes have a common factor was searched after dividing by it. Every case of at most 512 cells was
+#     searched, fitting or not. The other no-fit cases have more volume than the container, or a box
 #     that is too long, or boxes of which no two fit side by side, so that they are in one row and the lengths
 #     decide (always so in a container that is a line), or they are "derived": a searched no-fit case of the file
 #     with every size times a factor, then with boxes made larger or the container smaller, which cannot make it
@@ -61,8 +51,7 @@ java-impossible3 nofit 2x7x35 1x1x1 3x7x35
 java-multiple-containers nofit 3x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1
 # test752 of BruteForcePackagerTest, which requires that the packing fails. The five long boxes must lie along the first side
 # and overlap each other there, and their cross-sections do not fit side by side in 10000x6000. The container is too large to
-# search cell by cell: the verdict is the Java test's, the cross-sections are searched by test/reference/cross_section_752.py
-# of the assembly library, and both searches of that library agree
+# search cell by cell: the verdict is that test's, and the cross-sections were searched
 java-752 nofit 32300x10000x6000 3350x510x3350 2600x20500x3600 2600x25600x4200 2600x25600x4200 2600x25600x4200 2600x25600x4200
 # exactFitOfCubes of bruteforce.reference.SearchEquivalenceTest (searched)
 java-eight-cubes fits 2x2x2 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1 1x1x1
@@ -103,7 +92,7 @@ side-a-unit-short-each-way fits 5x4x3 4x3x2 1x1x1
 # --- Rotations of a box ---
 # A box with three different sides has six rotations, one with two equal sides three, a cube one. In the cases
 # rotations-K-of-M the first box has M rotations and exactly K of them fit the container of 5x4x3; the second box is
-# one cell. The assembly library counts the rotations that fit, and its test requires K + 1 on these cases.
+# one cell.
 # 3x2x1: 6 of its 6 rotations fit (built)
 rotations-6-of-6 fits 5x4x3 3x2x1 1x1x1
 # 4x2x1: 4 of its 6 rotations fit (built)
@@ -356,53 +345,50 @@ limits-derived-blocks-and-domino-a-unit-thicker nofit 300000x300000x300000 10000
 # The volume allows it; it is above 2^63 (derived)
 limits-derived-pair-near-2-31 nofit 2147483646x2147483646x2147483646 1431655765x1431655765x1431655765 1431655765x1431655765x1431655765 !java
 
-# --- Features of the assembly library ---
-# Cases on which a particular check, bound or rule of the assembly library fires and no case of another part does. Its
-# test asserts the counter on them, and on the cases of the other parts chosen as probes (make_cases.py lists them). For
-# the Java library they are cases like any other.
-# the cross-section in the middle of the container says no (searched)
+# --- More cases that need more than the volume ---
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-two-midpoint-no-nofit nofit 6x3x1 4x2x1 4x2x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-three-group-no-nofit nofit 6x2x1 2x2x1 1x1x6 1x1x2
-# the cross-section in the middle of the container says no (searched)
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-four-midpoint-no-nofit nofit 2x7x1 4x1x2 1x1x1 1x4x1 1x1x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-four-group-no-nofit nofit 2x6x1 5x1x1 2x1x2 1x1x1 1x2x1
-# the directed search refuses a separation that closes a cycle
+# needs the search
 feature-four-dfs-cycle-fits fits 3x5x2 2x1x5 1x2x4 1x1x3 2x1x4
-# the cross-section in the middle of the container says no (searched)
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-five-midpoint-no-nofit nofit 5x3x1 1x1x1 1x1x1 2x2x1 2x2x1 2x2x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-five-pair-no-nofit nofit 2x6x1 1x1x1 1x1x1 2x2x1 1x5x1 1x1x1
-# the grid bound refuses a choice of rotations
+# needs the search
 feature-five-grid-cut-fits fits 6x2x2 2x2x1 2x2x1 2x2x1 2x2x1 3x1x1
-# the grid bound refuses a choice of rotations (searched)
+# needs the search (searched)
 feature-five-grid-cut-nofit nofit 3x7x4 4x1x3 1x3x4 2x3x4 2x3x4 1x2x5
-# the cross-section in the middle of the container says no (searched)
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-six-midpoint-no-nofit nofit 3x5x1 2x2x1 1x1x1 2x2x1 1x1x1 1x2x2 1x1x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-six-pair-no-nofit nofit 7x2x1 2x1x2 1x1x1 6x1x1 1x1x1 1x1x1 1x1x1
 # a side whose boxes have no consistent order still fits
 feature-six-nonorient-fit-fits fits 5x5x4 3x3x1 3x3x1 3x3x1 5x2x2 5x2x2 5x2x2
-# the cross-section in the middle of the container says no (searched)
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-seven-midpoint-no-nofit nofit 3x7x1 1x1x1 2x1x6 1x1x1 1x1x1 1x2x2 1x1x1 1x1x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-seven-pair-no-nofit nofit 2x2x5 1x1x1 1x1x1 1x1x5 1x1x3 1x1x1 2x2x2 1x1x1
-# a choice is refused because a side does not fit on the first boxes
+# needs the search
 feature-seven-sub-cut-fits fits 7x2x4 2x1x7 1x7x2 1x4x1 1x4x2 2x3x1 3x2x1 2x1x2
-# a choice is refused because a side does not fit on the first boxes (searched)
+# needs the search (searched)
 feature-seven-sub-cut-nofit nofit 4x2x4 1x4x2 2x2x1 1x2x2 1x2x2 4x1x1 1x4x1 1x4x1
-# the cross-section in the middle of the container says no (searched)
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-eight-midpoint-no-nofit nofit 3x7x1 1x1x1 1x1x1 1x1x4 1x1x1 4x1x1 1x1x1 1x4x2 1x1x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-eight-pair-no-nofit nofit 5x2x2 2x2x2 1x1x1 1x1x1 1x1x1 1x5x1 2x1x1 1x1x1 1x1x1
-# the cross-section in the middle of the container says no (searched)
+# the boxes that must cross the middle of the container do not fit there side by side (searched)
 feature-nine-midpoint-no-nofit nofit 5x3x2 1x1x4 3x2x3 1x1x1 1x1x1 1x2x1 1x1x1 1x1x1 1x1x1 1x1x1
 # two of the boxes have no side of the container to be apart on (searched)
 feature-nine-pair-no-nofit nofit 2x7x2 2x2x2 1x1x6 1x1x1 1x1x2 1x1x1 1x1x4 1x2x1 1x1x2 1x2x1
-# a choice of rotations is refused for a pair that no side separates
+# needs the search
 feature-nine-ori-pruned-fits fits 2x5x2 1x5x1 1x1x1 1x1x1 2x2x1 1x1x1 1x1x1 1x1x1 1x1x1 1x5x1
-# the search begins again with the sides of the container in another order
+# needs a long search
 feature-nine-restarts-fits fits 4x4x3 2x2x3 1x1x1 1x1x3 3x1x1 2x2x2 3x2x1 1x2x3 1x1x3 1x3x2
 
 # --- Generated cases, three to eight boxes, most of the boxes different ---
@@ -413,10 +399,10 @@ feature-nine-restarts-fits fits 4x4x3 2x2x3 1x1x1 1x1x3 3x1x1 2x2x2 3x2x1 1x2x3 
 #   exchanged   one box exchanged for another of the same volume (exchanged-twice: two boxes)
 #   random      no cut: random boxes
 # The sides of a box are given in any order. Every case of this part, fitting or not, is searched, and none of those that
-# do not fit is settled by a simple check of the assembly library (the volume, a box that is too long, the cross-section
+# do not fit is settled by a simple check (the volume, a box that is too long, the cross-section
 # in the middle of the container, a pair of boxes with no side to be apart on): they need the search.
 # They were chosen among 22,566 generated cases on which the three Java brute-force packagers were compared with the
-# cell-by-cell search (test/reference/sweep).
+# cell-by-cell search.
 # volume 57 of 63, all boxes different
 three-altered-1 fits 3x7x3 5x3x2 3x3x2 1x3x3
 # volume 81 of 84, all boxes different
@@ -775,7 +761,7 @@ seven-blocks-and-domino-a-box-longer nofit 3x3x3 2x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1
 seven-blocks-and-domino-container-shorter nofit 2x3x3 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x2x2 1x1x2
 
 # --- Nine boxes ---
-# The assembly library searches nine boxes with an implementation of its own (pk9_solve). The squared rectangles are the
+# The squared rectangles are the
 # Bouwkamp codes of order nine in the test data of the Java library (test/src/main/resources: o9spsr.bkp and o9sisr.bkp),
 # as squares of height one in a container of height one, the squares in the order of the code, as the tests of that
 # library give them. The generated cases are made as those of three to eight boxes, and were chosen among 1,062.
@@ -866,7 +852,7 @@ eight-bricks-around-a-hole fits 7x7x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 3x2x1 
 # eight-guillotine with its last box 4x8x2 instead of 3x8x3, volume 472 of 480 (searched).
 # The Java brute-force packager took 42 s for it
 eight-guillotine-one-longer nofit 10x8x6 4x3x6 4x5x2 4x5x4 6x2x3 1x6x3 5x6x3 3x8x3 4x8x2 !java
-# the slowest instance of this size found for the assembly library, volume 100 of 100 (searched).
+# an instance with a long search, volume 100 of 100 (searched).
 # The Java brute-force packager did not finish it in 60 s
 eight-slowest-small nofit 4x5x5 4x2x3 4x2x1 1x3x1 2x4x1 4x2x3 2x2x3 4x1x3 1x4x2 !java
 # a row of two. The volume of the container is above 2^63, which the Java library holds in a long: its packagers answer

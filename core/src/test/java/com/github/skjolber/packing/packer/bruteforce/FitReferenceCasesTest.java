@@ -31,8 +31,7 @@ import com.github.skjolber.packing.packer.AbstractPackagerTest;
 import com.github.skjolber.packing.test.assertj.PackagerResultAssert;
 
 /**
- * The reference cases shared with the assembly library (3d-bin-packaging-triage): the resource {@code fit-cases.txt} next to this class, which is byte for
- * byte the same file there ({@code test/reference/fit-cases.txt}, read by {@code test/test_reference.c}, written by {@code test/reference/make_cases.py}).
+ * Reference cases with a known answer: the resource {@code fit-cases.txt} next to this class.
  * A case is one container, two to nine boxes which may take any rotation, and whether all of them fit; the header of the file gives the format and
  * where the verdicts come from. The file is a catalogue of corners: boxes against the sides of the container, rotations, the volume of the boxes against
  * the container's, shapes of the packing, identical boxes, the same case written another way, the limits of the numbers, and cases which need the whole
