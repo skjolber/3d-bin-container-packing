@@ -117,12 +117,4 @@ abstract class BruteForceTreeCandidates {
 		}
 		return -1;
 	}
-
-	protected static void clearToSize(DefaultPointCalculator3D pointCalculator, Container holder, ContainerItem containerItem) {
-		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
-		if(containerItem.getInitialPoints() != null) {
-			pointCalculator.setPoints(containerItem.getInitialPoints());
-			pointCalculator.clear();
-		}
-	}
 }

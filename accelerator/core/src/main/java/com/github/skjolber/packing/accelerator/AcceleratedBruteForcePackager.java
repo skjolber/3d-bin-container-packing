@@ -276,7 +276,8 @@ public class AcceleratedBruteForcePackager extends BruteForcePackager {
 			defaultIterator.setPermutation(winner.getPermutation());
 			int maxPackableCount = allItemsFit ? length : Math.min(limit, getMaxPackableCount(iterator, holder.getMaxLoadVolume(), holder.getMaxLoadWeight()));
 			pointCalculator.resetBest();
-			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
+			// an accelerated container has no initial points (see isAcceleratable), and those of a container item before it are removed
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), null);
 			int[] rotations = new int[length];
 			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, null, null, false, false, getInsertAfterCounts(iterator), maxPackableCount, null,
 					Integer.MAX_VALUE, null, rotations);

@@ -252,6 +252,38 @@ public abstract class AbstractFlatAcceleratedPackagerTest {
 		}
 	}
 
+	/**
+	 * A container which the accelerator searches, beside one with an obstacle which the packager searches itself: the winner is placed from the points of
+	 * an empty container, not from those around the obstacle of the other kind (the point calculator serves both), so it is confirmed.
+	 */
+	@Test
+	void confirmsTheWinnerBesideAContainerWithObstacles() {
+		BruteForceAccelerator engine = engine(2);
+		FastBruteForcePackager unaccelerated = FastBruteForcePackager.newBuilder().withTreeSearchAnyBest(false).build();
+		AcceleratedFastBruteForcePackager accelerated = AcceleratedFastBruteForcePackager.newBuilder().withTreeSearchAnyBest(false).withAccelerator(engine).withAcceleratorMode(AcceleratorMode.GPU_ONLY).build();
+		Box obstacleBox = Box.newBuilder().withSize(1, 1, 1).withWeight(0).build();
+		try {
+			for (int seed = 0; seed < 10; seed++) {
+				Instance instance = FlatTestInstances.random(seed, 5, 8);
+				Container container = instance.container;
+				Container obstructed = Container.newBuilder().withId("obstructed").withEmptyWeight(1).withSize(container.getDx(), container.getDy(), container.getDz())
+						.withMaxLoadWeight(container.getMaxLoadWeight()).build().withObstacles(List.of(new Placement(obstacleBox.getStackValue(0), -1, 0, 0, 0)));
+				for (boolean emptyFirst : new boolean[] { false, true }) {
+					List<ContainerItem> containerItems = emptyFirst ? List.of(new ContainerItem(container, 8), new ContainerItem(obstructed, 8))
+							: List.of(new ContainerItem(obstructed, 8), new ContainerItem(container, 8));
+					String expected = describe(pack(unaccelerated, containerItems, instance.copyBoxItems()));
+					assertThat(describe(pack(accelerated, containerItems, instance.copyBoxItems()))).as("seed " + seed + (emptyFirst ? ", the empty kind first" : "")).isEqualTo(expected);
+				}
+			}
+			assertThat(accelerated.getAcceleratedCount()).isPositive();
+			assertThat(accelerated.getAcceleratorMismatchCount()).isZero();
+		} finally {
+			unaccelerated.close();
+			accelerated.close();
+			engine.close();
+		}
+	}
+
 	private static BoxItemPermutationRotationIterator iterator(Container container, int extractionOrderOfSecond, int priorityOfSecond) {
 		List<BoxItem> boxItems = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {

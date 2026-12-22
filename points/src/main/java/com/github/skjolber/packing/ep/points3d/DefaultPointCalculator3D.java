@@ -1811,6 +1811,24 @@ public class DefaultPointCalculator3D implements PointCalculator {
 		clear();
 	}
 
+	/**
+	 * Clear to an empty container of a size, from its initial points: as {@link #clearToSize(int, int, int)}, {@link #setPoints(List)} and
+	 * {@link #clear()}, or without initial points the single point of the whole container. Unlike {@link #clearToSize(int, int, int)}, which
+	 * keeps the initial points set before, this suits a calculator which serves containers with and without initial points one after another.
+	 *
+	 * @param initialPoints the initial points of the container, or null for none
+	 */
+	public void clearToSize(int dx, int dy, int dz, List<Point> initialPoints) {
+		if(initialPoints != null) {
+			clearToSize(dx, dy, dz);
+			setPoints(initialPoints);
+			clear();
+		} else {
+			clearInitialPoints();
+			clearToSize(dx, dy, dz);
+		}
+	}
+
 	public int findPoint(int x, int y, int z) {
 		for (int i = 0; i < values.size(); i++) {
 			SimplePoint3D point = values.get(i);

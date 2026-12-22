@@ -573,11 +573,7 @@ public class FastBruteForcePackager extends AbstractBruteForcePackager {
 				// no rotation of this permutation can load more than the best result
 				size = maxPackableCount;
 			} else {
-				pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
-				if(containerItem.hasInitialPoints()) {
-					pointCalculator.setPoints(containerItem.getInitialPoints());
-					pointCalculator.clear();
-				}
+				pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 				prefix.reset();
 				searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, loadPlacementUtility, pointComparator, checkExtraction, insertAfterCounts, maxPackableCount,
 						null, Integer.MAX_VALUE, null, prefix);
@@ -618,11 +614,7 @@ public class FastBruteForcePackager extends AbstractBruteForcePackager {
 		int length = iterator.length();
 		if(allItemsFit && !work.isStolen()) {
 			// the first order wins outright if it places all boxes, as it does for the loop: one search
-			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
-			if(containerItem.hasInitialPoints()) {
-				pointCalculator.setPoints(containerItem.getInitialPoints());
-				pointCalculator.clear();
-			}
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 			prefix.reset();
 			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, utility, pointComparator, checkExtraction, insertAfterCounts, length, null, Integer.MAX_VALUE, null,
 					prefix);
@@ -669,11 +661,7 @@ public class FastBruteForcePackager extends AbstractBruteForcePackager {
 		if(loadPlacementUtility != null) {
 			loadPlacementUtility.initialize(iterator.length());
 		}
-		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
-		if(containerItem.hasInitialPoints()) {
-			pointCalculator.setPoints(containerItem.getInitialPoints());
-			pointCalculator.clear();
-		}
+		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 		PrefixBest prefix = new PrefixBest(iterator.length());
 		searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, loadPlacementUtility, pointComparator, hasExtractionOrders(iterator), null, maxPackableCount,
 				null, Integer.MAX_VALUE, null, prefix);
@@ -709,11 +697,7 @@ public class FastBruteForcePackager extends AbstractBruteForcePackager {
 		if(length == 0 || stackPlacements.length == 0) {
 			return result;
 		}
-		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
-		if(containerItem.hasInitialPoints()) {
-			pointCalculator.setPoints(containerItem.getInitialPoints());
-			pointCalculator.clear();
-		}
+		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 		if(utility != null) {
 			utility.initialize(length);
 		}
