@@ -43,7 +43,7 @@ public final class BruteForceTreeFastCandidates extends BruteForceTreeCandidates
 
 	@Override
 	void start(Container holder, ContainerItem containerItem, int n) {
-		clearToSize(pointCalculator, holder, containerItem);
+		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 		if(utility != null) {
 			utility.initialize(n);
 		}

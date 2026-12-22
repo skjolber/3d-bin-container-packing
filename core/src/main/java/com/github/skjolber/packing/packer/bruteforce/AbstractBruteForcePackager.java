@@ -25,7 +25,6 @@ import com.github.skjolber.packing.api.packager.IntermediatePackagerResult;
 import com.github.skjolber.packing.api.packager.IntermediatePackagerResultComparator;
 import com.github.skjolber.packing.api.packager.strategy.PackagerSession;
 import com.github.skjolber.packing.api.point.Point;
-import com.github.skjolber.packing.api.point.PointCalculator;
 import com.github.skjolber.packing.comparator.DefaultIntermediatePackagerResultComparator;
 import com.github.skjolber.packing.comparator.VolumeThenWeightBoxItemGroupComparator;
 import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
@@ -517,7 +516,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 
 			// search the permutation as a box order: the rotations and positions of the longest prefix
 			pointCalculator.resetBest();
-			clearToSize(pointCalculator, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 			if(utility != null) {
 				utility.initialize(iterator.length());
 			}
@@ -609,7 +608,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 		if(placements.length == 0 || maxPackableCount == 0) {
 			return Collections.emptyList();
 		}
-		clearToSize(pointCalculator, container.getLoadDx(), container.getLoadDy(), container.getLoadDz(), points);
+		pointCalculator.clearToSize(container.getLoadDx(), container.getLoadDy(), container.getLoadDz(), points);
 		if(utility != null) {
 			utility.initialize(iterator.length());
 		}
@@ -677,7 +676,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 			return result;
 		}
 
-		clearToSize(pointCalculator, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
+		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 		if(utility != null) {
 			utility.initialize(length);
 		}
@@ -882,7 +881,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 		if(maxPackableCount == 0) {
 			return Collections.emptyList();
 		}
-		clearToSize(pointCalculator, container.getLoadDx(), container.getLoadDy(), container.getLoadDz(), points);
+		pointCalculator.clearToSize(container.getLoadDx(), container.getLoadDy(), container.getLoadDz(), points);
 		if(utility != null) {
 			utility.initialize(iterator.length());
 		}
@@ -1042,24 +1041,6 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 			}
 		}
 		return true;
-	}
-
-	/**
-	 * Clear the point calculator to an empty container of the size: its initial points (given, or the free points around its obstacles), or one
-	 * point for the whole container. The point calculator serves the container items of a session one after another and keeps the initial points
-	 * it is given for every later {@link PointCalculator#clear()}, so a container without initial points removes those of the one before it.
-	 *
-	 * @param initialPoints the initial points of the container, or null for none
-	 */
-	protected static void clearToSize(PointCalculator pointCalculator, int dx, int dy, int dz, List<Point> initialPoints) {
-		if(initialPoints != null) {
-			pointCalculator.clearToSize(dx, dy, dz);
-			pointCalculator.setPoints(initialPoints);
-			pointCalculator.clear();
-		} else {
-			pointCalculator.setPoints(Collections.emptyList());
-			pointCalculator.clearToSize(dx, dy, dz);
-		}
 	}
 
 	/**
@@ -1416,7 +1397,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 		if(allItemsFit && !work.isStolen()) {
 			// the first order wins outright if it places all boxes, as it does for the loop: one search
 			pointCalculator.resetBest();
-			clearToSize(pointCalculator, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 			if(utility != null) {
 				utility.initialize(length);
 			}

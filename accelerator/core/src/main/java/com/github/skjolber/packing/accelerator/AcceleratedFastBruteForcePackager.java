@@ -296,7 +296,7 @@ public class AcceleratedFastBruteForcePackager extends FastBruteForcePackager {
 			defaultIterator.setPermutation(winner.getPermutation());
 			int maxPackableCount = allItemsFit ? length : Math.min(limit, getMaxPackableCount(iterator, holder.getMaxLoadVolume(), holder.getMaxLoadWeight()));
 			// an accelerated container has no initial points (see isAcceleratable), and those of a container item before it are removed
-			clearToSize(pointCalculator, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), null);
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), null);
 			PrefixBest prefix = new PrefixBest(length);
 			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, null, fastPointComparator, false, getInsertAfterCounts(iterator), maxPackableCount,
 					null, Integer.MAX_VALUE, null, prefix);

@@ -138,7 +138,8 @@ public class ContainerObstaclesTest {
 	 * A container without obstacles or initial points is empty, also after a container with them, of which the free points must not be carried
 	 * over (the brute force packagers share one point calculator between the container items of a session). The box fits only the empty
 	 * container; the kinds are listed both ways, as which is filled first depends on the strategy (before the fix the brute force packagers
-	 * failed with the empty kind listed first):
+	 * failed with the empty kind listed first). With two boxes and two empty containers the tree search fills a container too: one box
+	 * finishes in the shortcut of the first order.
 	 *
 	 * <pre>
 	 *   with an obstacle:  [X][ ][ ]    or with one initial point:  [ ][.][.]    no room for [a  a  a]
@@ -156,28 +157,30 @@ public class ContainerObstaclesTest {
 		ContainerItem withInitialPoint = new ContainerItem(Container.newBuilder().withId("other").withSize(3, 1, 1).withMaxLoadWeight(100).build(), 1);
 		withInitialPoint.setInitialPoints(List.of(new DefaultPoint3D(1, 0, 0, 2, 0, 0)));
 
-		List<BoxItem> boxItems = List.of(new BoxItem(Box.newBuilder().withId("a").withSize(3, 1, 1).withWeight(1).build(), 1));
-
 		SoftAssertions softly = new SoftAssertions();
-		for (ContainerItem other : List.of(withObstacle, withInitialPoint)) {
-			for (Order order : Order.values()) {
-				for (boolean emptyFirst : new boolean[] { false, true }) {
-					List<ContainerItem> items = emptyFirst ? List.of(new ContainerItem(empty, 1), other) : List.of(other, new ContainerItem(empty, 1));
-					try (AbstractPackager<?> packager = packager(name).get()) {
-						PackagerResult result = packager.newResultBuilder()
-								.withContainerItems(items)
-								.withBoxItems(boxItems)
-								.withMaxContainerCount(1)
-								.withOrder(order)
-								.withInterruptDuration(10_000)
-								.build();
+		for (int boxes = 1; boxes <= 2; boxes++) {
+			List<BoxItem> boxItems = List.of(new BoxItem(Box.newBuilder().withId("a").withSize(3, 1, 1).withWeight(1).build(), boxes));
+			for (ContainerItem other : List.of(withObstacle, withInitialPoint)) {
+				for (Order order : Order.values()) {
+					for (boolean emptyFirst : new boolean[] { false, true }) {
+						List<ContainerItem> items = emptyFirst ? List.of(new ContainerItem(empty, boxes), other) : List.of(other, new ContainerItem(empty, boxes));
+						try (AbstractPackager<?> packager = packager(name).get()) {
+							PackagerResult result = packager.newResultBuilder()
+									.withContainerItems(items)
+									.withBoxItems(boxItems)
+									.withMaxContainerCount(boxes)
+									.withOrder(order)
+									.withInterruptDuration(10_000)
+									.build();
 
-						String what = (other == withObstacle ? "beside an obstacle, " : "beside an initial point, ") + order + (emptyFirst ? ", the empty kind listed first" : ", the empty kind listed last");
-						softly.assertThat(result.isSuccess()).as(what).isTrue();
-						softly.assertThat(result.getContainers()).as(what).hasSize(1);
-						if(result.getContainers().size() == 1) {
-							softly.assertThat(result.getContainers().get(0).getId()).as(what).isEqualTo("empty");
-							softly.assertThat(result.getContainers().get(0).getStack().getPlacements()).as(what).hasSize(1);
+							String what = boxes + (boxes == 1 ? " box " : " boxes ") + (other == withObstacle ? "beside an obstacle, " : "beside an initial point, ") + order
+									+ (emptyFirst ? ", the empty kind listed first" : ", the empty kind listed last");
+							softly.assertThat(result.isSuccess()).as(what).isTrue();
+							softly.assertThat(result.getContainers()).as(what).hasSize(boxes);
+							for (Container container : result.getContainers()) {
+								softly.assertThat(container.getId()).as(what).isEqualTo("empty");
+								softly.assertThat(container.getStack().getPlacements()).as(what).hasSize(1);
+							}
 						}
 					}
 				}
