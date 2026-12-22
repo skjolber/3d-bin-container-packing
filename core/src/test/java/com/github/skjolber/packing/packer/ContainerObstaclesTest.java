@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -16,8 +17,10 @@ import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Container;
 import com.github.skjolber.packing.api.ContainerItem;
+import com.github.skjolber.packing.api.Order;
 import com.github.skjolber.packing.api.PackagerResult;
 import com.github.skjolber.packing.api.Placement;
+import com.github.skjolber.packing.ep.points3d.DefaultPoint3D;
 import com.github.skjolber.packing.packer.bruteforce.BruteForcePackager;
 import com.github.skjolber.packing.packer.bruteforce.FastBruteForcePackager;
 import com.github.skjolber.packing.packer.bruteforce.ParallelBruteForcePackager;
@@ -43,6 +46,9 @@ public class ContainerObstaclesTest {
 			case "bruteForce": return () -> BruteForcePackager.newBuilder().build();
 			case "fastBruteForce": return () -> FastBruteForcePackager.newBuilder().build();
 			case "parallelBruteForce": return () -> ParallelBruteForcePackager.newBuilder().withThreads(2).withParallelizationCount(2).build();
+			case "bruteForceTree": return () -> BruteForcePackager.newBuilder().withTreeSearchMinBoxes(1).build();
+			case "fastBruteForceTree": return () -> FastBruteForcePackager.newBuilder().withTreeSearchMinBoxes(1).build();
+			case "parallelBruteForceTree": return () -> ParallelBruteForcePackager.newBuilder().withThreads(2).withParallelizationCount(2).withTreeSearchMinBoxes(1).build();
 			default: throw new IllegalArgumentException(name);
 		}
 	}
@@ -126,6 +132,58 @@ public class ContainerObstaclesTest {
 				}
 			}
 		}
+	}
+
+	/**
+	 * A container without obstacles or initial points is empty, also after a container with them, of which the free points must not be carried
+	 * over (the brute force packagers share one point calculator between the container items of a session). The box fits only the empty
+	 * container; the kinds are listed both ways, as which is filled first depends on the strategy (before the fix the brute force packagers
+	 * failed with the empty kind listed first):
+	 *
+	 * <pre>
+	 *   with an obstacle:  [X][ ][ ]    or with one initial point:  [ ][.][.]    no room for [a  a  a]
+	 *   empty:             [ ][ ][ ]                                                  room for [a  a  a]
+	 * </pre>
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce", "bruteForceTree", "fastBruteForceTree", "parallelBruteForceTree" })
+	public void packsAContainerWithoutObstaclesBesideOneWithThem(String name) {
+		Box obstacleBox = Box.newBuilder().withSize(1, 1, 1).withWeight(0).build();
+		Placement obstacle = new Placement(obstacleBox.getStackValue(0), -1, 0, 0, 0);
+		Container empty = Container.newBuilder().withId("empty").withSize(3, 1, 1).withMaxLoadWeight(100).build();
+
+		ContainerItem withObstacle = new ContainerItem(Container.newBuilder().withId("other").withSize(3, 1, 1).withMaxLoadWeight(100).build().withObstacles(List.of(obstacle)), 1);
+		ContainerItem withInitialPoint = new ContainerItem(Container.newBuilder().withId("other").withSize(3, 1, 1).withMaxLoadWeight(100).build(), 1);
+		withInitialPoint.setInitialPoints(List.of(new DefaultPoint3D(1, 0, 0, 2, 0, 0)));
+
+		List<BoxItem> boxItems = List.of(new BoxItem(Box.newBuilder().withId("a").withSize(3, 1, 1).withWeight(1).build(), 1));
+
+		SoftAssertions softly = new SoftAssertions();
+		for (ContainerItem other : List.of(withObstacle, withInitialPoint)) {
+			for (Order order : Order.values()) {
+				for (boolean emptyFirst : new boolean[] { false, true }) {
+					List<ContainerItem> items = emptyFirst ? List.of(new ContainerItem(empty, 1), other) : List.of(other, new ContainerItem(empty, 1));
+					try (AbstractPackager<?> packager = packager(name).get()) {
+						PackagerResult result = packager.newResultBuilder()
+								.withContainerItems(items)
+								.withBoxItems(boxItems)
+								.withMaxContainerCount(1)
+								.withOrder(order)
+								.withInterruptDuration(10_000)
+								.build();
+
+						String what = (other == withObstacle ? "beside an obstacle, " : "beside an initial point, ") + order + (emptyFirst ? ", the empty kind listed first" : ", the empty kind listed last");
+						softly.assertThat(result.isSuccess()).as(what).isTrue();
+						softly.assertThat(result.getContainers()).as(what).hasSize(1);
+						if(result.getContainers().size() == 1) {
+							softly.assertThat(result.getContainers().get(0).getId()).as(what).isEqualTo("empty");
+							softly.assertThat(result.getContainers().get(0).getStack().getPlacements()).as(what).hasSize(1);
+						}
+					}
+				}
+			}
+		}
+		softly.assertAll();
 	}
 
 	/**

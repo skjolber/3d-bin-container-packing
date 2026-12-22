@@ -1,5 +1,7 @@
 package com.github.skjolber.packing.packer.bruteforce.tree;
 
+import java.util.Collections;
+
 import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Container;
@@ -118,11 +120,18 @@ abstract class BruteForceTreeCandidates {
 		return -1;
 	}
 
+	/**
+	 * Clear the point calculator to an empty container of the holder: the initial points of the container item, or one point for the whole
+	 * container, removing the initial points of a container item before it, as {@code AbstractBruteForcePackager.clearToSize(..)}.
+	 */
 	protected static void clearToSize(DefaultPointCalculator3D pointCalculator, Container holder, ContainerItem containerItem) {
-		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
 		if(containerItem.getInitialPoints() != null) {
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
 			pointCalculator.setPoints(containerItem.getInitialPoints());
 			pointCalculator.clear();
+		} else {
+			pointCalculator.setPoints(Collections.emptyList());
+			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz());
 		}
 	}
 }
