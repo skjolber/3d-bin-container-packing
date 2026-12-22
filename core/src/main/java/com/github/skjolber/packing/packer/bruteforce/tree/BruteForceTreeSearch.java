@@ -1,31 +1,22 @@
 package com.github.skjolber.packing.packer.bruteforce.tree;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
-import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.Container;
-import com.github.skjolber.packing.api.ContainerAccess;
 import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.Placement;
-import com.github.skjolber.packing.api.PlacementLoad;
 import com.github.skjolber.packing.api.Stack;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
 import com.github.skjolber.packing.api.point.Point;
-import com.github.skjolber.packing.ep.points3d.DefaultPointCalculator3D;
 import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
 import com.github.skjolber.packing.iterator.AbstractBoxItemPermutationRotationIterator;
 import com.github.skjolber.packing.iterator.DefaultBoxItemGroupPermutationRotationIterator;
 import com.github.skjolber.packing.iterator.DefaultBoxItemPermutationRotationIterator;
 import com.github.skjolber.packing.packer.bruteforce.AbstractBruteForcePackager;
 import com.github.skjolber.packing.packer.bruteforce.BruteForceIntermediatePackagerResult;
-import com.github.skjolber.packing.packer.bruteforce.BruteForcePackager.BruteForcePointIteratorFilter;
-import com.github.skjolber.packing.packer.bruteforce.FastBruteForcePackager.FastBruteForceBoxStackValuePointComparator;
-import com.github.skjolber.packing.packer.util.LoadPlacementUtility;
 
 /**
  * The search of all box orders of a container as one tree, with the result of the loop over the permutations of
@@ -116,6 +107,9 @@ public final class BruteForceTreeSearch {
 	/** every so many checks of the bound by the free space, a search gives it up when it has cut fewer than one node in {@link #SPACE_CUT_RATE} */
 	static final int SPACE_CHECKS = 2048;
 	static final int SPACE_CUT_RATE = 16;
+
+	/** Short searches finish before building the grid bound. */
+	static final int GRID_AFTER = 64;
 
 	/** the most multisets of the boxes (the product of the counts plus one over the types) for the tree search: the bounds are kept per multiset */
 	static final long MAX_MULTISETS = 1L << 18;
@@ -249,13 +243,17 @@ public final class BruteForceTreeSearch {
 		final long maxLoadVolume = holder.getMaxLoadVolume();
 		final long maxLoadWeight = holder.getMaxLoadWeight();
 		// the remaining boxes as a multiset, keyed compactly: the bound and the settled orders are kept per multiset
-		BruteForceTreeTables sharedTables = BruteForceTreeTables.of(tables != null ? tables[0] : null, counts, volumes, weights, minAreas, maxLoadVolume, maxLoadWeight, groupEnd, n, shared);
+		final boolean anyBest = candidates.anyBest;
+		BruteForceTreeTables sharedTables = BruteForceTreeTables.of(tables != null ? tables[0] : null, counts, volumes, weights, minAreas, maxLoadVolume, maxLoadWeight, groupEnd, n, shared,
+				anyBest && depthLimit == n);
 		if(tables != null) {
 			tables[0] = sharedTables;
 		}
 		final BruteForceTreeMultisets multisets = sharedTables.multisets;
 		final BruteForceTreeBound bounds = sharedTables.bounds;
 		final BruteForceTreeSettledOrders settled = sharedTables.settled;
+		// Dimensions and allowed rotations can differ between searches which share the load tables.
+		BruteForceTreeGrid grid = null;
 		int remainingKey = multisets.fullKey;
 
 		// the order of the types at a node: the largest first; the lexicographic order after a full arrangement
@@ -323,9 +321,7 @@ public final class BruteForceTreeSearch {
 		final int[] bestRotations = new int[n];
 		final SimplePoint3D[] bestPoints = new SimplePoint3D[n];
 
-		// when all boxes fit the load limits the bound prunes nothing until an arrangement places them all, and the first such arrangement in
-		// the lexicographic order wins (as for the loop): search in that order from the start
-		final boolean anyBest = candidates.anyBest;
+		// when all boxes fit the load limits the first full arrangement in lexicographic order wins (as for the loop)
 		int phase = bounds.allFit && minLoadVolume == 0L && !anyBest ? 1 : 0;
 		int[] typeOrder = phase == 0 ? volumeOrder : lexOrder;
 		int[] typeRank = phase == 0 ? volumeRank : lexOrder;
@@ -350,7 +346,10 @@ public final class BruteForceTreeSearch {
 				if(interrupt.getAsBoolean()) {
 					throw new PackagerInterruptedException();
 				}
-				if(stealable != null && (++nodes & 255) == 0) {
+				if(++nodes == GRID_AFTER && insertAfterCounts.length == 0 && multisets.fullKey < BruteForceTreeBound.MAX_SUBSETS) {
+					grid = new BruteForceTreeGrid(counts, stackValues, holder, multisets, bestVolume, bestWeight, bestCount, anyBest);
+				}
+				if(stealable != null && (nodes & 255) == 0) {
 					stealable.nodes = nodes;
 					if(nodes == BruteForceTreeStealableState.STEAL_AFTER && stealable.thieves != null) {
 						stealable.thieves.run();
@@ -363,7 +362,7 @@ public final class BruteForceTreeSearch {
 						// every order through this prefix is settled
 						expand = false;
 					} else if((haveBest || minLoadVolume > 0L || shared != null)
-							&& isHopeless(bounds, shared, remaining, remainingKey, volume[level], weight[level], level, minLoadVolume, haveBest, bestVolume, bestWeight, bestCount, anyBest)) {
+							&& isHopeless(bounds, grid, shared, remaining, remainingKey, volume[level], weight[level], level, minLoadVolume, haveBest, bestVolume, bestWeight, bestCount, anyBest)) {
 						// no completion of this prefix can beat the best
 						settled.settle(level, rankAt, remaining, remainingKey);
 						expand = false;
@@ -452,7 +451,7 @@ public final class BruteForceTreeSearch {
 			boolean placed = false;
 			while (typeAt[level] != -1 && !placed) {
 				final int t = typeAt[level];
-				final int childKey = multisets.remove(remainingKey, remaining, t);
+				final int childKey = multisets.remove(remainingKey, t);
 				if(!typeStarted[level]) {
 					// the orders with the box next: settled already; after a full arrangement only earlier permutations can win; a box over the load
 					// limits ends the arrangement; a hopeless box is not placed
@@ -462,7 +461,8 @@ public final class BruteForceTreeSearch {
 						// nothing
 					} else if(bestCount == n && comparePrefix(placedType, level, t, bestPermutation) > 0) {
 						settled.settleChild(level, rank, rankAt, remaining, t, childKey);
-					} else if(volumes[t] > maxLoadVolume - volume[level] || weights[t] > maxLoadWeight - weight[level]) {
+					} else if(volumes[t] > maxLoadVolume - volume[level] || weights[t] > maxLoadWeight - weight[level] || (grid != null && grid.volumes[childKey] < 0)) {
+						// A box which cannot fit even by the grid ends this order here. The prefix itself can still win.
 						if(level > 0 && isBetter(haveBest, bestCount, bestVolume, bestWeight, bestPermutation, placedType, level, t, remaining, types, volume[level], weight[level], candidate, n)) {
 							haveBest = true;
 							bestCount = level;
@@ -480,7 +480,7 @@ public final class BruteForceTreeSearch {
 						settled.settleChild(level, rank, rankAt, remaining, t, childKey);
 					} else if(haveBest || minLoadVolume > 0L || shared != null) {
 						remaining[t]--;
-						boolean hopeless = isHopeless(bounds, shared, remaining, childKey, volume[level] + volumes[t], weight[level] + weights[t], level + 1, minLoadVolume, haveBest, bestVolume,
+						boolean hopeless = isHopeless(bounds, grid, shared, remaining, childKey, volume[level] + volumes[t], weight[level] + weights[t], level + 1, minLoadVolume, haveBest, bestVolume,
 								bestWeight, bestCount, anyBest);
 						remaining[t]++;
 						if(hopeless) {
@@ -542,6 +542,10 @@ public final class BruteForceTreeSearch {
 					typeSolved[level] = false;
 				} else if(level < forced && ordinal[level] < prefixOrdinals[level]) {
 					// a stolen part: the candidates before the one placed at this level
+					ordinal[level]++;
+				} else if(grid != null && level >= forced && grid.excludes(t, stackValues[t][candidates.rotation], candidates.point)) {
+					// This position fits but cannot win. Other positions of this order are still open.
+					fit[level] = true;
 					ordinal[level]++;
 				} else if(!spaceChecked[level] && !spaceOff && level > 0 && (haveBest || minLoadVolume > 0L || shared != null)
 						&& maxLoadVolume - volume[level] >= SPACE_BOXES * bounds.minVolume(remaining, remainingKey) && ++spaceChecks > 0 && isHopelessInSpace(freeSpace == null
@@ -803,15 +807,15 @@ public final class BruteForceTreeSearch {
 	}
 
 	/** {@link BruteForceTreeBound#isHopeless} against the better of the search's own best arrangement and the shared one */
-	private static boolean isHopeless(BruteForceTreeBound bounds, BruteForceTreeSharedBest shared, int[] remaining, int key, long volume, long weight, int count, long boundVolume, boolean haveBest,
-			long bestVolume, long bestWeight, int bestCount, boolean anyBest) {
+	private static boolean isHopeless(BruteForceTreeBound bounds, BruteForceTreeGrid grid, BruteForceTreeSharedBest shared, int[] remaining, int key, long volume, long weight, int count,
+			long boundVolume, boolean haveBest, long bestVolume, long bestWeight, int bestCount, boolean anyBest) {
 		if(shared != null) {
 			long[] best = shared.get();
 			if(best != null && (!haveBest || BruteForceTreeBound.compare(best[0], best[1], (int)best[2], bestVolume, bestWeight, bestCount) > 0)) {
-				return bounds.isHopeless(remaining, key, volume, weight, count, boundVolume, true, best[0], best[1], (int)best[2], anyBest);
+				return bounds.isHopeless(grid, remaining, key, volume, weight, count, boundVolume, true, best[0], best[1], (int)best[2], anyBest);
 			}
 		}
-		return bounds.isHopeless(remaining, key, volume, weight, count, boundVolume, haveBest, bestVolume, bestWeight, bestCount, anyBest);
+		return bounds.isHopeless(grid, remaining, key, volume, weight, count, boundVolume, haveBest, bestVolume, bestWeight, bestCount, anyBest);
 	}
 
 	/** @return the first order with the prefix: the prefix, then the remaining boxes by type (which keeps the groups in sequence) */

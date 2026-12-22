@@ -147,11 +147,16 @@ final class BruteForceTreeBound {
 
 	/** whether a prefix with the volume, weight and count, plus the best fit of the remaining boxes, can beat neither the bound nor the best arrangement */
 	/** @param anyBest whether a prefix which can at most tie the best is hopeless too */
-	boolean isHopeless(int[] remaining, int key, long volume, long weight, int count, long boundVolume, boolean haveBest, long bestVolume, long bestWeight, int bestCount, boolean anyBest) {
+	boolean isHopeless(BruteForceTreeGrid grid, int[] remaining, int key, long volume, long weight, int count, long boundVolume, boolean haveBest, long bestVolume, long bestWeight, int bestCount,
+			boolean anyBest) {
 		long v;
 		long w;
 		int c;
-		if(allFit) {
+		if(grid != null) {
+			v = grid.volumes[key];
+			w = grid.weights[key];
+			c = grid.boxes[key];
+		} else if(allFit) {
 			v = totalVolume;
 			w = totalWeight;
 			c = count;

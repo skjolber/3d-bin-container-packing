@@ -12,7 +12,6 @@ final class BruteForceTreeMultisets {
 	private final int[] radix;
 	private final int[] offsets;
 	private final int[] fullKeys;
-	private final int[] groupRemaining;
 	private final int groups;
 	/** the number of keys, including the empty multiset's */
 	final int keys;
@@ -41,7 +40,6 @@ final class BruteForceTreeMultisets {
 		groups = g;
 		offsets = new int[groups + 1];
 		fullKeys = new int[groups + 1];
-		groupRemaining = new int[groups];
 		long offset = 0L;
 		for (int i = 0; i < groups; i++) {
 			offsets[i] = (int)offset;
@@ -52,7 +50,6 @@ final class BruteForceTreeMultisets {
 				radix[t] = (int)Math.min(size, Integer.MAX_VALUE);
 				full += (long)counts[t] * radix[t];
 				size *= counts[t] + 1;
-				groupRemaining[i] += counts[t];
 			}
 			fullKeys[i] = (int)full;
 			offset += size;
@@ -87,24 +84,13 @@ final class BruteForceTreeMultisets {
 
 	/**
 	 * @param key the key of the remaining boxes, of which the type is one
-	 * @param remaining the remaining boxes
 	 * @return the key of the remaining boxes without one box of the type
 	 */
-	int remove(int key, int[] remaining, int type) {
+	int remove(int key, int type) {
 		int g = group[type];
-		int left = 0;
-		// the group's remaining boxes: the ones of the first group with boxes remaining are counted in the key
-		for (int t = type; t >= 0 && group[t] == g; t--) {
-			left += remaining[t];
-		}
-		for (int t = type + 1; t < group.length && group[t] == g; t++) {
-			left += remaining[t];
-		}
-		if(left > 1) {
-			return key - radix[type];
-		}
-		// the group's last box: the next group, whole
-		return fullKeys[g + 1];
+		int next = key - radix[type];
+		// All digits are zero at the group's offset. Continue with the next group, whole.
+		return next == offsets[g] ? fullKeys[g + 1] : next;
 	}
 
 	/**

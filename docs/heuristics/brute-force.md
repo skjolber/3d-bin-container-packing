@@ -80,8 +80,24 @@ only while an order through it is open, and compares equal arrangements by their
 the best sub-multiset of the remaining boxes within the load limits cannot beat the best arrangement (computed once
 per remaining multiset). When not all boxes fit the load limits, the largest boxes are tried first, so that a strong
 arrangement is found early; once an arrangement places all boxes the search restarts in the lexicographic order, where
-the first full arrangement ends it, as the loop ends at the first order which places all boxes. A node is also bounded by
-its free space, kept as maximal empty spaces: the box types which fit none of them, in any rotation, can never be placed
+the first full arrangement ends it, as the loop ends at the first order which places all boxes. When all boxes fit the load
+limits and the first full arrangement wins, the tree can dispense with the table of settled orders.
+
+After 64 nodes, a search without groups and with at most 4096 sub-multisets also checks which loads can fit geometrically.
+In a 6 by 6 square, a 4 by 4 square must contain the centre and a 3 by 3 square must at least touch it. They cannot fit
+together even though their combined area is only 25. Four 3 by 3 squares can all touch the centre.
+
+`BruteForceTreeGrid` uses up to four evenly spaced marks per axis, or the ordinary length on that axis. For each grid
+it counts the fewest points each box must cover in any allowed rotation. Box interiors are disjoint, so their counts add.
+One box can include its boundary too, since no other box's interior can meet it. The search takes the largest such increase.
+It discards loads that need more points than the grid has, then works back from larger loads to smaller ones to get the
+best possible completion of each prefix by volume, weight and box count.
+
+On a nearly full grid the actual position can also rule out a candidate. If a better load needs at least 11 of 12 points,
+a box needing at least two may cover at most three there, including its boundary. This skips only that position, leaving
+other positions of the same order open.
+
+A node is also bounded by its free space, kept as maximal empty spaces: the box types which fit none of them, in any rotation, can never be placed
 below the node, so the prefix plus the remaining boxes of the other types must beat the best. That bound depends on the
 positions, so it skips the node without settling its orders, which stay open on other paths. The free points cannot tell
 this (a later box can add a point no earlier point covered, as a bar across two boxes), the maximal spaces can: a box fits
