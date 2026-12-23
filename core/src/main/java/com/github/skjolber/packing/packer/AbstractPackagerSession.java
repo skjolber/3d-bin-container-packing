@@ -7,7 +7,10 @@ import java.util.Objects;
 
 import com.github.skjolber.packing.api.BoxItem;
 import com.github.skjolber.packing.api.BoxItemGroup;
+import com.github.skjolber.packing.api.Container;
+import com.github.skjolber.packing.api.ContainerAccess;
 import com.github.skjolber.packing.api.ContainerItem;
+import com.github.skjolber.packing.api.Placement;
 import com.github.skjolber.packing.api.Stack;
 import com.github.skjolber.packing.api.packager.IntermediatePackagerResult;
 import com.github.skjolber.packing.api.packager.control.manifest.ManifestControlsBuilderFactory;
@@ -148,7 +151,21 @@ public abstract class AbstractPackagerSession implements PackagerSession {
 				return null;
 			}
 		}
-		
+
+		// the boxes are put into the container from its side and past its obstacles (see ContainerAccess): a container loaded from the top or
+		// through the door takes only a result packed for the same access (the rules of either include those of any side), and no box may be
+		// under one of its obstacles which would rest on it, or have one in its way, as when packing (the initial points keep the boxes out
+		// of the obstacles)
+		Container container = peek.getContainer();
+		ContainerAccess access = container.getAccess();
+		if(access != ContainerAccess.ANY && access != containerItem.getContainer().getAccess()) {
+			return null;
+		}
+		List<Placement> obstacles = container.getObstacles();
+		if(!obstacles.isEmpty() && !isInsertableAfter(stack, obstacles, access)) {
+			return null;
+		}
+
 		// the controls of the container which the result was packed for must be those of the container which it is reused for:
 		// no controls matches no controls, but a result packed without controls does not respect the controls of another container
 		if(!sameManifestControls(containerItem.getManifestControlsBuilderFactory(), peek.getManifestControlsBuilderFactory())) {
@@ -162,6 +179,23 @@ public abstract class AbstractPackagerSession implements PackagerSession {
 		return copy(peek, result, containerIndex);
 	}
 	
+	/**
+	 * @return true if no placement of the stack must be inserted before one of the obstacles (see
+	 *         {@link Placement#mustPrecede(Placement, ContainerAccess)})
+	 */
+	private static boolean isInsertableAfter(Stack stack, List<Placement> obstacles, ContainerAccess access) {
+		List<Placement> placements = stack.getPlacements();
+		for (int i = 0; i < placements.size(); i++) {
+			Placement placement = placements.get(i);
+			for (int j = 0; j < obstacles.size(); j++) {
+				if(placement.mustPrecede(obstacles.get(j), access)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	/**
 	 * Factories match if they are the same instance (or both absent), or carry the same non-null id.
 	 */

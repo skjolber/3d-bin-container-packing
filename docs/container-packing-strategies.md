@@ -20,7 +20,7 @@ All packager builders have `withContainerPackingStrategyFactory(..)`; without it
 A strategy drives a `PackagerSession` (`com.github.skjolber.packing.api.packager.strategy`), which holds the remaining boxes and the available containers:
 
  * `attempt(containerIndex, best, abortOnAnyBoxTooBig)` packs as many of the remaining boxes as possible into a container of that type, without changing the session. `best` is an optional hint: a session may return an empty result instead of one which loads less volume than `best`. `abortOnAnyBoxTooBig` gives up at once if some remaining box does not fit the container type.
- * `peek(containerIndex, existing)` reuses a result for another container type without packing again, if its boxes fit inside unchanged and the container types have matching controls and initial points (see [packager controls](packager-controls.md)); `null` if not.
+ * `peek(containerIndex, existing)` reuses a result for another container type without packing again, if its boxes fit inside unchanged, the container types have matching controls and initial points (see [packager controls](packager-controls.md)), and the boxes can be put in as they are, from the side and past the obstacles of the other container type (see [insertion order](insertion-order.md#another-container-type)); `null` if not.
  * `accept(result)` removes the result's boxes from the remaining boxes, uses up a container, and adds its cost to the inventory. The result may come from another session of the same operation.
  * `fork()` is an independent session at the current state, `fresh()` one at the start of the operation, to compare alternatives without disturbing the session.
  * `getContainers()` lists the container types which can potentially hold the remaining boxes, and `getContainerInventory()` tells what fits (`canLoad(..)`, `isFeasible(..)`), the counts left, and the cost so far (`hasCost()`, `getCost()`).
@@ -116,6 +116,6 @@ A strategy and its sessions run on the thread of the operation; use one thread f
 
  * `DefaultContainerPackingStrategyFactoryTest` and `ContainerCostPackingTest` in `core`: which strategy is the default, what the factory receives, and the cost-aware strategies.
  * `OrderedContainerPackingStrategyNullResultTest`, `ParallelContainerPackingStrategyTest`, `ContainerAllocationStrategyTest` and `BruteForceContainerPackingStrategyTest` in `core`, in the matching subpackages of `packer.strategy`.
- * `PeekControlsReuseTest` in `core`: when `peek(..)` reuses a result.
+ * `PeekControlsReuseTest` and `PeekAccessObstaclesReuseTest` in `core`: when `peek(..)` reuses a result.
  * `LargestContainerFirstStrategy` in the `test` module (package `com.github.skjolber.packing.test.example`): an example strategy which needs the `api` module only.
  * `ContainerPackingStrategyBenchmark` in the `jmh` module: the ordered, parallel, cost-aware (`LowestCostContainerPackingStrategy`) and the two allocation strategies, each with the plain packager on rotated containers and with the brute-force packager on a Bouwkamp code, for 2, 4 and 6 container types. The cost-aware and lowest-cost allocation strategies get container items with a cost calculator each. Run with `java -jar jmh/target/benchmark.jar ContainerPackingStrategyBenchmark` after building, see [jmh/README.md](../jmh/README.md).
