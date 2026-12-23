@@ -367,20 +367,19 @@ public final class BruteForceTreeSearch {
 					}
 				}
 				if(nodes == RELATIONS_AFTER && relationSearchable) {
-					int[] boxTypes = boxTypes(counts, n);
+					int[] boxTypes = boxTypes(volumeOrder, counts, n);
 					BruteForceTreeRelations relations = new BruteForceTreeRelations(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(),
 							rotations(boxTypes, stackValues), RELATIONS_CHOICES, interrupt);
-					BruteForceTreeRelations.Answer answer = relations.search();
-					if(answer != BruteForceTreeRelations.Answer.UNKNOWN) {
+					BruteForceTreeRelations.FitResult answer = relations.search();
+					if(answer != BruteForceTreeRelations.FitResult.UNKNOWN) {
 						// the search ends here: with an arrangement of all boxes, or with none
-						haveBest = answer == BruteForceTreeRelations.Answer.FITS;
+						haveBest = answer == BruteForceTreeRelations.FitResult.FITS;
 						if(haveBest) {
 							bestCount = n;
 							System.arraycopy(boxTypes, 0, bestPermutation, 0, n);
 							for (int i = 0; i < n; i++) {
-								BruteForceTreeRelations.Position position = relations.getPosition(i);
-								bestRotations[i] = position.rotation();
-								bestPoints[i] = position.point();
+								bestRotations[i] = relations.getRotation(i);
+								bestPoints[i] = relations.getPoint(i);
 							}
 						}
 						for (int l = level - 1; l >= 0; l--) {
@@ -694,11 +693,11 @@ public final class BruteForceTreeSearch {
 		return result;
 	}
 
-	/** @return the type of each box, by type */
-	private static int[] boxTypes(int[] counts, int n) {
+	/** @return the type of each box, in the order of the types */
+	private static int[] boxTypes(int[] typeOrder, int[] counts, int n) {
 		int[] types = new int[n];
 		int box = 0;
-		for (int t = 0; t < counts.length; t++) {
+		for (int t : typeOrder) {
 			Arrays.fill(types, box, box + counts[t], t);
 			box += counts[t];
 		}

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import com.github.skjolber.packing.packer.bruteforce.tree.BruteForceTreeRelationBox.Rotation;
+import com.github.skjolber.packing.api.BoxStackValue;
 
 /**
  * Shows for some choices of the rotations that the boxes do not fit, from their volumes only.
@@ -14,18 +14,18 @@ import com.github.skjolber.packing.packer.bruteforce.tree.BruteForceTreeRelation
  * of such a box can count as the whole container, that of a shorter one as nothing, and exactly half as half. See Fekete and Schepers, "New classes of fast lower bounds
  * for bin packing problems" (2001).
  * <p>
- * There are a few ways to measure a length, and each axis can use any of them. Each such combination is a {@link Measure}, and the boxes must fit
- * by all of them.
+ * There are a few ways to measure a length, and each axis can use any of them. There is a {@link ScaledVolumeCheck} for each such combination, and
+ * the boxes must pass them all.
  */
 final class BruteForceTreeRelationBound {
 
 	/** the number of ways to measure a length: as it is, and in halves, thirds and quarters of the container */
 	private static final int SCALES = 4;
-	/** the volumes of a container of fewer bits than this can be added up without overflow, as they are */
-	private static final int MAX_VOLUME_BITS = 58;
+	/** the volumes in a smaller container can be added up without overflow, as they are */
+	private static final double MAX_VOLUME = 1L << 58;
 
-	/** The volumes of the boxes in each rotation, when the lengths along each axis are measured in a certain way. */
-	private static final class Measure {
+	/** Checks that the volumes of the boxes fit the container, when the lengths along each axis are measured in a certain way. */
+	private static final class ScaledVolumeCheck {
 
 		/** what is left of the container when each box has the rotation in which it takes the least */
 		private long spare;
@@ -34,25 +34,25 @@ final class BruteForceTreeRelationBound {
 		/** per box, how much of the spare volume the boxes before it take */
 		private final long[] used;
 
-		private Measure(int[] container, List<BruteForceTreeRelationBox> boxes, int[] scales) {
-			this.extra = new long[boxes.size()][];
-			this.used = new long[boxes.size() + 1];
+		private ScaledVolumeCheck(int[] container, BoxStackValue[][] boxes, int[] scales) {
+			this.extra = new long[boxes.length][];
+			this.used = new long[boxes.length + 1];
 			this.spare = 1L;
 			for (int axis = 0; axis < 3; axis++) {
 				spare *= scale(container[axis], container[axis], scales[axis]);
 			}
 			for (int box = 0; box < extra.length; box++) {
-				long[] volumes = boxes.get(box).rotations.stream().mapToLong(rotation -> volume(rotation, container, scales)).toArray();
+				long[] volumes = Arrays.stream(boxes[box]).mapToLong(rotation -> volume(rotation, container, scales)).toArray();
 				long least = Arrays.stream(volumes).min().orElseThrow();
 				extra[box] = Arrays.stream(volumes).map(volume -> volume - least).toArray();
 				spare -= least;
 			}
 		}
 
-		private static long volume(Rotation rotation, int[] container, int[] scales) {
+		private static long volume(BoxStackValue rotation, int[] container, int[] scales) {
 			long volume = 1L;
 			for (int axis = 0; axis < 3; axis++) {
-				volume *= scale(rotation.length(axis), container[axis], scales[axis]);
+				volume *= scale(BruteForceTreeSymmetry.side(rotation, axis), container[axis], scales[axis]);
 			}
 			return volume;
 		}
@@ -77,32 +77,34 @@ final class BruteForceTreeRelationBound {
 		}
 	}
 
-	private final List<Measure> measures = new ArrayList<>();
+	private final List<ScaledVolumeCheck> checks = new ArrayList<>();
 	private final boolean exceeded;
 
-	BruteForceTreeRelationBound(int[] container, List<BruteForceTreeRelationBox> boxes) {
-		int first = BruteForceTreeRelationBox.volume(container[0], container[1], container[2]).bitLength() < MAX_VOLUME_BITS ? 0 : 1;
+	BruteForceTreeRelationBound(int[] container, BoxStackValue[][] boxes) {
+		int first = (double)container[0] * container[1] * container[2] < MAX_VOLUME ? 0 : 1;
 		for (int x = first; x < SCALES; x++) {
 			for (int y = first; y < SCALES; y++) {
 				for (int z = first; z < SCALES; z++) {
-					measures.add(new Measure(container, boxes, new int[] { x, y, z }));
+					checks.add(new ScaledVolumeCheck(container, boxes, new int[] { x, y, z }));
 				}
 			}
 		}
-		this.exceeded = isMoreThanRows(container, boxes) || measures.stream().anyMatch(measure -> measure.spare < 0L);
+		this.exceeded = isMoreThanRows(container, boxes) || checks.stream().anyMatch(check -> check.spare < 0L);
 	}
 
 	/** If at most 2, 3 and 1 boxes fit in a row along the axes, at most 2 * 3 * 1 boxes fit the container. */
-	private static boolean isMoreThanRows(int[] container, List<BruteForceTreeRelationBox> boxes) {
+	private static boolean isMoreThanRows(int[] container, BoxStackValue[][] boxes) {
 		long most = 1L;
 		for (int axis = 0; axis < 3; axis++) {
 			most *= mostInRow(container[axis], axis, boxes);
 		}
-		return boxes.size() > most;
+		return boxes.length > most;
 	}
 
-	private static int mostInRow(int container, int axis, List<BruteForceTreeRelationBox> boxes) {
-		int[] shortest = boxes.stream().mapToInt(box -> box.shortest(axis)).sorted().toArray();
+	private static int mostInRow(int container, int axis, BoxStackValue[][] boxes) {
+		int[] shortest = Arrays.stream(boxes)
+				.mapToInt(box -> Arrays.stream(box).mapToInt(rotation -> BruteForceTreeSymmetry.side(rotation, axis)).min().orElseThrow())
+				.sorted().toArray();
 		int count = 0;
 		long length = 0L;
 		for (int next : shortest) {
@@ -126,8 +128,8 @@ final class BruteForceTreeRelationBound {
 	 * @return false if the boxes do not fit with these rotations, whatever those of the boxes after it
 	 */
 	boolean choose(int box, int rotation) {
-		for (Measure measure : measures) {
-			if(!measure.choose(box, rotation)) {
+		for (ScaledVolumeCheck check : checks) {
+			if(!check.choose(box, rotation)) {
 				return false;
 			}
 		}

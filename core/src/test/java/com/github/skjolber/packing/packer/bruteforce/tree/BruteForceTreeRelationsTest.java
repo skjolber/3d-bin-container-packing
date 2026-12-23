@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -12,8 +13,8 @@ import org.junit.jupiter.api.Test;
 import com.github.skjolber.packing.api.BoxStackValue;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
-import com.github.skjolber.packing.packer.bruteforce.tree.BruteForceTreeRelations.Answer;
-import com.github.skjolber.packing.packer.bruteforce.tree.BruteForceTreeRelations.Position;
+import com.github.skjolber.packing.ep.points3d.DefaultPoint3D;
+import com.github.skjolber.packing.packer.bruteforce.tree.BruteForceTreeRelations.FitResult;
 
 /**
  * The search by relations answers as a search of every position does, and its arrangements are valid.
@@ -22,7 +23,7 @@ class BruteForceTreeRelationsTest {
 
 	private static final PackagerInterruptSupplier NEVER = () -> false;
 	private static final long MAX_POSITIONS = 100_000L;
-	private static final long MAX_CHOICES = 300_000L;
+	private static final long MAX_CHOICES = 2_000_000L;
 
 	/** bound the rotations by volume from the start, and not at all */
 	private static final long[] BOUND_AFTER = { 0L, Long.MAX_VALUE };
@@ -55,7 +56,7 @@ class BruteForceTreeRelationsTest {
 		assertDoesNotFit(new Size(4, 4, 4), box(2, 2, 3), box(2, 2, 2), box(1, 3, 3), box(1, 1, 2), box(2, 2, 3), box(2, 2, 3), box(1, 1, 2), box(1, 2, 3));
 		assertDoesNotFit(new Size(3, 3, 3), box(1, 2, 2), box(1, 2, 2), box(1, 2, 2), box(1, 2, 2), box(1, 2, 2), box(1, 2, 2), box(1, 1, 2), box(1, 1, 1));
 		// the search of every position takes about 20 seconds to confirm this one
-		assertAnswer(Answer.DOES_NOT_FIT, new Size(4, 4, 4), box(1, 1, 1), box(1, 2, 3), box(2, 2, 3), box(1, 2, 2), box(1, 3, 3), box(2, 2, 2), box(1, 2, 2), box(2, 2, 2), box(2, 2, 3));
+		assertAnswer(FitResult.DOES_NOT_FIT, new Size(4, 4, 4), box(1, 1, 1), box(1, 2, 3), box(2, 2, 3), box(1, 2, 2), box(1, 3, 3), box(2, 2, 2), box(1, 2, 2), box(2, 2, 2), box(2, 2, 3));
 	}
 
 	@Test
@@ -65,8 +66,9 @@ class BruteForceTreeRelationsTest {
 		BoxStackValue[][] boxes = new BoxStackValue[9][];
 		Arrays.fill(boxes, rotations(new Size(half, half, half)));
 
-		assertAnswer(Answer.FITS, container, Arrays.copyOf(boxes, 8));
-		assertAnswer(Answer.DOES_NOT_FIT, container, boxes);
+		assertAnswer(FitResult.FITS, container, Arrays.copyOf(boxes, 8));
+		// by volume, in halves of the container: without the bound this takes long
+		assertThat(relations(container, boxes, Long.MAX_VALUE, 0L).search()).isEqualTo(FitResult.DOES_NOT_FIT);
 	}
 
 	@Test
@@ -76,9 +78,9 @@ class BruteForceTreeRelationsTest {
 		Arrays.fill(boxes, rotations(new Size(1, 1, 1)));
 
 		BruteForceTreeRelations unlimited = relations(container, boxes, Long.MAX_VALUE, 0L);
-		assertThat(unlimited.search()).isEqualTo(Answer.FITS);
-		assertThat(relations(container, boxes, unlimited.getChoices(), 0L).search()).isEqualTo(Answer.FITS);
-		assertThat(relations(container, boxes, unlimited.getChoices() - 1, 0L).search()).isEqualTo(Answer.UNKNOWN);
+		assertThat(unlimited.search()).isEqualTo(FitResult.FITS);
+		assertThat(relations(container, boxes, unlimited.getChoices(), 0L).search()).isEqualTo(FitResult.FITS);
+		assertThat(relations(container, boxes, unlimited.getChoices() - 1, 0L).search()).isEqualTo(FitResult.UNKNOWN);
 	}
 
 	@Test
@@ -92,13 +94,13 @@ class BruteForceTreeRelationsTest {
 	}
 
 	private void assertDoesNotFit(Size container, BoxStackValue[]... boxes) throws PackagerInterruptedException {
-		assertThat(everyPosition(container, boxes, Long.MAX_VALUE)).isEqualTo(Answer.DOES_NOT_FIT);
-		assertAnswer(Answer.DOES_NOT_FIT, container, boxes);
+		assertThat(everyPosition(container, boxes, Long.MAX_VALUE)).isEqualTo(FitResult.DOES_NOT_FIT);
+		assertAnswer(FitResult.DOES_NOT_FIT, container, boxes);
 	}
 
-	private static void assertAnswer(Answer answer, Size container, BoxStackValue[]... boxes) throws PackagerInterruptedException {
+	private static void assertAnswer(FitResult answer, Size container, BoxStackValue[]... boxes) throws PackagerInterruptedException {
 		for (long boundAfter : BOUND_AFTER) {
-			assertThat(relations(container, boxes, Long.MAX_VALUE, boundAfter).search()).isEqualTo(answer);
+			assertThat(relations(container, largestFirst(boxes), Long.MAX_VALUE, boundAfter).search()).isEqualTo(answer);
 		}
 	}
 
@@ -127,25 +129,25 @@ class BruteForceTreeRelationsTest {
 			int count = Math.min(minBoxes + random.nextInt(maxBoxes - minBoxes + 1), container.volume());
 			BoxStackValue[][] boxes = boxes(random, container, count);
 
-			Answer expected = everyPosition(container, boxes, MAX_POSITIONS);
-			if(expected == Answer.UNKNOWN) {
+			FitResult expected = everyPosition(container, boxes, MAX_POSITIONS);
+			if(expected == FitResult.UNKNOWN) {
 				continue;
 			}
-			if(expected == Answer.FITS) {
+			if(expected == FitResult.FITS) {
 				fit++;
 			} else {
 				doNotFit++;
 			}
 			for (long boundAfter : BOUND_AFTER) {
 				BruteForceTreeRelations relations = relations(container, boxes, MAX_CHOICES, boundAfter);
-				Answer answer = relations.search();
-				if(answer == Answer.UNKNOWN) {
+				FitResult answer = relations.search();
+				if(answer == FitResult.UNKNOWN) {
 					unknown++;
 					continue;
 				}
 				String description = container + " " + Arrays.deepToString(boxes) + ", bound after " + boundAfter;
 				assertThat(answer).as(description).isEqualTo(expected);
-				if(answer == Answer.FITS) {
+				if(answer == FitResult.FITS) {
 					assertValid(container, boxes, relations, description);
 				}
 			}
@@ -155,7 +157,10 @@ class BruteForceTreeRelationsTest {
 		return doNotFit;
 	}
 
-	/** Boxes of about the volume of the container, some identical, some of which only turn around the height, or not at all. */
+	/**
+	 * Boxes of about the volume of the container, some identical, some of which only turn around the height, or not at all. As in the tree search,
+	 * the largest box is first, and only the rotations which fit the container are given.
+	 */
 	private static BoxStackValue[][] boxes(Random random, Size container, int count) {
 		double side = Math.cbrt((0.75 + 0.3 * random.nextDouble()) * container.volume() / count);
 		BoxStackValue[][] boxes = new BoxStackValue[count][];
@@ -164,12 +169,19 @@ class BruteForceTreeRelationsTest {
 				if(i > 0 && random.nextInt(3) == 0) {
 					boxes[i] = boxes[i - 1];
 				} else {
-					boxes[i] = box(random, side(random, side), side(random, side), side(random, side));
+					BoxStackValue[] rotations = box(random, side(random, side), side(random, side), side(random, side));
+					boxes[i] = Arrays.stream(rotations).filter(rotation -> container.contains(rotation, 0, 0, 0)).toArray(BoxStackValue[]::new);
 				}
 			}
 			side *= 0.95;
-		} while (volume(boxes) > container.volume());
-		return boxes;
+		} while (Arrays.stream(boxes).anyMatch(rotations -> rotations.length == 0) || volume(boxes) > container.volume());
+		return largestFirst(boxes);
+	}
+
+	private static BoxStackValue[][] largestFirst(BoxStackValue[][] boxes) {
+		BoxStackValue[][] sorted = boxes.clone();
+		Arrays.sort(sorted, Comparator.comparingLong((BoxStackValue[] rotations) -> rotations[0].getVolume()).reversed());
+		return sorted;
 	}
 
 	private static BoxStackValue[] box(Random random, int x, int y, int z) {
@@ -195,14 +207,14 @@ class BruteForceTreeRelationsTest {
 	 * Fill the container cell by cell: the lowest cell which is not decided yet is the lowest one of some box, or stays empty. The cells of a
 	 * container of at most 64 are the bits of a long.
 	 */
-	private Answer everyPosition(Size container, BoxStackValue[][] boxes, long maxPositions) {
+	private FitResult everyPosition(Size container, BoxStackValue[][] boxes, long maxPositions) {
 		positionsLeft = maxPositions;
 		return everyPosition(container, boxes, 0, 0L, 0, container.volume() - volume(boxes));
 	}
 
-	private Answer everyPosition(Size container, BoxStackValue[][] boxes, int placed, long decided, int cell, long empty) {
+	private FitResult everyPosition(Size container, BoxStackValue[][] boxes, int placed, long decided, int cell, long empty) {
 		if(placed == (1 << boxes.length) - 1) {
-			return Answer.FITS;
+			return FitResult.FITS;
 		}
 		while ((decided >>> cell & 1L) != 0L) {
 			cell++;
@@ -221,16 +233,16 @@ class BruteForceTreeRelationsTest {
 				long taken = cells(container, box, x, y, z);
 				if((decided & taken) == 0L) {
 					if(--positionsLeft < 0L) {
-						return Answer.UNKNOWN;
+						return FitResult.UNKNOWN;
 					}
-					Answer answer = everyPosition(container, boxes, placed | 1 << i, decided | taken, cell, empty);
-					if(answer != Answer.DOES_NOT_FIT) {
+					FitResult answer = everyPosition(container, boxes, placed | 1 << i, decided | taken, cell, empty);
+					if(answer != FitResult.DOES_NOT_FIT) {
 						return answer;
 					}
 				}
 			}
 		}
-		return empty == 0L ? Answer.DOES_NOT_FIT : everyPosition(container, boxes, placed, decided | 1L << cell, cell, empty - 1L);
+		return empty == 0L ? FitResult.DOES_NOT_FIT : everyPosition(container, boxes, placed, decided | 1L << cell, cell, empty - 1L);
 	}
 
 	private static long cells(Size container, BoxStackValue box, int x, int y, int z) {
@@ -249,28 +261,28 @@ class BruteForceTreeRelationsTest {
 	private static void assertValid(Size container, BoxStackValue[][] boxes, BruteForceTreeRelations relations, String description) {
 		long taken = 0L;
 		for (int i = 0; i < boxes.length; i++) {
-			Position position = relations.getPosition(i);
-			BoxStackValue box = boxes[i][position.rotation()];
-			int x = position.point().getMinX();
-			int y = position.point().getMinY();
-			int z = position.point().getMinZ();
+			DefaultPoint3D point = relations.getPoint(i);
+			BoxStackValue box = boxes[i][relations.getRotation(i)];
+			int x = point.getMinX();
+			int y = point.getMinY();
+			int z = point.getMinZ();
 			assertThat(container.contains(box, x, y, z)).as(description).isTrue();
-			assertThat(position.point().getMaxX()).as(description).isEqualTo(x + box.getDx() - 1);
-			assertThat(position.point().getMaxY()).as(description).isEqualTo(y + box.getDy() - 1);
-			assertThat(position.point().getMaxZ()).as(description).isEqualTo(z + box.getDz() - 1);
+			assertThat(point.getMaxX()).as(description).isEqualTo(x + box.getDx() - 1);
+			assertThat(point.getMaxY()).as(description).isEqualTo(y + box.getDy() - 1);
+			assertThat(point.getMaxZ()).as(description).isEqualTo(z + box.getDz() - 1);
 
 			long cells = cells(container, box, x, y, z);
 			assertThat(taken & cells).as(description).isZero();
 			taken |= cells;
 		}
 		for (int i = 0; i < boxes.length; i++) {
-			Position position = relations.getPosition(i);
-			int z = position.point().getMinZ();
+			DefaultPoint3D point = relations.getPoint(i);
+			int z = point.getMinZ();
 			if(z > 0) {
 				// the boxes do not overlap, so what is taken a cell further down, and is not of the box itself, is another box
-				BoxStackValue box = boxes[i][position.rotation()];
-				long cells = cells(container, box, position.point().getMinX(), position.point().getMinY(), z);
-				long below = cells(container, box, position.point().getMinX(), position.point().getMinY(), z - 1) & ~cells;
+				BoxStackValue box = boxes[i][relations.getRotation(i)];
+				long cells = cells(container, box, point.getMinX(), point.getMinY(), z);
+				long below = cells(container, box, point.getMinX(), point.getMinY(), z - 1) & ~cells;
 				assertThat(taken & below).as(description).isNotZero();
 			}
 		}

@@ -17,7 +17,7 @@ import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
 final class BruteForceTreeRelationAxis {
 
 	/** Boxes which are all beside each other. */
-	private record Row(int boxes, int length) {
+	private record BoxRow(int boxes, int length) {
 	}
 
 	private final int containerLength;
@@ -30,7 +30,7 @@ final class BruteForceTreeRelationAxis {
 	/** per box, the set of boxes beside it */
 	private final int[] beside;
 	/** per box, the rows it is the last box of: first the box alone */
-	private final List<List<Row>> rows = new ArrayList<>();
+	private final List<List<BoxRow>> rows = new ArrayList<>();
 
 	BruteForceTreeRelationAxis(int containerLength, int boxCount, BruteForceTreeRelations.ChoiceCounter choices) {
 		this.containerLength = containerLength;
@@ -65,7 +65,7 @@ final class BruteForceTreeRelationAxis {
 		length[box] = boxLength;
 		beside[box] = 0;
 		rows.get(box).clear();
-		rows.get(box).add(new Row(setOf(box), boxLength));
+		rows.get(box).add(new BoxRow(setOf(box), boxLength));
 	}
 
 	/** @return whether the two boxes fit beside each other, whatever the other boxes */
@@ -83,15 +83,15 @@ final class BruteForceTreeRelationAxis {
 		beside[earlier] |= setOf(box);
 
 		// a row gets longer if all the boxes in it are beside the earlier box, too
-		List<Row> rowsOfBox = rows.get(box);
+		List<BoxRow> rowsOfBox = rows.get(box);
 		int count = rowsOfBox.size();
 		for (int i = 0; i < count; i++) {
-			Row row = rowsOfBox.get(i);
+			BoxRow row = rowsOfBox.get(i);
 			if((row.boxes & ~beside[earlier]) == 0) {
 				if(row.length > containerLength - length[earlier]) {
 					return false;
 				}
-				rowsOfBox.add(new Row(row.boxes | setOf(earlier), row.length + length[earlier]));
+				rowsOfBox.add(new BoxRow(row.boxes | setOf(earlier), row.length + length[earlier]));
 			}
 		}
 		return true;
@@ -102,7 +102,7 @@ final class BruteForceTreeRelationAxis {
 		beside[box] &= ~setOf(earlier);
 		beside[earlier] &= ~setOf(box);
 
-		List<Row> rowsOfBox = rows.get(box);
+		List<BoxRow> rowsOfBox = rows.get(box);
 		while (contains(rowsOfBox.get(rowsOfBox.size() - 1).boxes, earlier)) {
 			rowsOfBox.remove(rowsOfBox.size() - 1);
 		}
