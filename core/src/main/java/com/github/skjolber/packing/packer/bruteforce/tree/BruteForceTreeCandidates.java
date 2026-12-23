@@ -97,6 +97,19 @@ abstract class BruteForceTreeCandidates {
 	/** @return the point of the placement of the level */
 	abstract SimplePoint3D placedPoint(int level);
 
+	/**
+	 * @return whether the candidates of an arrangement mirrored by exchanging the width and the depth are its candidates mirrored: nothing
+	 *         distinguishes the two, and every free point is a candidate
+	 */
+	boolean isMirrorable() {
+		return false;
+	}
+
+	/** @return whether that holds for exchanging the height with the width or the depth, too */
+	boolean isHeightMirrorable() {
+		return false;
+	}
+
 	/** the free points of the node being expanded */
 	abstract DefaultPointCalculator3D freePoints();
 

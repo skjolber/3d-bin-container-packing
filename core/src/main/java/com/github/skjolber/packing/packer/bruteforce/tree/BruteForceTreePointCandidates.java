@@ -31,6 +31,8 @@ public final class BruteForceTreePointCandidates extends BruteForceTreeCandidate
 	private final List<Placement> obstacles;
 	private final boolean checkObstacles;
 	private final ContainerAccess access;
+	/** whether the search starts from the one corner of an empty container */
+	private boolean empty;
 
 	public BruteForceTreePointCandidates(PointCalculator3DStack pointCalculator, BruteForcePointIteratorFilter pointFilter, boolean fullSupport, boolean checkExtraction, LoadPlacementUtility utility,
 			Container holder) {
@@ -47,6 +49,7 @@ public final class BruteForceTreePointCandidates extends BruteForceTreeCandidate
 
 	@Override
 	void start(Container holder, ContainerItem containerItem, int n) {
+		empty = !checkObstacles && !containerItem.hasInitialPoints();
 		pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), containerItem.getInitialPoints());
 		if(utility != null) {
 			utility.initialize(n);
@@ -104,6 +107,17 @@ public final class BruteForceTreePointCandidates extends BruteForceTreeCandidate
 	@Override
 	SimplePoint3D placedPoint(int level) {
 		return pointCalculator.getStackPoint(level + 1);
+	}
+
+	@Override
+	boolean isMirrorable() {
+		return empty && pointFilter == null && !checkExtraction && utility == null;
+	}
+
+	@Override
+	boolean isHeightMirrorable() {
+		// support is from below
+		return isMirrorable() && !fullSupport;
 	}
 
 	@Override
