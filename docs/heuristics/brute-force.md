@@ -25,6 +25,10 @@ one order:     a  in each rotation, at each free point              (the fast pa
                   └─ c  in each rotation, at each free point left   a leaf is an arrangement; the best by the result comparator wins
 ```
 
+The free points are where the boxes placed so far leave room for another one. For one step of an order:
+
+![Box a leaves two free points. BruteForcePackager tries box b in both rotations at both, FastBruteForcePackager in both rotations at the best one](../images/brute-force-free-points.svg)
+
 A container gets the best arrangement by the result comparator. Which orders are searched depends on the box item order:
 
 | Box item order | Orders searched |
@@ -103,27 +107,16 @@ arrangement is found 260 times faster by `BruteForcePackager`, and 12 times fast
 
 ### Settled orders
 
-The loop stops an order at its first complete path, where every box which fits the load limits is placed. To have the same
-result, the tree keeps track of the orders which are settled that way, and expands a prefix only while an order through it is
-open. In lexicographic order, the orders through a prefix are a block, so they can be settled together. This and the bounds
-of the next section look like this:
+An order is **settled** when no other path through it can give a better result. The tree keeps track of the settled orders, and
+expands a prefix only while an order through it is open. In lexicographic order, the orders through a prefix are a block, so they
+can be settled together:
 
-```
-orders:      a b c   a c b   b a c   b c a   c a b   c b a
-prefix a:    ^^^^^^^^^^^^^                                   the orders through a prefix are a block of the lexicographic order
+![Five steps of a search with the boxes a, b and c, and which of their six orders are settled after each](../images/brute-force-settled-orders.svg)
 
-a b c places every box, so the loop stops that order and skips a c b, which starts with the same boxes:
-settled:     x x x   x x x   . . .   . . .   . . .   . . .   a is settled, b and c are still open
-
-b a cannot be continued (no position for a after b), so the loop skips every order which starts with b a:
-settled:     x x x   x x x   x x x   . . .   . . .   . . .   b a is settled, b c a is searched next
-
-the bound:   prefix a b, volume 12  +  best sub-multiset of the remaining {c, d} within the load limits, volume 5  =  17
-             below the best arrangement so far (18): a b is not expanded
-
-free space:  prefix a b at these positions: c fits no maximal empty space, so only d can follow:  12 + 4  =  16
-             below the best arrangement so far (18): this node is skipped, but a b is not settled
-```
+ * **Settled:** every box which fits the load limits is placed (steps 2 and 3), or the [bound by load](#bounds) shows that the
+   prefix cannot beat the best arrangement (steps 4 and 5). This holds wherever the boxes are placed. Step 4 can still tie, so
+   `withTreeSearchAnyBest(false)` searches it, too.
+ * **Still open:** a box has no position (step 1). It may have one when the boxes before it are placed in another way.
 
 When not all boxes fit the load limits, the largest boxes are tried first, so that a strong arrangement is found early. Once
 an arrangement places all boxes, a search for the arrangement of the loop starts again in lexicographic order, where the first
@@ -141,6 +134,11 @@ The tree skips a prefix when nothing which starts with it can beat the best arra
    fits one of them, so a box type which fits none, in any rotation, cannot be placed anywhere below the node. The prefix plus
    the boxes of the other types must then beat the best. This depends on the positions, so it skips the node, but does not
    settle its orders: they stay open on other paths.
+
+Steps 4 and 5 of the [settled orders](#settled-orders) are skipped by load. Here the bound by load is not enough, but the bound by
+free space is:
+
+![Boxes a and b are placed, and c fits none of the maximal empty spaces. By load the volume could still be 23, by free space only 14, which is less than the best so far, 19](../images/brute-force-bounds.svg)
 
 The free points cannot replace the maximal spaces, since a later box can add a point which no earlier point covered, such as a
 bar across two boxes.
@@ -201,6 +199,8 @@ Boxes can be too large to fit together even when their volumes are not. In a 6 b
 the centre, and a 3 by 3 square at least touches it. So the two cannot fit together, even though their areas are only 25 of 36.
 Four 3 by 3 squares do fit: all of them touch the centre, and none contains it.
 
+![The 4 by 4 square covers the centre and the 3 by 3 square touches it, so together they need two points where there is one. Four 3 by 3 squares need only one](../images/brute-force-grid-bound.svg)
+
 `BruteForceTreeGrid` counts points in the same way. It is made after 64 nodes, for a search without groups and with at most
 4096 different selections of the boxes:
 
@@ -232,14 +232,7 @@ spare are checked only while four or more boxes are still to be placed, where sk
 In a container with two equal sides, exchanging the axes of those sides mirrors an arrangement: it holds the same boxes. So the
 tree places the first box in only one rotation of each pair which mirror each other, and in a cube in only one of its six.
 
-```
-+--------+          +--------+
-|        |          |        |
-|b b     |          |a       |      a first in one rotation, and in the other:
-|b b     |          |a b b   |      the same arrangement mirrored, searched once
-|a a a   |          |a b b   |
-+--------+          +--------+
-```
+![An arrangement which starts with box a is mirrored along the diagonal to one which starts with a in its other rotation: only the first is searched. In a cube, one of the six rotations is](../images/brute-force-mirrored.svg)
 
 Two sides are exchanged only where that mirrors the whole problem:
 
@@ -254,38 +247,32 @@ Two sides are exchanged only where that mirrors the whole problem:
 
 It is often quick to find an arrangement of all the boxes, but slow to show that there is none, since every position must be
 tried. `BruteForceTreeRelations` answers the question without positions. It uses that two boxes which do not overlap are
-**beside each other** along at least one axis: one ends before the other starts.
+**beside each other** along at least one axis: one ends before the other starts. That axis is their **relation**.
 
-```
-+--------+
-|b b c c |     a and b: beside each other along the depth
-|b b c c |     a and c: along the depth
-|a a a   |     b and c: along the width, so their widths must fit together
-+--------+
-```
+The search chooses a rotation for each box, and a relation for each pair of boxes. Boxes which are all beside each other along the
+same axis are a **row**, and a choice which makes a row longer than the container is refused, together with everything which would
+follow from it. With three boxes, in the rotations shown:
 
-The search makes two kinds of choices:
-
- 1. a rotation for each box
- 2. for each pair of boxes, the axis along which they are beside each other: their relation
-
-Boxes which are all beside each other along the same axis are a **row**. A row must fit the container, so a choice which makes a
-row too long is refused, together with everything which would follow from it. In the example, b and c are a row along the width:
-if their widths together are more than that of the container, they must be beside each other along another axis.
+![Boxes a and b fit along the width, and so do a and c. Then b and c do not, since a, b and c would be a row which is too long, but they fit along the depth](../images/brute-force-relations-choices.svg)
 
 When every pair has a relation, the boxes are put in order along each axis, which gives their positions. One set of relations
-stands for all the positions which have them, so there is far less to try. After 2000 choices, rotations are also refused by a bound
-on the volumes.
+stands for all the arrangements which have them, so there is far less to try:
+
+![The relations of a, b and c as a graph, the arrangement they give, and four others with the same relations, which are not tried](../images/brute-force-relations-positions.svg)
+
+After 2000 choices, rotations are also refused by a bound on the volumes.
 
 The two searches work together, since the search of the positions is often the first to find an arrangement:
 
 ```mermaid
 flowchart LR
-    positions[Search the positions] -->|after 1000 nodes| relations[Search the relations]
-    positions -->|ends before that| result([Result])
-    relations -->|the boxes fit, or do not fit| result
-    relations -->|gives up after 2 million choices| continued[Continue with the positions]
-    continued --> result
+    positions["Search the positions<br/>up to 1000 nodes"]
+    relations["Search the relations<br/>up to 2 million choices"]
+    continued["Continue with the positions<br/>from where they were left"]
+    result([Result])
+    positions -->|undecided| relations -->|undecided| continued --> result
+    positions -->|done| result
+    relations -->|all the boxes fit,<br/>or they do not| result
 ```
 
 It is used once per container searched, only where the answer to "do all the boxes fit?" is all that is needed:

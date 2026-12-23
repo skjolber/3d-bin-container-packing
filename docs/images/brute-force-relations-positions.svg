@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 236" width="860" height="236" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">One set of relations stands for many arrangements</title>
+  <desc id="desc">Boxes a and b, and a and c, are beside each other along the width, and b and c along the depth. Put in order, that gives one arrangement: a to the left, and b in front of c to the right. Four other arrangements with the same relations need not be tried.</desc>
+  <rect x="0.5" y="0.5" width="859" height="235" fill="#ffffff" stroke="#d1d9e0" stroke-width="1" rx="8"/>
+  <text x="24" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The relations</text>
+  <line x1="62" y1="130" x2="212" y2="76" stroke="#1f6feb" stroke-width="5"/>
+  <line x1="62" y1="130" x2="212" y2="184" stroke="#1f6feb" stroke-width="5"/>
+  <line x1="212" y1="76" x2="212" y2="184" stroke="#b35900" stroke-width="5"/>
+  <circle cx="62" cy="130" r="22" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="62" y="136" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <circle cx="212" cy="76" r="22" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="212" y="82" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <circle cx="212" cy="184" r="22" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="212" y="190" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <text x="122" y="80" font-size="14" fill="#1f6feb" text-anchor="middle" font-weight="bold">width</text>
+  <text x="122" y="190" font-size="14" fill="#1f6feb" text-anchor="middle" font-weight="bold">width</text>
+  <text x="224" y="135" font-size="14" fill="#b35900" text-anchor="start" font-weight="bold">depth</text>
+  <line x1="284" y1="130" x2="322" y2="130" stroke="#8c959f" stroke-width="3"/>
+  <path d="M320 122 L334 130 L320 138 Z" fill="#8c959f"/>
+  <text x="354" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Put in order</text>
+  <rect x="354" y="60" width="182" height="130" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="354" y="60" width="78" height="130" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="393.0" y="130.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="432" y="112" width="104" height="78" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="484.0" y="156.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="432" y="60" width="78" height="52" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="471.0" y="91.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <rect x="354" y="60" width="182" height="130" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <text x="354" y="214" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">The arrangement found</text>
+  <line x1="562" y1="24" x2="562" y2="222" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="586" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Not tried: the same relations</text>
+  <rect x="586" y="60" width="105" height="75" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="586" y="60" width="45" height="75" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="608.5" y="102.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="631" y="90" width="60" height="45" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="661.0" y="117.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="646" y="60" width="45" height="30" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="668.5" y="79.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <rect x="586" y="60" width="105" height="75" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <rect x="710" y="60" width="105" height="75" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="710" y="60" width="45" height="75" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="732.5" y="102.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="755" y="60" width="60" height="45" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="785.0" y="87.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="755" y="105" width="45" height="30" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="777.5" y="124.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <rect x="710" y="60" width="105" height="75" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <rect x="586" y="144" width="105" height="75" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="646" y="144" width="45" height="75" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="668.5" y="186.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="586" y="174" width="60" height="45" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="616.0" y="201.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="586" y="144" width="45" height="30" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="608.5" y="163.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <rect x="586" y="144" width="105" height="75" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <rect x="710" y="144" width="105" height="75" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="770" y="144" width="45" height="75" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="792.5" y="186.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="710" y="144" width="60" height="45" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="740.0" y="171.05" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="725" y="189" width="45" height="30" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="747.5" y="208.55" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <rect x="710" y="144" width="105" height="75" fill="none" stroke="#1f2328" stroke-width="3"/>
+</svg>

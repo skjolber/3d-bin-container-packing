@@ -54,11 +54,14 @@ import com.github.skjolber.packing.packer.bruteforce.StepLimitPackagerInterruptS
  *   orders:     a b c   a c b   b a c   b c a   c a b   c b a
  *   prefix a:   ^^^^^^^^^^^^^                                   the orders through a prefix are a block
  *
- *   a b c places every box, so the loop stops that order and skips a c b, which starts with the same boxes:
- *   settled:    x x x   x x x   . . .   . . .   . . .   . . .   a is settled, b and c are still open
+ *   a c, and b is over the load limits: that order ends here, wherever a and c are placed
+ *   settled:    . . .   x x x   . . .   . . .   . . .   . . .   a c b is settled
  *
- *   b a cannot be continued (no position for a after b), so the loop skips every order which starts with b a:
- *   settled:    x x x   x x x   x x x   . . .   . . .   . . .   b a is settled, b c a is searched next
+ *   a b, but there is no position for b: it may have one when a is placed in another way
+ *   settled:    . . .   x x x   . . .   . . .   . . .   . . .   a b c is still open
+ *
+ *   b, and the bound by the load is not better than the best so far:
+ *   settled:    . . .   x x x   x x x   x x x   . . .   . . .   the block of b is settled
  * </pre>
  *
  * So each prefix of placements is visited once, for the orders the loop would still search there.
