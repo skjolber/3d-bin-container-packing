@@ -35,7 +35,8 @@ Boxes which are already in a container (obstacles, see `withObstacles(..)` on th
 inserted first: the packagers only place boxes where no obstacle rests on them or is in their path, and the result
 containers keep the obstacles (`Container.getObstacles()`), which the validator includes. `ObstacleIntersectionValidator` (part of
 `DefaultValidator`) checks that no box takes up space of an obstacle. Obstacles which fill their container are refused with an
-`IllegalStateException`.
+`IllegalStateException`, and so are initial points given for a container with obstacles (`withPoints(..)`, or
+`ContainerItem.setInitialPoints(..)`) if the free space of one overlaps an obstacle.
 
 ## Another container type
 
