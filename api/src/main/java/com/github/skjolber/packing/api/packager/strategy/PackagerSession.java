@@ -33,7 +33,9 @@ public interface PackagerSession {
 
 	/**
 	 * Reuse an existing result for another container type without packing again, if the packed boxes
-	 * fit inside it unchanged.
+	 * fit inside it unchanged and can be put into it as they are: a container type loaded from the top or
+	 * through the door ({@link com.github.skjolber.packing.api.ContainerAccess}) takes only a result packed
+	 * for the same access, and none of its obstacles may rest on a box or be in its path.
 	 *
 	 * @return a result for the container type, or null if the existing result cannot be reused
 	 */
