@@ -423,10 +423,11 @@ public class BruteForcePackager extends AbstractBruteForcePackager {
 		protected boolean relationSearch = true;
 
 		/**
-		 * Let the tree search decide whether all boxes fit from which boxes are beside each other along which axis, rather than from their positions,
-		 * where an arrangement of some of the boxes is of no use (a single container, or the last one): this shows much sooner that boxes do not
-		 * fit. It applies to up to 10 boxes, and only where nothing but their sizes and rotations matters. On by default, for any arrangement of the best value
-		 * (see {@link #withTreeSearchAnyBest(boolean)}).
+		 * Whether the tree search may also search which boxes are beside each other along which axis, rather than their positions. This shows much
+		 * sooner that boxes do not fit. On by default.
+		 * <p>
+		 * It is used for up to 10 boxes, which must all go into a single container or into the last one allowed, where only their sizes and
+		 * rotations matter and any arrangement of the best value will do (see {@link #withTreeSearchAnyBest(boolean)}).
 		 *
 		 * @param relationSearch false to search the positions only
 		 * @return this builder
@@ -575,7 +576,7 @@ public class BruteForcePackager extends AbstractBruteForcePackager {
 			if(order != Order.NONE) {
 				return packInOrder(pointCalculator, stackPlacements, stackPlacementCount, packagerContainerItems.getContainerItem(i), i, iterator, interrupt, pointFilter, best, getLimit(containerIterators[i]));
 			}
-			// a caller which gives up on a box which does not fit has no use for an arrangement of the others
+			// a caller which gives up as soon as one box does not fit has no use for an arrangement of the others
 			pointCalculator.getSearchFrames().allOrNothing = relationSearch && abortOnAnyBoxTooBig;
 			return packContainer(pointCalculator, stackPlacements, stackPlacementCount, packagerContainerItems.getContainerItem(i), i, iterator, interrupt, best, getLimit(containerIterators[i]));
 		}

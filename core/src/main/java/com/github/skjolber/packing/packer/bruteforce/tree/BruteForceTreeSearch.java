@@ -1,6 +1,7 @@
 package com.github.skjolber.packing.packer.bruteforce.tree;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.github.skjolber.packing.api.BoxStackValue;
@@ -11,7 +12,6 @@ import com.github.skjolber.packing.api.Stack;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
 import com.github.skjolber.packing.api.point.Point;
-import com.github.skjolber.packing.ep.points3d.DefaultPoint3D;
 import com.github.skjolber.packing.ep.points3d.SimplePoint3D;
 import com.github.skjolber.packing.iterator.AbstractBoxItemPermutationRotationIterator;
 import com.github.skjolber.packing.iterator.DefaultBoxItemGroupPermutationRotationIterator;
@@ -113,11 +113,11 @@ public final class BruteForceTreeSearch {
 	/** Short searches finish before building the grid bound. */
 	static final int GRID_AFTER = 64;
 
-	/** the nodes after which {@link BruteForceTreeRelations} decides whether all boxes fit, where that is all which is asked: most arrangements are found sooner */
+	/** The nodes after which {@link BruteForceTreeRelations} is tried, where it can be: this search finds most arrangements before that. */
 	static final int RELATIONS_AFTER = 1_000;
 
-	/** the choices after which it gives up, and the search of the positions goes on: it takes long to find some arrangements which this search finds soon */
-	static final long RELATIONS_NODES = 2_000_000L;
+	/** The choices after which {@link BruteForceTreeRelations} gives up, and this search continues: it finds some arrangements sooner. */
+	static final long RELATIONS_CHOICES = 2_000_000L;
 
 	/** the most multisets of the boxes (the product of the counts plus one over the types) for the tree search: the bounds are kept per multiset */
 	static final long MAX_MULTISETS = 1L << 18;
@@ -348,8 +348,8 @@ public final class BruteForceTreeSearch {
 		// the rotations of the first box which mirror another one: any arrangement of the best value will do, so one of them is enough
 		final boolean[][] mirrored = anyBest && insertAfterCounts.length == 0 && candidates.isMirrorable()
 				? BruteForceTreeSymmetry.mirrored(counts, stackValues, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), candidates.isHeightMirrorable()) : null;
-		// whether all boxes fit can be decided without the positions, where nothing else is asked for
-		final boolean relations = anyBest && bounds.allFit && depthLimit == n && n <= BruteForceTreeRelations.MAX_BOXES && work == BruteForceTreeWork.ROOT && shared == null
+		// where the only question is whether all boxes fit, it can be answered without trying the positions
+		final boolean relationSearchable = anyBest && bounds.allFit && depthLimit == n && n <= BruteForceTreeRelations.MAX_BOXES && work == BruteForceTreeWork.ROOT && shared == null
 				&& insertAfterCounts.length == 0 && candidates.isRelationSearchable();
 		int level = 0;
 		int nodes = 0;
@@ -366,15 +366,22 @@ public final class BruteForceTreeSearch {
 						grid.place(l, placedType[l], stackValues[placedType[l]][placedRotation[l]], candidates.placedPoint(l));
 					}
 				}
-				if(nodes == RELATIONS_AFTER && relations) {
-					BruteForceTreeRelations search = new BruteForceTreeRelations(new int[] { holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz() }, sizes(counts, stackValues, n),
-							RELATIONS_NODES, interrupt);
-					BruteForceTreeRelations.Answer answer = search.search();
+				if(nodes == RELATIONS_AFTER && relationSearchable) {
+					int[] boxTypes = boxTypes(counts, n);
+					BruteForceTreeRelations relations = new BruteForceTreeRelations(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(),
+							rotations(boxTypes, stackValues), RELATIONS_CHOICES, interrupt);
+					BruteForceTreeRelations.Answer answer = relations.search();
 					if(answer != BruteForceTreeRelations.Answer.UNKNOWN) {
+						// the search ends here: with an arrangement of all boxes, or with none
 						haveBest = answer == BruteForceTreeRelations.Answer.FITS;
 						if(haveBest) {
 							bestCount = n;
-							setArrangement(search.getPlacements(), counts, stackValues, bestPermutation, bestRotations, bestPoints);
+							System.arraycopy(boxTypes, 0, bestPermutation, 0, n);
+							for (int i = 0; i < n; i++) {
+								BruteForceTreeRelations.Position position = relations.getPosition(i);
+								bestRotations[i] = position.rotation();
+								bestPoints[i] = position.point();
+							}
 						}
 						for (int l = level - 1; l >= 0; l--) {
 							candidates.unplace(l, placements[l]);
@@ -687,36 +694,24 @@ public final class BruteForceTreeSearch {
 		return result;
 	}
 
-	/** @return per box, by type, and rotation, the size */
-	private static int[][][] sizes(int[] counts, BoxStackValue[][] stackValues, int n) {
-		int[][][] sizes = new int[n][][];
+	/** @return the type of each box, by type */
+	private static int[] boxTypes(int[] counts, int n) {
+		int[] types = new int[n];
 		int box = 0;
 		for (int t = 0; t < counts.length; t++) {
-			for (int i = 0; i < counts[t]; i++) {
-				sizes[box] = new int[stackValues[t].length][];
-				for (int r = 0; r < stackValues[t].length; r++) {
-					BoxStackValue rotation = stackValues[t][r];
-					sizes[box][r] = new int[] { rotation.getDx(), rotation.getDy(), rotation.getDz() };
-				}
-				box++;
-			}
+			Arrays.fill(types, box, box + counts[t], t);
+			box += counts[t];
 		}
-		return sizes;
+		return types;
 	}
 
-	private static void setArrangement(int[][] arrangement, int[] counts, BoxStackValue[][] stackValues, int[] permutation, int[] rotations, SimplePoint3D[] points) {
-		int box = 0;
-		for (int t = 0; t < counts.length; t++) {
-			for (int i = 0; i < counts[t]; i++) {
-				int[] placement = arrangement[box];
-				BoxStackValue rotation = stackValues[t][placement[0]];
-				permutation[box] = t;
-				rotations[box] = placement[0];
-				points[box] = new DefaultPoint3D(placement[1], placement[2], placement[3], placement[1] + rotation.getDx() - 1, placement[2] + rotation.getDy() - 1,
-						placement[3] + rotation.getDz() - 1);
-				box++;
-			}
+	/** @return the rotations of each box */
+	private static BoxStackValue[][] rotations(int[] boxTypes, BoxStackValue[][] stackValues) {
+		BoxStackValue[][] rotations = new BoxStackValue[boxTypes.length][];
+		for (int i = 0; i < boxTypes.length; i++) {
+			rotations[i] = stackValues[boxTypes[i]];
 		}
+		return rotations;
 	}
 
 	/**

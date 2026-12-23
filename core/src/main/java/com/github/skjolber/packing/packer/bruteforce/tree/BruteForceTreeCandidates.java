@@ -111,8 +111,8 @@ abstract class BruteForceTreeCandidates {
 	}
 
 	/**
-	 * @return whether the search may do with {@link BruteForceTreeRelations}: only an arrangement of all boxes is of use, and only the sizes and
-	 *         rotations of the boxes tell whether it is one
+	 * @return whether {@link BruteForceTreeRelations} can replace this search: only an arrangement of all the boxes is of use, and only their sizes
+	 *         and rotations matter
 	 */
 	boolean isRelationSearchable() {
 		return false;

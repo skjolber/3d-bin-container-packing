@@ -30,7 +30,7 @@ public final class BruteForceSearchFrames {
 	/** The positions where the box at the level is fully supported, when full support is required (created on first use). */
 	private final FullSupportCandidates[] fullSupportCandidates;
 
-	/** Whether only an arrangement of all boxes is of use, so the search may return nothing where there is none: set for each search of a container */
+	/** Whether only an arrangement of all the boxes is of use, so the search may return nothing if there is none. Set before each search of a container. */
 	public boolean allOrNothing;
 
 	/** Whether the box of the level is not placed (see {@link AbstractBruteForcePackager#searchOrder}) */
