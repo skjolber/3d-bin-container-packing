@@ -27,6 +27,8 @@ final class BruteForceTreeRelationAxis {
 	private final int[] length;
 	/** per box, where it starts, once the boxes are put in order */
 	private final int[] start;
+	/** by the number of boxes left to put in order, the starts before the next one had its turn */
+	private final int[][] savedStarts;
 	/** per box, the set of boxes beside it */
 	private final int[] beside;
 	/** per box, the rows it is the last box of: first the box alone */
@@ -37,6 +39,7 @@ final class BruteForceTreeRelationAxis {
 		this.choices = choices;
 		this.length = new int[boxCount];
 		this.start = new int[boxCount];
+		this.savedStarts = new int[boxCount + 1][boxCount];
 		this.beside = new int[boxCount];
 		for (int i = 0; i < boxCount; i++) {
 			rows.add(new ArrayList<>());
@@ -135,6 +138,8 @@ final class BruteForceTreeRelationAxis {
 		if(left == 0) {
 			return true;
 		}
+		// fewer boxes are left in each call within this one, so they do not share the array
+		int[] saved = savedStarts[Integer.bitCount(left)];
 		int untried = left;
 		while (true) {
 			int box = findNext(untried, previousStart, previous);
@@ -147,7 +152,7 @@ final class BruteForceTreeRelationAxis {
 			int after = beside[box] & left;
 			int end = start[box] + length[box];
 			if(isRoomAfter(end, after)) {
-				int[] saved = start.clone();
+				System.arraycopy(start, 0, saved, 0, start.length);
 				for (int moved = after; moved != 0; moved = withoutFirst(moved)) {
 					start[first(moved)] = Math.max(end, start[first(moved)]);
 				}

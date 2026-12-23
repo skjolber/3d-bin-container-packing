@@ -369,7 +369,8 @@ public final class BruteForceTreeSearch {
 						grid.place(l, placedType[l], stackValues[placedType[l]][placedRotation[l]], candidates.placedPoint(l));
 					}
 				}
-				if(nodes == RELATIONS_AFTER && relationSearchable) {
+				// not where this node has placed all the boxes: that is the answer
+				if(nodes == RELATIONS_AFTER && relationSearchable && level < depthLimit) {
 					int[] boxTypes = boxTypes(volumeOrder, counts, n);
 					BruteForceTreeRelations relations = new BruteForceTreeRelations(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(),
 							rotations(boxTypes, stackValues), RELATIONS_CHOICES, interrupt);

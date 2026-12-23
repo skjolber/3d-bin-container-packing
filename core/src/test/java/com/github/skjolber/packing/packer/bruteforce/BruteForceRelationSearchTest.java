@@ -84,6 +84,31 @@ class BruteForceRelationSearchTest {
 		assertThat(isTimeout(size, boxes, 40_000L)).isFalse();
 	}
 
+	/** The 1000th node of the tree, where the relations would be searched, places the last box: the arrangement is kept, and costs no more steps. */
+	@Test
+	void keepsTheArrangementOfTheNodeWhereItStarts() {
+		int[][] boxes = { { 7, 1, 1 }, { 6, 1, 1 }, { 6, 1, 1 }, { 4, 1, 2 }, { 4, 1, 1 }, { 3, 1, 3 }, { 6, 1, 1 }, { 6, 1, 1 }, { 1, 1, 4 } };
+		List<BoxItem> items = new ArrayList<>();
+		for (int[] size : boxes) {
+			items.add(new BoxItem(Box.newBuilder().withId(Arrays.toString(size)).withSize(size[0], size[1], size[2]).withWeight(1).build(), 1));
+		}
+		int[] container = { 7, 1, 8 };
+		for (boolean relationSearch : new boolean[] { false, true }) {
+			BruteForcePackager tooFew = BruteForcePackager.newBuilder().withRelationSearch(relationSearch).withMaxSteps(1_008L).build();
+			BruteForcePackager enough = BruteForcePackager.newBuilder().withRelationSearch(relationSearch).withMaxSteps(1_009L).build();
+			try {
+				assertThat(pack(tooFew, container(container, 1), items, 1).isTimeout()).as("relations " + relationSearch).isTrue();
+
+				PackagerResult result = pack(enough, container(container, 1), items, 1);
+				assertThat(result.isSuccess()).as("relations " + relationSearch).isTrue();
+				assertValid(container, boxes, result.get(0), "relations " + relationSearch);
+			} finally {
+				tooFew.close();
+				enough.close();
+			}
+		}
+	}
+
 	private static boolean isTimeout(int[] size, int[][] boxes, long steps) {
 		BruteForcePackager packager = BruteForcePackager.newBuilder().withMaxSteps(steps).build();
 		try {
