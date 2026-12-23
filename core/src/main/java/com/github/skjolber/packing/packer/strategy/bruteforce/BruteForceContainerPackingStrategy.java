@@ -68,6 +68,19 @@ public class BruteForceContainerPackingStrategy implements ContainerPackingStrat
 
 	@Override
 	public ContainerResult pack(PackagerInterruptSupplier interrupt, PackagerSession packagerSession) throws PackagerInterruptedException {
+		try {
+			return search(interrupt, packagerSession);
+		} catch(PackagerInterruptedException e) {
+			// timeout, unless already have a result ready
+			ContainerResult result = controls.getResult();
+			if(result != null) {
+				return result;
+			}
+			throw e;
+		}
+	}
+
+	private ContainerResult search(PackagerInterruptSupplier interrupt, PackagerSession packagerSession) throws PackagerInterruptedException {
 		if(interrupt.getAsBoolean()) {
 			throw new PackagerInterruptedException();
 		}

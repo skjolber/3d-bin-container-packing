@@ -94,15 +94,33 @@ public class ParallelContainerPackingStrategy implements ContainerPackingStrateg
 			}
 
 			IntermediatePackagerResult best = null;
+			PackagerInterruptedException interrupted = null;
 			for(Future<IntermediatePackagerResult> future : futures) {
-				if(interrupt.getAsBoolean()) {
-					throw new PackagerInterruptedException();
+				if(interrupted == null && interrupt.getAsBoolean()) {
+					interrupted = new PackagerInterruptedException();
 				}
-				IntermediatePackagerResult result = get(future);
+				if(interrupted != null && !future.isDone()) {
+					// only the results which are there already
+					continue;
+				}
+				IntermediatePackagerResult result;
+				try {
+					result = get(future);
+				} catch(PackagerInterruptedException e) {
+					if(Thread.currentThread().isInterrupted()) {
+						throw e;
+					}
+					interrupted = e;
+					continue;
+				}
 				// the futures are in container item order, i.e. preference order: on a tie, keep the earlier (more preferred) result
 				if(result != null && !result.isEmpty() && (best == null || comparator.compare(best, result) < 0)) {
 					best = result;
 				}
+			}
+			// timeout, unless a container holds all the boxes already
+			if(interrupted != null && (best == null || best.getStack().size() != session.countRemainingBoxes())) {
+				throw interrupted;
 			}
 			return best;
 		} finally {

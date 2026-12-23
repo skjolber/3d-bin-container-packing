@@ -25,7 +25,7 @@ A strategy drives a `PackagerSession` (`com.github.skjolber.packing.api.packager
  * `fork()` is an independent session at the current state, `fresh()` one at the start of the operation, to compare alternatives without disturbing the session.
  * `getContainers()` lists the container types which can potentially hold the remaining boxes, and `getContainerInventory()` tells what fits (`canLoad(..)`, `isFeasible(..)`), the counts left, and the cost so far (`hasCost()`, `getCost()`).
 
-A strategy checks its interrupt, and throws `PackagerInterruptedException` when it fires; the packager then returns an empty result with `isTimeout()` set. See [DEVELOPER.md](../DEVELOPER.md#writing-your-own-container-packing-strategy) for writing your own, with an example which needs the `api` module only.
+A strategy checks its interrupt, and throws `PackagerInterruptedException` when it fires, unless it already has containers which hold all the boxes; the packager then returns an empty result with `isTimeout()` set. See [DEVELOPER.md](../DEVELOPER.md#writing-your-own-container-packing-strategy) for writing your own, with an example which needs the `api` module only.
 
 ## The default
 
@@ -59,7 +59,7 @@ Takes the container items in their order of preference (the order they were adde
 
 So the order of preference decides only when more than one container may be used. With the default limit of one container, step 3 compares the containers: the default comparator ranks results by load volume, load weight and box count, then prefers the container with the smaller volume, then the lower empty weight, so the smallest container which holds all the boxes wins, whatever its place in the list.
 
-The comparator's `prefersHigherLoadVolume()` tells the strategy whether a result with less load volume always compares worse. If so (the default comparator, `DefaultIntermediatePackagerResultComparator`), the best result so far is passed to `attempt(..)` as the `best` hint, so that a packager can skip searches which cannot load more. If not (the default, for a custom comparator), no hints are passed. If an interrupt arrives while it compares candidates, it accepts the best result if that holds all the remaining boxes.
+The comparator's `prefersHigherLoadVolume()` tells the strategy whether a result with less load volume always compares worse. If so (the default comparator, `DefaultIntermediatePackagerResultComparator`), the best result so far is passed to `attempt(..)` as the `best` hint, so that a packager can skip searches which cannot load more. If not (the default, for a custom comparator), no hints are passed. If an interrupt arrives while it looks for a more preferred container or compares candidates, it accepts the best result if that holds all the remaining boxes.
 
 The `SingleContainerPacker` constructor argument replaces the search of step 2.
 
@@ -69,7 +69,7 @@ Needs a cost calculator on every container item (otherwise an `IllegalStateExcep
 
 ### Parallel
 
-Each round, it forks the session for every candidate container type, packs them on the `ExecutorService` you pass in, waits for all, and accepts the best result by the comparator in the original session; on a tie, the more preferred container wins, as in the ordered strategy. It has no single-container shortcut, hints or `peek(..)`, and does not use costs. It also checks the allocation feasibility (`withoutAllocationFeasibilityCheck()` skips it). The strategy neither creates nor shuts down the executor; if a round is interrupted or fails, it cancels the tasks which have not finished. It needs sessions which accept results from their forks, as the sessions of the built-in packagers do.
+Each round, it forks the session for every candidate container type, packs them on the `ExecutorService` you pass in, waits for all, and accepts the best result by the comparator in the original session; on a tie, the more preferred container wins, as in the ordered strategy. It has no single-container shortcut, hints or `peek(..)`, and does not use costs. It also checks the allocation feasibility (`withoutAllocationFeasibilityCheck()` skips it). The strategy neither creates nor shuts down the executor; if a round is interrupted or fails, it cancels the tasks which have not finished, and after an interrupt it accepts the best finished result if that holds all the remaining boxes. It needs sessions which accept results from their forks, as the sessions of the built-in packagers do.
 
 Not to be confused with `ParallelBruteForcePackager`, which splits the search for one container between threads: see [parallel brute-force packager](heuristics/parallel-brute-force.md).
 
@@ -90,7 +90,7 @@ only the deadline (the interrupt) bounds it.
     new BruteForceContainerPackingStrategy(new LowestCostControls()))
 ```
 
-The search is exponential in the number of container types and containers, so keep it to a few; an interrupt throws away the best sequence found so far. The controls keep the result, so a strategy instance serves one packaging operation: create it in the factory, as above.
+The search is exponential in the number of container types and containers, so keep it to a few; an interrupt ends it with the best sequence found so far, if any. The controls keep the result, so a strategy instance serves one packaging operation: create it in the factory, as above.
 
 ## Choosing a strategy
 
