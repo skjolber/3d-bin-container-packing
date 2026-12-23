@@ -304,7 +304,9 @@ Placement controls are set on the packager builder instead, see below. Another w
 Packagers reuse the result of one container for another container when the two containers have the same manifest controls
 factory and the same point controls factory. Factories match if they are the same instance, or carry the same id. The id
 comes from `getId()`, and the default is `null`, which never matches another instance. Containers without controls match
-each other, but a result that was packed without controls is not reused for a container with them.
+each other, but a result that was packed without controls is not reused for a container with them. Nor is a result reused
+where its boxes cannot be put into the other container as they are, from its side and past its obstacles (see
+[insertion order](docs/insertion-order.md#another-container-type)).
 
 The id must cover everything that changes the behaviour of the controls, so put the configuration in it. A lambda has no
 id, so wrap it to let it take part in reuse:

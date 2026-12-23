@@ -37,6 +37,14 @@ containers keep the obstacles (`Container.getObstacles()`), which the validator 
 `DefaultValidator`) checks that no box takes up space of an obstacle. Obstacles which fill their container are refused with an
 `IllegalStateException`.
 
+## Another container type
+
+Where a result holds all the remaining boxes, the strategies try whether a more desirable container type takes the
+same result without packing again (`PackagerSession.peek(..)`, see [container packing strategies](container-packing-strategies.md)).
+It does so only where the boxes can be put into it as they are: a container type loaded from the top or through the
+door takes only a result packed for the same access (one loaded from any side takes any), and none of its obstacles
+may rest on a box or be in its path. Otherwise the container type is packed on its own.
+
 ## Box item groups
 
 The boxes of a box item group are inserted together: no box of another group is inserted between them, so a group
