@@ -103,7 +103,15 @@ public class OrderedContainerPackingStrategy implements ContainerPackingStrategy
 					}
 
 					if(result == null) {
-						result = session.attempt(nextContainerItemIndex, bestResultHints ? bestResult : null, true);
+						try {
+							result = session.attempt(nextContainerItemIndex, bestResultHints ? bestResult : null, true);
+						} catch(PackagerInterruptedException e) {
+							// timeout, unless a container holds all the boxes already
+							if(hasResult(results)) {
+								break search;
+							}
+							throw e;
+						}
 					}
 					if(result != null && !result.isEmpty() && result.getStack().size() == session.countRemainingBoxes()) {
 						results[nextContainerItemIndex] = result;
@@ -152,6 +160,15 @@ public class OrderedContainerPackingStrategy implements ContainerPackingStrategy
 			}
 		}
 		return emptyResultSupplier.get();
+	}
+
+	private static boolean hasResult(IntermediatePackagerResult[] results) {
+		for (IntermediatePackagerResult result : results) {
+			if(result != null && !result.isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
