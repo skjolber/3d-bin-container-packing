@@ -110,6 +110,14 @@ abstract class BruteForceTreeCandidates {
 		return false;
 	}
 
+	/**
+	 * @return whether the search may do with {@link BruteForceTreeRelations}: only an arrangement of all boxes is of use, and only the sizes and
+	 *         rotations of the boxes tell whether it is one
+	 */
+	boolean isRelationSearchable() {
+		return false;
+	}
+
 	/** the free points of the node being expanded */
 	abstract DefaultPointCalculator3D freePoints();
 

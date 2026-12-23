@@ -121,6 +121,12 @@ public final class BruteForceTreePointCandidates extends BruteForceTreeCandidate
 	}
 
 	@Override
+	boolean isRelationSearchable() {
+		// nothing but the walls and the other boxes restricts the position of a box, in any direction
+		return frames.allOrNothing && isHeightMirrorable();
+	}
+
+	@Override
 	DefaultPointCalculator3D freePoints() {
 		return pointCalculator;
 	}

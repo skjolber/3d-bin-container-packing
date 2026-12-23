@@ -200,6 +200,33 @@ the width and the depth are exchanged, since a box is supported from below. It a
 `ParallelBruteForcePackager` while any arrangement of the best value will do (`withTreeSearchAnyBest(true)`, the default).
 `FastBruteForcePackager` tries one point per rotation, which need not be the mirrored one, so it searches all rotations.
 
+### Relations
+
+To show that the boxes do not all fit, the search of the positions must try them all. `BruteForceTreeRelations` answers that
+question without positions: it chooses a rotation for each box and, for each pair of boxes, an axis along which they are
+beside each other.
+
+```
++--------+
+|b b c c |     a and b: beside each other along the depth
+|b b c c |     a and c: along the depth
+|a a a   |     b and c: along the width, so their widths must fit together
++--------+
+```
+
+Boxes which are pairwise beside each other along an axis are in a row there, and a row longer than the container is refused.
+One choice stands for all the positions with the same relations. When all pairs have an axis, the boxes are put in order on
+each axis, which gives the positions.
+
+The search of the positions goes first, as it finds most arrangements soon. After 1000 nodes the relations are searched, once;
+if that gives up, after two million choices, the search of the positions goes on where it was. With `withMaxSteps(..)`, 64
+choices are a step.
+
+It applies to `BruteForcePackager`, for up to 10 boxes, only where an arrangement of some of the boxes is of no use: when they must
+all go into one container, or into the last one allowed. The boxes' sizes and rotations must be all that matters: no full
+support, box load limits, obstacles, initial points, point filter, box item groups, extraction orders or container priorities, and any
+arrangement of the best value must do (`withTreeSearchAnyBest(true)`, the default). `withRelationSearch(false)` turns it off.
+
 ## Variants
 
  * `BruteForcePackager`: all box orders, rotations and placement positions. A `BruteForcePointIteratorFilter` can rank fitting points and use a different point limit at each placement step. Set it with `withPointFilter(..)`.
@@ -231,5 +258,6 @@ Set a deadline too where time matters, as the time per step depends on the probl
 
  * `BruteForcePackagerTest`, `FastBruteForcePackagerTest`, `BruteForceReversePermutationsTest`, `BruteForceInterruptTest` and `BruteForceBoxItemGroupsTest` in `core`, and the permutation and rotation iterator tests in `core` (package `iterator`).
  * `BruteForceTreeSearchTest`, `FastBruteForceTreeSearchTest` and `ParallelBruteForceTreeSearchTest` in `core`: the tree search against the loop over the orders on random problems (tight problems, full support, point filters, box item groups and box load limits). `BruteForceTreeStats` times the two by hand.
+ * `BruteForceTreeRelationsTest` in `core`: the search of the relations against every position in small containers; `BruteForceRelationSearchTest`: where the packager uses it.
  * The differential tests in `core` (package `packer.bruteforce.reference`) compare the searches and iterators with the 4.x brute force, see [legacy/v4/README.md](../../legacy/v4/README.md).
  * `EgyPackagerBenchmark` (small orders), `TychoBenchmark`, `BouwkampCodeBruteForcePackagerBenchmark`, `TightBruteForceBenchmark` (random problems whose boxes do not all fit, where the tree search's bounds decide), `GroupBruteForceBenchmark` (box item groups) and `DeadlineBenchmark` in the `jmh` module; see [jmh/README.md](../../jmh/README.md) and [jmh/PERFORMANCE.md](../../jmh/PERFORMANCE.md).

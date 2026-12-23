@@ -419,6 +419,23 @@ public class BruteForcePackager extends AbstractBruteForcePackager {
 			this.treeSearchAnyBest = anyBest;
 			return this;
 		}
+
+		protected boolean relationSearch = true;
+
+		/**
+		 * Let the tree search decide whether all boxes fit from which boxes are beside each other along which axis, rather than from their positions,
+		 * where an arrangement of some of the boxes is of no use (a single container, or the last one): this shows much sooner that boxes do not
+		 * fit. It applies to up to 10 boxes, and only where nothing but their sizes and rotations matters. On by default, for any arrangement of the best value
+		 * (see {@link #withTreeSearchAnyBest(boolean)}).
+		 *
+		 * @param relationSearch false to search the positions only
+		 * @return this builder
+		 */
+		public Builder withRelationSearch(boolean relationSearch) {
+			this.relationSearch = relationSearch;
+			return this;
+		}
+
 		protected ContainerPackingStrategyFactory containerPackingStrategyFactory;
 		
 		public Builder withIntermediatePackagerResultComparator(IntermediatePackagerResultComparator comparator) {
@@ -486,6 +503,7 @@ public class BruteForcePackager extends AbstractBruteForcePackager {
 			packager.setTreeSearchMinBoxes(treeSearchMinBoxes);
 			packager.setTreeSearchAnyBest(treeSearchAnyBest);
 			packager.setMaxSteps(maxSteps);
+			packager.setRelationSearch(relationSearch);
 			if(containerPackingStrategyFactory != null) {
 				packager.setContainerPackingStrategyFactory(containerPackingStrategyFactory);
 			}
@@ -557,6 +575,8 @@ public class BruteForcePackager extends AbstractBruteForcePackager {
 			if(order != Order.NONE) {
 				return packInOrder(pointCalculator, stackPlacements, stackPlacementCount, packagerContainerItems.getContainerItem(i), i, iterator, interrupt, pointFilter, best, getLimit(containerIterators[i]));
 			}
+			// a caller which gives up on a box which does not fit has no use for an arrangement of the others
+			pointCalculator.getSearchFrames().allOrNothing = relationSearch && abortOnAnyBoxTooBig;
 			return packContainer(pointCalculator, stackPlacements, stackPlacementCount, packagerContainerItems.getContainerItem(i), i, iterator, interrupt, best, getLimit(containerIterators[i]));
 		}
 		
@@ -649,6 +669,13 @@ public class BruteForcePackager extends AbstractBruteForcePackager {
 	protected BruteForceIntermediatePackagerResult packContainer(PointCalculator3DStack pointCalculator, Placement[] stackPlacements, int stackPlacementCount, ContainerItem containerItem,
 			int containerIndex, BoxItemPermutationRotationIterator iterator, PackagerInterruptSupplier interrupt, IntermediatePackagerResult best, int limit) throws PackagerInterruptedException {
 		return pack(pointCalculator, stackPlacements, stackPlacementCount, containerItem, containerIndex, iterator, interrupt, pointFilter, best, limit);
+	}
+
+	private boolean relationSearch = true;
+
+	/** @param relationSearch see {@link Builder#withRelationSearch(boolean)} */
+	public void setRelationSearch(boolean relationSearch) {
+		this.relationSearch = relationSearch;
 	}
 
 	public BruteForcePackager(IntermediatePackagerResultComparator comparator, boolean filterReversePermutations) {
