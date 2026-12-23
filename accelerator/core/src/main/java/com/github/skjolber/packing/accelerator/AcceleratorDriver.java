@@ -11,6 +11,7 @@ import java.util.concurrent.locks.LockSupport;
 
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptSupplier;
 import com.github.skjolber.packing.api.interrupt.PackagerInterruptedException;
+import com.github.skjolber.packing.packer.bruteforce.StepLimitPackagerInterruptSupplier;
 
 /**
  * Runs a {@link BruteForceAccelerator} for a packager in an {@link AcceleratorMode}: in {@link AcceleratorMode#GPU_ONLY} the accelerator searches
@@ -137,7 +138,7 @@ public final class AcceleratorDriver<R> implements AutoCloseable {
 			}
 			return found;
 		});
-		final PackagerInterruptSupplier cpuInterrupt = () -> acceleratorDone.get() || interrupt.getAsBoolean();
+		final PackagerInterruptSupplier cpuInterrupt = StepLimitPackagerInterruptSupplier.or(acceleratorDone::get, interrupt);
 		try {
 			R result = own.run(cpuInterrupt);
 			cpuDone.set(true);

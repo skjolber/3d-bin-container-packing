@@ -130,6 +130,12 @@ public class AcceleratedBruteForcePackager extends BruteForcePackager {
 		}
 
 		@Override
+		public Builder withMaxSteps(long maxSteps) {
+			super.withMaxSteps(maxSteps);
+			return this;
+		}
+
+		@Override
 		public Builder withTreeSearch(boolean treeSearch) {
 			super.withTreeSearch(treeSearch);
 			return this;
@@ -279,7 +285,8 @@ public class AcceleratedBruteForcePackager extends BruteForcePackager {
 			// an accelerated container has no initial points (see isAcceleratable), and those of a container item before it are removed
 			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), null);
 			int[] rotations = new int[length];
-			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, null, null, false, false, getInsertAfterCounts(iterator), maxPackableCount, null,
+			// placing the winner takes no steps of the packager's limit
+			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt::getAsBoolean, null, null, false, false, getInsertAfterCounts(iterator), maxPackableCount, null,
 					Integer.MAX_VALUE, null, rotations);
 			stack.clear();
 			List<Point> points = pointCalculator.getBestPoints();

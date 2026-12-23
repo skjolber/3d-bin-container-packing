@@ -93,6 +93,27 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 	/** the fewest boxes of a container for the tree search by default, see {@link #setTreeSearchMinBoxes(int)} */
 	public static final int DEFAULT_TREE_SEARCH_MIN_BOXES = 6;
 
+	/** the most steps of a packaging operation, see {@link #setMaxSteps(long)} */
+	private long maxSteps = Long.MAX_VALUE;
+
+	/**
+	 * Limit the work of each packaging operation, over all its containers. A step is a node of the search: a prefix of placed boxes to continue from,
+	 * in the tree search or in an order of the loop over the permutations; an order which the loop skips is a step, too. An operation which needs
+	 * more steps ends as at a deadline: the result is a timeout, unless an arrangement of all boxes was found already. Unlike a deadline, on a
+	 * single thread the limit gives the same result every time; the threads of a parallel search share the steps, and which of them they take
+	 * varies. The steps of an accelerator are not counted: the limit is for the packager's own search, also where the two run alongside.
+	 * <br>
+	 * The number of steps a search takes can change between versions.
+	 *
+	 * @param maxSteps the most steps, at least one; {@link Long#MAX_VALUE} (the default) for no limit
+	 */
+	public void setMaxSteps(long maxSteps) {
+		if(maxSteps < 1L) {
+			throw new IllegalArgumentException("Expected one or more steps, got " + maxSteps);
+		}
+		this.maxSteps = maxSteps;
+	}
+
 	/** whether to search the box orders of a container as one tree ({@link BruteForceTreeSearch}) where that gives the loop's result */
 	protected boolean treeSearch = true;
 	protected int treeSearchMinBoxes = DEFAULT_TREE_SEARCH_MIN_BOXES;
@@ -217,6 +238,9 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 
 	@Override
 	protected PackagerSession newSession(PackagerInput input, PackagerInterruptSupplier interrupt) {
+		if(maxSteps != Long.MAX_VALUE) {
+			interrupt = new StepLimitPackagerInterruptSupplier(interrupt, maxSteps);
+		}
 		boolean sort = input.getOrder() == Order.NONE && hasContainerPriorities(input);
 		AbstractBruteForceBoxItemSession session;
 		if(input.hasBoxItems()) {
@@ -508,6 +532,9 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 			if(!allItemsFit && prefersHigherLoadVolume && getLoadVolume(iterator, maxPackableCount) < Math.max(minLoadVolume, bestResult.getLoadVolume())) {
 				// no rotation of this permutation can load more than the best result,
 				// and neither can permutations which only reorder boxes after the packable prefix
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
+					throw new PackagerInterruptedException();
+				}
 				if(iterator.nextPermutation(maxPackableCount) == -1) {
 					break;
 				}
@@ -1174,7 +1201,7 @@ public abstract class AbstractBruteForcePackager extends AbstractPackager<Abstra
 		boolean descend = true;
 		while(true) {
 			if(descend) {
-				if(interrupt.getAsBoolean()) {
+				if(StepLimitPackagerInterruptSupplier.step(interrupt)) {
 					throw new PackagerInterruptedException();
 				}
 				int placedCount = placedCounts[level];

@@ -143,6 +143,12 @@ public class AcceleratedFastBruteForcePackager extends FastBruteForcePackager {
 		}
 
 		@Override
+		public Builder withMaxSteps(long maxSteps) {
+			super.withMaxSteps(maxSteps);
+			return this;
+		}
+
+		@Override
 		public Builder withTreeSearch(boolean treeSearch) {
 			super.withTreeSearch(treeSearch);
 			return this;
@@ -298,7 +304,8 @@ public class AcceleratedFastBruteForcePackager extends FastBruteForcePackager {
 			// an accelerated container has no initial points (see isAcceleratable), and those of a container item before it are removed
 			pointCalculator.clearToSize(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), null);
 			PrefixBest prefix = new PrefixBest(length);
-			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt, null, fastPointComparator, false, getInsertAfterCounts(iterator), maxPackableCount,
+			// placing the winner takes no steps of the packager's limit
+			searchOrder(pointCalculator, stackPlacements, iterator, stack, holder, interrupt::getAsBoolean, null, fastPointComparator, false, getInsertAfterCounts(iterator), maxPackableCount,
 					null, Integer.MAX_VALUE, null, prefix);
 			if(!isConfirmed(winner, prefix, anyBest)) {
 				return null;
