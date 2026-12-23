@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 430" width="860" height="430" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">The bounds by load and by free space</title>
+  <desc id="desc">Boxes a (3 by 2) and b (2 by 2) are placed in a container 6 by 4. The free space has two maximal empty spaces, 6 by 2 and 1 by 4. The remaining box c (3 by 3) fits neither, d (2 by 2) fits the first. By load, all four boxes could give volume 23, more than the best so far, 19. By free space only d can follow, which gives 14, so the node is skipped.</desc>
+  <rect x="0.5" y="0.5" width="859" height="429" fill="#ffffff" stroke="#d1d9e0" stroke-width="1" rx="8"/>
+  <text x="24" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The node: a and b placed</text>
+  <rect x="24" y="60" width="168" height="112" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="24" y="116" width="84" height="56" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="66.0" y="150.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="108" y="116" width="56" height="56" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="136.0" y="150.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="24" y="60" width="168" height="112" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <text x="24" y="194" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">volume 6 + 4 = 10</text>
+  <text x="236" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Its maximal empty spaces</text>
+  <rect x="236" y="60" width="120" height="80" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="236" y="100" width="60" height="40" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="266.0" y="124.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="296" y="100" width="40" height="40" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="316.0" y="124.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="236" y="60" width="120" height="80" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <rect x="239" y="63" width="114" height="34" fill="#1f6feb" stroke="#1f6feb" stroke-width="2" fill-opacity="0.15" stroke-dasharray="5 3"/>
+  <text x="296.0" y="85.0" font-size="13" fill="#1f6feb" text-anchor="middle" font-weight="bold">6 × 2</text>
+  <rect x="236" y="154" width="120" height="80" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="236" y="194" width="60" height="40" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="266.0" y="218.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="296" y="194" width="40" height="40" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="316.0" y="218.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="236" y="154" width="120" height="80" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <rect x="339" y="157" width="14" height="74" fill="#1f6feb" stroke="#1f6feb" stroke-width="2" fill-opacity="0.15" stroke-dasharray="5 3"/>
+  <text x="364" y="199" font-size="13" fill="#1f6feb" text-anchor="start" font-weight="bold">1 × 4</text>
+  <text x="480" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The remaining boxes</text>
+  <rect x="480" y="60" width="60" height="60" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="510" y="96" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <text x="554" y="86" font-size="14" fill="#1f2328" text-anchor="start" font-weight="normal">3 × 3 = 9</text>
+  <text x="554" y="106" font-size="14" fill="#c62828" text-anchor="start" font-weight="bold">✗ fits no space</text>
+  <rect x="480" y="154" width="40" height="40" fill="#f5cfc4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="500" y="180" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">d</text>
+  <text x="554" y="172" font-size="14" fill="#1f2328" text-anchor="start" font-weight="normal">2 × 2 = 4</text>
+  <text x="554" y="192" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="bold">✓ fits</text>
+  <line x1="24" y1="254" x2="836" y2="254" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="24" y="284" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The most volume an arrangement below this node can have:</text>
+  <text x="24" y="346" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">by load</text>
+  <rect x="170" y="326" width="108" height="28" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="224.0" y="345" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a 6</text>
+  <rect x="278" y="326" width="72" height="28" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="314.0" y="345" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b 4</text>
+  <rect x="350" y="326" width="162" height="28" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="431.0" y="345" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">c 9</text>
+  <rect x="512" y="326" width="72" height="28" fill="#f5cfc4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="548.0" y="345" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">d 4</text>
+  <text x="620" y="339" font-size="15" fill="#1a7f37" text-anchor="start" font-weight="bold">23</text>
+  <text x="646" y="339" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="bold">can beat 19</text>
+  <text x="646" y="357" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">go on with this node</text>
+  <text x="24" y="400" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">by free space</text>
+  <rect x="170" y="380" width="108" height="28" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="224.0" y="399" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a 6</text>
+  <rect x="278" y="380" width="72" height="28" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="314.0" y="399" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b 4</text>
+  <rect x="350" y="380" width="72" height="28" fill="#f5cfc4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="386.0" y="399" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">d 4</text>
+  <text x="620" y="393" font-size="15" fill="#c62828" text-anchor="start" font-weight="bold">14</text>
+  <text x="646" y="393" font-size="14" fill="#c62828" text-anchor="start" font-weight="bold">cannot beat 19</text>
+  <text x="646" y="411" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">skip this node</text>
+  <line x1="512" y1="316" x2="512" y2="418" stroke="#1f2328" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="512" y="310" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">best so far: 19</text>
+</svg>

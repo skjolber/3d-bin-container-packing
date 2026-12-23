@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 494" width="860" height="494" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Choosing the relations of three boxes</title>
+  <desc id="desc">Boxes a (3 by 5), b (4 by 3) and c (3 by 2) in a container 7 wide and 5 deep. a and b fit along the width, 3 + 4 = 7. a and c fit along the width, 3 + 3 = 6. b and c along the width would make a row of all three, 3 + 4 + 3 = 10, which is refused. Along the depth they fit, 3 + 2 = 5.</desc>
+  <rect x="0.5" y="0.5" width="859" height="493" fill="#ffffff" stroke="#d1d9e0" stroke-width="1" rx="8"/>
+  <text x="24" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The boxes, seen from above</text>
+  <rect x="24" y="64" width="66" height="110" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="57.0" y="125.0" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <text x="57.0" y="194" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">3 × 5</text>
+  <rect x="112" y="108" width="88" height="66" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="156.0" y="147.0" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <text x="156.0" y="194" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">4 × 3</text>
+  <rect x="222" y="130" width="66" height="44" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="255.0" y="158.0" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">c</text>
+  <text x="255.0" y="194" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">3 × 2</text>
+  <text x="330" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">The container</text>
+  <rect x="330" y="64" width="154" height="110" fill="#f6f8fa" stroke="#1f2328" stroke-width="3"/>
+  <text x="407.0" y="194" font-size="14" fill="#1f6feb" text-anchor="middle" font-weight="bold">width 7</text>
+  <text x="494" y="124.0" font-size="14" fill="#b35900" text-anchor="start" font-weight="bold">depth 5</text>
+  <text x="590" y="92" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">All are as tall as the container,</text>
+  <text x="590" y="112" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">so none can be on top of another.</text>
+  <line x1="24" y1="228" x2="836" y2="228" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="24" y="265" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">1.  a and b</text>
+  <text x="286" y="265" font-size="14" fill="#1f6feb" text-anchor="end" font-weight="bold">along the width</text>
+  <rect x="300" y="245" width="154" height="28" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="300" y="245" width="66" height="28" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="333.0" y="264" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a 3</text>
+  <rect x="366" y="245" width="88" height="28" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="410.0" y="264" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b 4</text>
+  <line x1="300" y1="238" x2="300" y2="280" stroke="#1f2328" stroke-width="3"/>
+  <line x1="454" y1="238" x2="454" y2="280" stroke="#1f2328" stroke-width="3"/>
+  <text x="590" y="265" font-size="15" fill="#1a7f37" text-anchor="start" font-weight="bold">✓ 3 + 4 = 7: fits</text>
+  <line x1="24" y1="290" x2="836" y2="290" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="24" y="327" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">2.  a and c</text>
+  <text x="286" y="327" font-size="14" fill="#1f6feb" text-anchor="end" font-weight="bold">along the width</text>
+  <rect x="300" y="307" width="154" height="28" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="300" y="307" width="66" height="28" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="333.0" y="326" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a 3</text>
+  <rect x="366" y="307" width="66" height="28" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="399.0" y="326" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">c 3</text>
+  <line x1="300" y1="300" x2="300" y2="342" stroke="#1f2328" stroke-width="3"/>
+  <line x1="454" y1="300" x2="454" y2="342" stroke="#1f2328" stroke-width="3"/>
+  <text x="590" y="327" font-size="15" fill="#1a7f37" text-anchor="start" font-weight="bold">✓ 3 + 3 = 6: fits</text>
+  <line x1="24" y1="352" x2="836" y2="352" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="24" y="389" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">3.  b and c</text>
+  <text x="286" y="389" font-size="14" fill="#1f6feb" text-anchor="end" font-weight="bold">along the width</text>
+  <rect x="300" y="369" width="154" height="28" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="300" y="369" width="66" height="28" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="333.0" y="388" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a 3</text>
+  <rect x="366" y="369" width="88" height="28" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="410.0" y="388" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b 4</text>
+  <rect x="454" y="369" width="66" height="28" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="487.0" y="388" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">c 3</text>
+  <rect x="454" y="369" width="66" height="28" fill="#c62828" stroke="none" stroke-width="0" fill-opacity="0.35"/>
+  <line x1="300" y1="362" x2="300" y2="404" stroke="#1f2328" stroke-width="3"/>
+  <line x1="454" y1="362" x2="454" y2="404" stroke="#1f2328" stroke-width="3"/>
+  <text x="590" y="389" font-size="15" fill="#c62828" text-anchor="start" font-weight="bold">✗ 3 + 4 + 3 = 10: too long a row</text>
+  <text x="286" y="451" font-size="14" fill="#b35900" text-anchor="end" font-weight="bold">along the depth</text>
+  <rect x="300" y="431" width="110" height="28" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="300" y="431" width="66" height="28" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="333.0" y="450" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b 3</text>
+  <rect x="366" y="431" width="44" height="28" fill="#f6e3a8" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="388.0" y="450" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">c 2</text>
+  <line x1="300" y1="424" x2="300" y2="466" stroke="#1f2328" stroke-width="3"/>
+  <line x1="410" y1="424" x2="410" y2="466" stroke="#1f2328" stroke-width="3"/>
+  <text x="590" y="451" font-size="15" fill="#1a7f37" text-anchor="start" font-weight="bold">✓ 3 + 2 = 5: fits</text>
+</svg>

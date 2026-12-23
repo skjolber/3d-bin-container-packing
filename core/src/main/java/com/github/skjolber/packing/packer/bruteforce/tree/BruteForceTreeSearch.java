@@ -1,6 +1,7 @@
 package com.github.skjolber.packing.packer.bruteforce.tree;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import com.github.skjolber.packing.api.BoxStackValue;
@@ -53,11 +54,14 @@ import com.github.skjolber.packing.packer.bruteforce.StepLimitPackagerInterruptS
  *   orders:     a b c   a c b   b a c   b c a   c a b   c b a
  *   prefix a:   ^^^^^^^^^^^^^                                   the orders through a prefix are a block
  *
- *   a b c places every box, so the loop stops that order and skips a c b, which starts with the same boxes:
- *   settled:    x x x   x x x   . . .   . . .   . . .   . . .   a is settled, b and c are still open
+ *   a c, and b is over the load limits: that order ends here, wherever a and c are placed
+ *   settled:    . . .   x x x   . . .   . . .   . . .   . . .   a c b is settled
  *
- *   b a cannot be continued (no position for a after b), so the loop skips every order which starts with b a:
- *   settled:    x x x   x x x   x x x   . . .   . . .   . . .   b a is settled, b c a is searched next
+ *   a b, but there is no position for b: it may have one when a is placed in another way
+ *   settled:    . . .   x x x   . . .   . . .   . . .   . . .   a b c is still open
+ *
+ *   b, and the bound by the load is not better than the best so far:
+ *   settled:    . . .   x x x   x x x   x x x   . . .   . . .   the block of b is settled
  * </pre>
  *
  * So each prefix of placements is visited once, for the orders the loop would still search there.
@@ -111,6 +115,12 @@ public final class BruteForceTreeSearch {
 
 	/** Short searches finish before building the grid bound. */
 	static final int GRID_AFTER = 64;
+
+	/** The nodes after which {@link BruteForceTreeRelations} is tried, where it can be: this search finds most arrangements before that. */
+	static final int RELATIONS_AFTER = 1_000;
+
+	/** The choices after which {@link BruteForceTreeRelations} gives up, and this search continues: it finds some arrangements sooner. */
+	static final long RELATIONS_CHOICES = 2_000_000L;
 
 	/** the most multisets of the boxes (the product of the counts plus one over the types) for the tree search: the bounds are kept per multiset */
 	static final long MAX_MULTISETS = 1L << 18;
@@ -341,6 +351,9 @@ public final class BruteForceTreeSearch {
 		// the rotations of the first box which mirror another one: any arrangement of the best value will do, so one of them is enough
 		final boolean[][] mirrored = anyBest && insertAfterCounts.length == 0 && candidates.isMirrorable()
 				? BruteForceTreeSymmetry.mirrored(counts, stackValues, holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(), candidates.isHeightMirrorable()) : null;
+		// where the only question is whether all boxes fit, it can be answered without trying the positions
+		final boolean relationSearchable = anyBest && bounds.allFit && depthLimit == n && n <= BruteForceTreeRelations.MAX_BOXES && work == BruteForceTreeWork.ROOT && shared == null
+				&& insertAfterCounts.length == 0 && candidates.isRelationSearchable();
 		int level = 0;
 		int nodes = 0;
 		boolean descend = true;
@@ -354,6 +367,32 @@ public final class BruteForceTreeSearch {
 					grid = new BruteForceTreeGrid(counts, stackValues, holder, multisets, bestVolume, bestWeight, bestCount, anyBest);
 					for (int l = 0; l < level; l++) {
 						grid.place(l, placedType[l], stackValues[placedType[l]][placedRotation[l]], candidates.placedPoint(l));
+					}
+				}
+				// not where this node has placed all the boxes: that is the answer
+				if(nodes == RELATIONS_AFTER && relationSearchable && level < depthLimit) {
+					int[] boxTypes = boxTypes(volumeOrder, counts, n);
+					BruteForceTreeRelations relations = new BruteForceTreeRelations(holder.getLoadDx(), holder.getLoadDy(), holder.getLoadDz(),
+							rotations(boxTypes, stackValues), RELATIONS_CHOICES, interrupt);
+					BruteForceTreeRelations.FitResult answer = relations.search();
+					if(answer != BruteForceTreeRelations.FitResult.UNKNOWN) {
+						// the search ends here: with an arrangement of all boxes, or with none
+						haveBest = answer == BruteForceTreeRelations.FitResult.FITS;
+						if(haveBest) {
+							bestCount = n;
+							System.arraycopy(boxTypes, 0, bestPermutation, 0, n);
+							for (int i = 0; i < n; i++) {
+								bestRotations[i] = relations.getRotation(i);
+								bestPoints[i] = relations.getPoint(i);
+							}
+						}
+						for (int l = level - 1; l >= 0; l--) {
+							candidates.unplace(l, placements[l]);
+							if(pushed[l]) {
+								candidates.leave(l);
+							}
+						}
+						break;
 					}
 				}
 				if(stealable != null && (nodes & 255) == 0) {
@@ -656,6 +695,26 @@ public final class BruteForceTreeSearch {
 		}
 		result.setState(points, AbstractBruteForcePackager.getState(iterator, bestRotations, bestCount), placements, placementCount);
 		return result;
+	}
+
+	/** @return the type of each box, in the order of the types */
+	private static int[] boxTypes(int[] typeOrder, int[] counts, int n) {
+		int[] types = new int[n];
+		int box = 0;
+		for (int t : typeOrder) {
+			Arrays.fill(types, box, box + counts[t], t);
+			box += counts[t];
+		}
+		return types;
+	}
+
+	/** @return the rotations of each box */
+	private static BoxStackValue[][] rotations(int[] boxTypes, BoxStackValue[][] stackValues) {
+		BoxStackValue[][] rotations = new BoxStackValue[boxTypes.length][];
+		for (int i = 0; i < boxTypes.length; i++) {
+			rotations[i] = stackValues[boxTypes[i]];
+		}
+		return rotations;
 	}
 
 	/**

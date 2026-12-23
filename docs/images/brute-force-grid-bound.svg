@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256" width="860" height="256" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Counting the points of a grid</title>
+  <desc id="desc">A 6 by 6 square with one point in the centre. A 4 by 4 square always has the point inside. A 3 by 3 square can have it on its boundary, but not outside. Together they need two points, and there is only one, so they cannot fit. Four 3 by 3 squares need one point, since the boundary of only one box is counted, and they fit.</desc>
+  <rect x="0.5" y="0.5" width="859" height="255" fill="#ffffff" stroke="#d1d9e0" stroke-width="1" rx="8"/>
+  <text x="24" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">4 × 4: covers the point</text>
+  <rect x="24" y="60" width="132" height="132" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="24" y="104" width="88" height="88" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="68.0" y="153.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="24" y="60" width="132" height="132" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="90" cy="126" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="24" y="216" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">wherever it is placed:</text>
+  <text x="24" y="236" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">1 point inside</text>
+  <text x="238" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">3 × 3: touches it</text>
+  <rect x="238" y="60" width="132" height="132" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="304" y="60" width="66" height="66" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="337.0" y="98.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="238" y="60" width="132" height="132" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="304" cy="126" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="238" y="216" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">at best 0 points inside,</text>
+  <text x="238" y="236" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">but 1 with its boundary</text>
+  <line x1="420" y1="24" x2="420" y2="250" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="448" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Together</text>
+  <rect x="448" y="60" width="132" height="132" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="448" y="104" width="88" height="88" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="492.0" y="153.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="448" y="60" width="132" height="132" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="514" cy="126" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="514" y="60" width="66" height="66" fill="#c62828" stroke="#c62828" stroke-width="2" fill-opacity="0.25" stroke-dasharray="5 3"/>
+  <text x="555.0" y="89.0" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <circle cx="514" cy="126" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="448" y="216" font-size="14" fill="#c62828" text-anchor="start" font-weight="bold">✗ 1 + 1 = 2 points,</text>
+  <text x="448" y="236" font-size="14" fill="#c62828" text-anchor="start" font-weight="bold">and there is only 1</text>
+  <text x="660" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">Four of 3 × 3</text>
+  <rect x="660" y="60" width="132" height="132" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="660" y="126" width="66" height="66" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="693.0" y="164.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="726" y="126" width="66" height="66" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="759.0" y="164.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="660" y="60" width="66" height="66" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="693.0" y="98.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="726" y="60" width="66" height="66" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="759.0" y="98.95" font-size="17" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="660" y="60" width="132" height="132" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="726" cy="126" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="660" y="216" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="bold">✓ 0 + 0 + 0 + 1 = 1:</text>
+  <text x="660" y="236" font-size="14" fill="#1a7f37" text-anchor="start" font-weight="bold">one boundary counts</text>
+</svg>

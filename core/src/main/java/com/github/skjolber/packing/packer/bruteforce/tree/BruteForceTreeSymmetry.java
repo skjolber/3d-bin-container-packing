@@ -78,7 +78,7 @@ final class BruteForceTreeSymmetry {
 		return side(from, a) == side(to, b) && side(from, b) == side(to, a) && side(from, other) == side(to, other);
 	}
 
-	private static int side(BoxStackValue stackValue, int axis) {
+	static int side(BoxStackValue stackValue, int axis) {
 		return axis == 0 ? stackValue.getDx() : axis == 1 ? stackValue.getDy() : stackValue.getDz();
 	}
 }

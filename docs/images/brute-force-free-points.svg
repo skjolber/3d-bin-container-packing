@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" width="860" height="260" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Placing a box at the free points</title>
+  <desc id="desc">Box a is placed in the corner of the container, which leaves two free points: beside it and behind it. BruteForcePackager tries box b in both rotations at both points, four placements. FastBruteForcePackager tries b in both rotations at the best point only, two placements.</desc>
+  <rect x="0.5" y="0.5" width="859" height="259" fill="#ffffff" stroke="#d1d9e0" stroke-width="1" rx="8"/>
+  <text x="24" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">a is placed</text>
+  <rect x="24" y="60" width="140" height="112" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="24" y="116" width="84" height="56" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="66.0" y="150.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="24" y="60" width="140" height="112" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="108" cy="172" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="24" cy="116" r="7" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="24" y="196" font-size="14" fill="#c62828" text-anchor="start" font-weight="bold">● two free points</text>
+  <text x="24" y="216" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">seen from above</text>
+  <line x1="178" y1="116" x2="206" y2="116" stroke="#8c959f" stroke-width="3"/>
+  <path d="M204 108 L218 116 L204 124 Z" fill="#8c959f"/>
+  <text x="236" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">b at each free point, in each rotation</text>
+  <rect x="236" y="60" width="90" height="72" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="236" y="96" width="54" height="36" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="263.0" y="118.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="290" y="114" width="36" height="18" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="308.0" y="127.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="236" y="60" width="90" height="72" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="290" cy="132" r="5" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="350" y="60" width="90" height="72" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="350" y="96" width="54" height="36" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="377.0" y="118.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="404" y="96" width="18" height="36" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="413.0" y="118.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="350" y="60" width="90" height="72" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="404" cy="132" r="5" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="484" y="60" width="90" height="72" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="484" y="96" width="54" height="36" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="511.0" y="118.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="484" y="78" width="36" height="18" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="502.0" y="91.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="484" y="60" width="90" height="72" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="484" cy="96" r="5" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="598" y="60" width="90" height="72" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="598" y="96" width="54" height="36" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="625.0" y="118.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="598" y="60" width="18" height="36" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="607.0" y="82.9" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="598" y="60" width="90" height="72" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <circle cx="598" cy="96" r="5" fill="#c62828" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="236" y="156" font-size="14" fill="#1f6feb" text-anchor="start" font-weight="bold">BruteForcePackager</text>
+  <text x="236" y="206" font-size="14" fill="#b35900" text-anchor="start" font-weight="bold">FastBruteForcePackager</text>
+  <text x="281" y="180" font-size="17" fill="#1f6feb" text-anchor="middle" font-weight="bold">✓</text>
+  <text x="395" y="180" font-size="17" fill="#1f6feb" text-anchor="middle" font-weight="bold">✓</text>
+  <text x="529" y="180" font-size="17" fill="#1f6feb" text-anchor="middle" font-weight="bold">✓</text>
+  <text x="643" y="180" font-size="17" fill="#1f6feb" text-anchor="middle" font-weight="bold">✓</text>
+  <text x="281" y="230" font-size="17" fill="#b35900" text-anchor="middle" font-weight="bold">✓</text>
+  <text x="395" y="230" font-size="17" fill="#b35900" text-anchor="middle" font-weight="bold">✓</text>
+  <text x="529" y="230" font-size="17" fill="#8c959f" text-anchor="middle" font-weight="bold">–</text>
+  <text x="643" y="230" font-size="17" fill="#8c959f" text-anchor="middle" font-weight="bold">–</text>
+  <text x="712" y="178" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">every free point</text>
+  <text x="712" y="226" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">best free point</text>
+  <text x="712" y="244" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">per rotation</text>
+</svg>

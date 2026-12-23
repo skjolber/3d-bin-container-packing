@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Mirrored arrangements are searched once</title>
+  <desc id="desc">In a square container, an arrangement which starts with box a as 3 by 1 is mirrored along the diagonal to one which starts with a as 1 by 3. Only the first is searched. In a cube, only one of the six rotations of the first box is searched.</desc>
+  <rect x="0.5" y="0.5" width="859" height="249" fill="#ffffff" stroke="#d1d9e0" stroke-width="1" rx="8"/>
+  <text x="40" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">a first, 3 × 1</text>
+  <rect x="40" y="60" width="136" height="136" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="40" y="162" width="102" height="34" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="91.0" y="185.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="40" y="94" width="68" height="68" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="74.0" y="134.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="40" y="60" width="136" height="136" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <line x1="32" y1="204" x2="184" y2="52" stroke="#8c959f" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="40" y="226" font-size="15" fill="#1a7f37" text-anchor="start" font-weight="bold">✓ searched</text>
+  <text x="300" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">a first, 1 × 3</text>
+  <rect x="300" y="60" width="136" height="136" fill="#f6f8fa" stroke="none" stroke-width="0"/>
+  <rect x="300" y="94" width="34" height="102" fill="#cfe3d4" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="317.0" y="151.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">a</text>
+  <rect x="334" y="128" width="68" height="68" fill="#ddd3ee" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="368.0" y="168.3" font-size="18" fill="#1f2328" text-anchor="middle" font-weight="bold">b</text>
+  <rect x="300" y="60" width="136" height="136" fill="none" stroke="#1f2328" stroke-width="3"/>
+  <line x1="292" y1="204" x2="444" y2="52" stroke="#8c959f" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="300" y="226" font-size="15" fill="#59636e" text-anchor="start" font-weight="bold">skipped: the mirror image</text>
+  <path d="M196 122 H280 M196 122 l12 -8 M196 122 l12 8 M280 122 l-12 -8 M280 122 l-12 8" stroke="#8c959f" stroke-width="3" fill="none"/>
+  <text x="238" y="108" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">mirror</text>
+  <line x1="530" y1="24" x2="530" y2="232" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="556" y="34" font-size="15" fill="#1f2328" text-anchor="start" font-weight="bold">In a cube: one of six</text>
+  <rect x="556" y="60" width="122" height="34" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.5"/>
+  <text x="617" y="83" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">✓ 3 × 2 × 1</text>
+  <rect x="690" y="60" width="122" height="34" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="751" y="83" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">2 × 3 × 1</text>
+  <rect x="556" y="106" width="122" height="34" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="617" y="129" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">3 × 1 × 2</text>
+  <rect x="690" y="106" width="122" height="34" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="751" y="129" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">1 × 3 × 2</text>
+  <rect x="556" y="152" width="122" height="34" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="617" y="175" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">2 × 1 × 3</text>
+  <rect x="690" y="152" width="122" height="34" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="751" y="175" font-size="14" fill="#59636e" text-anchor="middle" font-weight="normal">1 × 2 × 3</text>
+  <text x="556" y="226" font-size="14" fill="#59636e" text-anchor="start" font-weight="normal">the rotations of the first box</text>
+</svg>

@@ -136,6 +136,12 @@ public class AcceleratedBruteForcePackager extends BruteForcePackager {
 		}
 
 		@Override
+		public Builder withRelationSearch(boolean relationSearch) {
+			super.withRelationSearch(relationSearch);
+			return this;
+		}
+
+		@Override
 		public Builder withTreeSearch(boolean treeSearch) {
 			super.withTreeSearch(treeSearch);
 			return this;
