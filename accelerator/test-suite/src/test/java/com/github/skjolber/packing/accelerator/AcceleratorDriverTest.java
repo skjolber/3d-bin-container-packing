@@ -30,6 +30,10 @@ class AcceleratorDriverTest {
 		final AtomicInteger running = new AtomicInteger();
 		final AtomicInteger mostAtOnce = new AtomicInteger();
 		final AtomicInteger entered = new AtomicInteger();
+		/** the last problem searched, and the first one, and when that is */
+		volatile FlatProblem latest;
+		volatile FlatProblem first;
+		final CountDownLatch firstEntered = new CountDownLatch(1);
 
 		@Override
 		public boolean supports(FlatProblem problem) {
@@ -38,7 +42,11 @@ class AcceleratorDriverTest {
 
 		@Override
 		public Optional<AcceleratorWinner> search(FlatProblem problem, long boundVolume, PackagerInterruptSupplier interrupt) throws PackagerInterruptedException {
-			entered.incrementAndGet();
+			if(entered.incrementAndGet() == 1) {
+				first = problem;
+				firstEntered.countDown();
+			}
+			latest = problem;
 			int now = running.incrementAndGet();
 			mostAtOnce.accumulateAndGet(now, Math::max);
 			try {
@@ -84,22 +92,47 @@ class AcceleratorDriverTest {
 		};
 	}
 
+	private static void await(CountDownLatch latch) {
+		try {
+			assertThat(latch.await(20, TimeUnit.SECONDS)).isTrue();
+		} catch (InterruptedException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	@Test
 	void concurrentRacesReachTheAcceleratorOneAtATime() throws Exception {
 		StubAccelerator accelerator = new StubAccelerator();
 		AcceleratorDriver<String> driver = new AcceleratorDriver<>(accelerator, AcceleratorMode.AUTO, new FixedAcceleratorGate(0L));
-		FlatProblem problem = problem(6);
 		int races = 8;
 		CountDownLatch start = new CountDownLatch(1);
+		// a race submits its search to the accelerator before it starts its own
+		CountDownLatch submitted = new CountDownLatch(races);
+		CountDownLatch lost = new CountDownLatch(races - 1);
 		CountDownLatch done = new CountDownLatch(races);
 		List<Throwable> failures = new ArrayList<>();
 		for (int i = 0; i < races; i++) {
+			// a problem of its own, which tells the races apart
+			FlatProblem problem = problem(6);
 			Thread thread = new Thread(() -> {
 				try {
 					start.await();
-					// the own search finishes after a while, so the accelerator's thread has time to join
-					String result = driver.search(problem, 0L, () -> false, ownSearch(20), winner -> "accelerated");
+					String result = driver.search(problem, 0L, () -> false, interrupt -> {
+						submitted.countDown();
+						await(submitted);
+						await(accelerator.firstEntered);
+						if(accelerator.first == problem) {
+							// this race has the accelerator, until all the others are done
+							await(lost);
+							return "own";
+						}
+						// time for a search to join the first one, if the driver would let it
+						return ownSearch(20).run(interrupt);
+					}, winner -> "accelerated");
 					assertThat(result).isEqualTo("own");
+					if(accelerator.first != problem) {
+						lost.countDown();
+					}
 				} catch (Throwable e) {
 					synchronized (failures) {
 						failures.add(e);
@@ -116,9 +149,20 @@ class AcceleratorDriverTest {
 		assertThat(failures).isEmpty();
 		assertThat(driver.raceCpuCount.get()).isEqualTo(races);
 		assertThat(driver.acceleratedCount.get()).isZero();
-		// the searches which lost their race before their turn were dropped from the queue, and the others ran one at a time
-		assertThat(accelerator.mostAtOnce.get()).isLessThanOrEqualTo(1);
-		assertThat(accelerator.entered.get()).isLessThan(races);
+
+		// one more race, which is over once it has the accelerator: the searches queued before it have had their turn, if any
+		FlatProblem last = problem(6);
+		assertThat(driver.search(last, 0L, () -> false, interrupt -> {
+			long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+			while (accelerator.latest != last && System.nanoTime() < end) {
+				LockSupport.parkNanos(100_000L);
+			}
+			assertThat(accelerator.latest).isSameAs(last);
+			return "own";
+		}, winner -> "accelerated")).isEqualTo("own");
+		// the others waited for the first, and were dropped from the queue as they lost their race before their turn
+		assertThat(accelerator.mostAtOnce.get()).isEqualTo(1);
+		assertThat(accelerator.entered.get()).isEqualTo(2);
 		driver.close();
 		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
 		while (accelerator.running.get() > 0 && System.nanoTime() < deadline) {
