@@ -155,17 +155,8 @@ final class BruteForceTreeRelations {
 	}
 
 	private static boolean containsAll(BoxStackValue[] rotations, BoxStackValue[] others) {
-		return Arrays.stream(others).allMatch(other -> Arrays.stream(rotations).anyMatch(rotation -> compareSize(rotation, other) == 0));
-	}
-
-	private static int compareSize(BoxStackValue a, BoxStackValue b) {
-		if(a.getDx() != b.getDx()) {
-			return Integer.compare(a.getDx(), b.getDx());
-		}
-		if(a.getDy() != b.getDy()) {
-			return Integer.compare(a.getDy(), b.getDy());
-		}
-		return Integer.compare(a.getDz(), b.getDz());
+		return Arrays.stream(others).allMatch(other -> Arrays.stream(rotations)
+				.anyMatch(rotation -> rotation.getDx() == other.getDx() && rotation.getDy() == other.getDy() && rotation.getDz() == other.getDz()));
 	}
 
 	/** @return whether all the boxes fit; if they do, their positions are available */
@@ -218,7 +209,18 @@ final class BruteForceTreeRelations {
 		}
 		// identical boxes can change places, so their rotations are only tried in ascending order
 		int previous = previousIdentical[box];
-		return previous != -1 && compareSize(rotations[box][rotation], rotations[previous][chosen[previous]]) < 0;
+		if(previous == -1) {
+			return false;
+		}
+		BoxStackValue size = rotations[box][rotation];
+		BoxStackValue previousSize = rotations[previous][chosen[previous]];
+		if(size.getDx() != previousSize.getDx()) {
+			return size.getDx() < previousSize.getDx();
+		}
+		if(size.getDy() != previousSize.getDy()) {
+			return size.getDy() < previousSize.getDy();
+		}
+		return size.getDz() < previousSize.getDz();
 	}
 
 	private void startBound(int box) {
