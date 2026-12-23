@@ -154,8 +154,8 @@ public abstract class AbstractPackagerSession implements PackagerSession {
 
 		// the boxes are put into the container from its side and past its obstacles (see ContainerAccess): a container loaded from the top or
 		// through the door takes only a result packed for the same access (the rules of either include those of any side), and no box may be
-		// under one of its obstacles which would rest on it, or have one in its way, as when packing (the initial points keep the boxes out
-		// of the obstacles)
+		// under one of its obstacles which would rest on it, or have one in its way, as when packing (the boxes are kept out of the
+		// obstacles by the initial points; given ones are not checked against the obstacles, here or when packing)
 		Container container = peek.getContainer();
 		ContainerAccess access = container.getAccess();
 		if(access != ContainerAccess.ANY && access != containerItem.getContainer().getAccess()) {

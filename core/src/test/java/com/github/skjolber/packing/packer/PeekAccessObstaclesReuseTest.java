@@ -230,6 +230,43 @@ public class PeekAccessObstaclesReuseTest {
 	}
 
 	/**
+	 * The same access and the same initial points, given, but an obstacle only in b. There is a gap between it and the box, so it does not
+	 * rest on the box, but it is in the way of the box.
+	 *
+	 * <pre>
+	 *   through the door:   a:  [box]           |       b:  [box]     [ X ] |
+	 *
+	 *   from the top:       a:  [   ]       b:  [ X ]
+	 *                           [   ]           [   ]
+	 *                           [box]           [box]
+	 * </pre>
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
+	public void notReusedForAContainerWithAnObstacleInTheWayOfTheDoor(String name) throws Exception {
+		assertThat(peekWithObstacleOnlyInB(name, ContainerAccess.FRONT, 3, 1, 1, obstacle(2, 0, 0))).isNull();
+	}
+
+	/** As {@link #notReusedForAContainerWithAnObstacleInTheWayOfTheDoor(String)}, from the top. */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
+	public void notReusedForAContainerWithAnObstacleInTheWayOfTheTop(String name) throws Exception {
+		assertThat(peekWithObstacleOnlyInB(name, ContainerAccess.TOP, 1, 1, 3, obstacle(0, 0, 2))).isNull();
+	}
+
+	private static IntermediatePackagerResult peekWithObstacleOnlyInB(String name, ContainerAccess access, int dx, int dy, int dz, Placement obstacle) throws Exception {
+		Container containerA = Container.newBuilder().withId("a").withSize(dx, dy, dz).withMaxLoadWeight(100).withAccess(access).build();
+		Container containerB = Container.newBuilder().withId("b").withSize(dx, dy, dz).withMaxLoadWeight(100).withAccess(access).build().withObstacles(List.of(obstacle));
+
+		ContainerItem a = new ContainerItem(containerA, 1);
+		a.setInitialPoints(List.of(new DefaultPoint3D(0, 0, 0, 0, 0, 0)));
+		ContainerItem b = new ContainerItem(containerB, 1);
+		b.setInitialPoints(List.of(new DefaultPoint3D(0, 0, 0, 0, 0, 0)));
+
+		return peek(name, a, b);
+	}
+
+	/**
 	 * Through the default strategy: the first kind, loaded through the door, cannot hold the box, the second, loaded from the top, can; with
 	 * three kinds the strategy tries the second first, and then whether the first takes its result.
 	 */
