@@ -49,15 +49,20 @@ public class PackagerInput {
 
 	/**
 	 * @return the same input with copies of the container items and box items (the boxes are shared), so that a session can change their counts
+	 * @throws IllegalStateException if the obstacles of a container fill it, or overlap the free space of an initial point given with its container item
 	 */
 	public PackagerInput withCopies() {
 		List<ContainerItem> containerItemCopies = new ArrayList<>(containerItems.size());
 		for(ContainerItem containerItem : containerItems) {
 			ContainerItem copy = new ContainerItem(containerItem);
 			List<Placement> obstacles = containerItem.getContainer().getObstacles();
-			if(!copy.hasInitialPoints() && !obstacles.isEmpty()) {
-				// obstacles given with the container: the space around them is free
-				copy.setInitialPoints(ObstaclePoints.getFreePoints(containerItem.getContainer(), obstacles));
+			if(!obstacles.isEmpty()) {
+				if(copy.hasInitialPoints()) {
+					ObstaclePoints.checkFreePoints(containerItem.getContainer(), obstacles, copy.getInitialPoints());
+				} else {
+					// obstacles given with the container: the space around them is free
+					copy.setInitialPoints(ObstaclePoints.getFreePoints(containerItem.getContainer(), obstacles));
+				}
 			}
 			containerItemCopies.add(copy);
 		}

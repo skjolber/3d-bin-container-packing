@@ -36,4 +36,22 @@ public class ObstaclePoints {
 		}
 		return points;
 	}
+
+	/**
+	 * Check that free points which are given, rather than from {@link #getFreePoints(Container, List)}, keep the boxes out of the obstacles.
+	 *
+	 * @param container the container
+	 * @param obstacles boxes which are already in the container, in its load coordinates
+	 * @param points the initial points of a container item
+	 * @throws IllegalStateException if the free space of a point overlaps an obstacle
+	 */
+	static void checkFreePoints(Container container, List<Placement> obstacles, List<Point> points) {
+		for (Point point : points) {
+			for (Placement obstacle : obstacles) {
+				if(point.intersects(obstacle)) {
+					throw new IllegalStateException("The free space of initial point " + point + " overlaps obstacle " + obstacle + " of container " + container.getId());
+				}
+			}
+		}
+	}
 }

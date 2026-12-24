@@ -20,6 +20,7 @@ import com.github.skjolber.packing.api.ContainerItem;
 import com.github.skjolber.packing.api.Order;
 import com.github.skjolber.packing.api.PackagerResult;
 import com.github.skjolber.packing.api.Placement;
+import com.github.skjolber.packing.api.point.Point;
 import com.github.skjolber.packing.ep.points3d.DefaultPoint3D;
 import com.github.skjolber.packing.packer.bruteforce.BruteForcePackager;
 import com.github.skjolber.packing.packer.bruteforce.FastBruteForcePackager;
@@ -216,5 +217,78 @@ public class ContainerObstaclesTest {
 							.withObstacles(o -> o.withObstacle(0, 0, 0, 2, 2, 1))))
 					.isInstanceOf(IllegalStateException.class);
 		}
+	}
+
+	/**
+	 * Initial points given for a container with an obstacle must keep the boxes out of it, also where only a part of their free space
+	 * overlaps the obstacle, and whether they are given with the container item or with the container item builder.
+	 *
+	 * <pre>
+	 *   container 3 x 1 x 1:  [ ][ ][X]     X = obstacle
+	 *                               [.]     the free space is the obstacle
+	 *                         [.][.][.]     the free space starts beside the obstacle and overlaps it at its far end
+	 * </pre>
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
+	public void refusesInitialPointsWhichOverlapAnObstacle(String name) {
+		for (int minX : new int[] { 2, 0 }) {
+			Point overlapping = new DefaultPoint3D(minX, 0, 0, 2, 0, 0);
+			ContainerItem containerItem = new ContainerItem(withObstacleAtTheEnd(), 1);
+			containerItem.setInitialPoints(List.of(new DefaultPoint3D(0, 0, 0, 1, 0, 0), overlapping));
+
+			try (AbstractPackager<?> packager = packager(name).get()) {
+				assertThatThrownBy(() -> packager.createSession(new PackagerInput(oneBox(), null, List.of(containerItem), 1, Order.NONE), () -> false))
+						.isInstanceOf(IllegalStateException.class).hasMessageContaining("overlaps obstacle");
+
+				assertThatThrownBy(() -> packager.newResultBuilder()
+						.withContainerItem(b -> b
+								.withContainerItem(withObstacleAtTheEnd(), 1)
+								.withPoints(List.of(overlapping)))
+						.withBoxItems(oneBox())
+						.withMaxContainerCount(1)
+						.withInterruptDuration(10_000)
+						.build()).isInstanceOf(IllegalStateException.class).hasMessageContaining("overlaps obstacle");
+			}
+		}
+	}
+
+	/**
+	 * An initial point with free space right beside the obstacle is used as it is given, not replaced by the free points around the obstacle,
+	 * of which the first is at x = 0.
+	 *
+	 * <pre>
+	 *   container 3 x 1 x 1:  [ ][ ][X]     X = obstacle
+	 *                            [.]        the free space
+	 * </pre>
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
+	public void packsAtAnInitialPointBesideAnObstacle(String name) {
+		ContainerItem containerItem = new ContainerItem(withObstacleAtTheEnd(), 1);
+		containerItem.setInitialPoints(List.of(new DefaultPoint3D(1, 0, 0, 1, 0, 0)));
+
+		try (AbstractPackager<?> packager = packager(name).get()) {
+			PackagerResult result = packager.newResultBuilder()
+					.withContainerItems(List.of(containerItem))
+					.withBoxItems(oneBox())
+					.withMaxContainerCount(1)
+					.withInterruptDuration(10_000)
+					.build();
+
+			assertThat(result.isSuccess()).isTrue();
+			List<Placement> placements = result.getContainers().get(0).getStack().getPlacements();
+			assertThat(placements).hasSize(1);
+			assertThat(placements.get(0).getAbsoluteX()).isEqualTo(1);
+		}
+	}
+
+	private static Container withObstacleAtTheEnd() {
+		Placement obstacle = new Placement(Box.newBuilder().withSize(1, 1, 1).withWeight(0).build().getStackValue(0), -1, 2, 0, 0);
+		return Container.newBuilder().withId("c").withSize(3, 1, 1).withMaxLoadWeight(100).build().withObstacles(List.of(obstacle));
+	}
+
+	private static List<BoxItem> oneBox() {
+		return List.of(new BoxItem(Box.newBuilder().withId("a").withSize(1, 1, 1).withWeight(1).build(), 1));
 	}
 }
