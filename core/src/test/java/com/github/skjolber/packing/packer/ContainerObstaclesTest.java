@@ -224,18 +224,18 @@ public class ContainerObstaclesTest {
 	 * overlaps the obstacle, and whether they are given with the container item or with the container item builder.
 	 *
 	 * <pre>
-	 *   container 3 x 1 x 1:  [X][ ][ ]     X = obstacle
-	 *                         [.]           the free space is the obstacle
-	 *                         [.][.][.]     the free space overlaps the obstacle
+	 *   container 3 x 1 x 1:  [ ][ ][X]     X = obstacle
+	 *                               [.]     the free space is the obstacle
+	 *                         [.][.][.]     the free space starts beside the obstacle and overlaps it at its far end
 	 * </pre>
 	 */
 	@ParameterizedTest
 	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
 	public void refusesInitialPointsWhichOverlapAnObstacle(String name) {
-		for (int maxX : new int[] { 0, 2 }) {
-			Point overlapping = new DefaultPoint3D(0, 0, 0, maxX, 0, 0);
-			ContainerItem containerItem = new ContainerItem(withObstacleAtTheOrigin(), 1);
-			containerItem.setInitialPoints(List.of(new DefaultPoint3D(1, 0, 0, 2, 0, 0), overlapping));
+		for (int minX : new int[] { 2, 0 }) {
+			Point overlapping = new DefaultPoint3D(minX, 0, 0, 2, 0, 0);
+			ContainerItem containerItem = new ContainerItem(withObstacleAtTheEnd(), 1);
+			containerItem.setInitialPoints(List.of(new DefaultPoint3D(0, 0, 0, 1, 0, 0), overlapping));
 
 			try (AbstractPackager<?> packager = packager(name).get()) {
 				assertThatThrownBy(() -> packager.createSession(new PackagerInput(oneBox(), null, List.of(containerItem), 1, Order.NONE), () -> false))
@@ -243,7 +243,7 @@ public class ContainerObstaclesTest {
 
 				assertThatThrownBy(() -> packager.newResultBuilder()
 						.withContainerItem(b -> b
-								.withContainerItem(withObstacleAtTheOrigin(), 1)
+								.withContainerItem(withObstacleAtTheEnd(), 1)
 								.withPoints(List.of(overlapping)))
 						.withBoxItems(oneBox())
 						.withMaxContainerCount(1)
@@ -254,17 +254,18 @@ public class ContainerObstaclesTest {
 	}
 
 	/**
-	 * Initial points with free space right beside the obstacle are used as they are given.
+	 * An initial point with free space right beside the obstacle is used as it is given, not replaced by the free points around the obstacle,
+	 * of which the first is at x = 0.
 	 *
 	 * <pre>
-	 *   container 3 x 1 x 1:  [X][ ][ ]     X = obstacle
+	 *   container 3 x 1 x 1:  [ ][ ][X]     X = obstacle
 	 *                            [.]        the free space
 	 * </pre>
 	 */
 	@ParameterizedTest
 	@ValueSource(strings = { "plain", "laff", "fastLaff", "bruteForce", "fastBruteForce", "parallelBruteForce" })
 	public void packsAtAnInitialPointBesideAnObstacle(String name) {
-		ContainerItem containerItem = new ContainerItem(withObstacleAtTheOrigin(), 1);
+		ContainerItem containerItem = new ContainerItem(withObstacleAtTheEnd(), 1);
 		containerItem.setInitialPoints(List.of(new DefaultPoint3D(1, 0, 0, 1, 0, 0)));
 
 		try (AbstractPackager<?> packager = packager(name).get()) {
@@ -282,8 +283,8 @@ public class ContainerObstaclesTest {
 		}
 	}
 
-	private static Container withObstacleAtTheOrigin() {
-		Placement obstacle = new Placement(Box.newBuilder().withSize(1, 1, 1).withWeight(0).build().getStackValue(0), -1, 0, 0, 0);
+	private static Container withObstacleAtTheEnd() {
+		Placement obstacle = new Placement(Box.newBuilder().withSize(1, 1, 1).withWeight(0).build().getStackValue(0), -1, 2, 0, 0);
 		return Container.newBuilder().withId("c").withSize(3, 1, 1).withMaxLoadWeight(100).build().withObstacles(List.of(obstacle));
 	}
 
