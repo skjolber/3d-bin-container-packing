@@ -22,6 +22,26 @@ class ContainerTest {
 	}
 
 	@Test
+	void fitsInsideChecksBothEndsOfEachAxis() {
+		BoxStackValue value = boxItem(2, 2, 2, 1).getBox().getStackValues()[0];
+		Stack stack = new Stack();
+		Placement placement = new Placement(value, 0, 0, 0, 0);
+		stack.add(placement);
+		assertTrue(CONTAINER.fitsInside(stack));
+		placement.setPoint(0, 2, 2, 2);
+		assertTrue(CONTAINER.fitsInside(stack));
+
+		for (int outside : new int[] {-1, 3, Integer.MAX_VALUE}) {
+			placement.setPoint(0, outside, 0, 0);
+			assertFalse(CONTAINER.fitsInside(stack));
+			placement.setPoint(0, 0, outside, 0);
+			assertFalse(CONTAINER.fitsInside(stack));
+			placement.setPoint(0, 0, 0, outside);
+			assertFalse(CONTAINER.fitsInside(stack));
+		}
+	}
+
+	@Test
 	void canLoadBoxRequiresOneStackValueWithinTheLoadSize() {
 		assertTrue(CONTAINER.canLoad(Box.newBuilder().withSize(4, 4, 4).withWeight(1).build()));
 		assertFalse(CONTAINER.canLoad(Box.newBuilder().withSize(5, 1, 1).withWeight(1).build()));

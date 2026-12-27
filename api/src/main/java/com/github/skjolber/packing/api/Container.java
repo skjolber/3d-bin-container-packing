@@ -437,13 +437,11 @@ public class Container {
 		for(int i = placements.size() - 1; i >= 0; i--) {
 			Placement placement = placements.get(i);
 			
-			if(placement.getAbsoluteEndX() >= loadDx) {
-				return false;
-			}
-			if(placement.getAbsoluteEndY() >= loadDy) {
-				return false;
-			}
-			if(placement.getAbsoluteEndZ() >= loadDz) {
+			BoxStackValue value = placement.getStackValue();
+			if(placement.getAbsoluteX() < 0 || placement.getAbsoluteY() < 0 || placement.getAbsoluteZ() < 0
+					|| (long) placement.getAbsoluteX() + value.getDx() > loadDx
+					|| (long) placement.getAbsoluteY() + value.getDy() > loadDy
+					|| (long) placement.getAbsoluteZ() + value.getDz() > loadDz) {
 				return false;
 			}
 		}
